@@ -1,7 +1,7 @@
 <idea-plugin xmlns:xi="http://www.w3.org/2001/XInclude">
     <id>etalii.adp</id>
     <name>ADP: A Different Perspective</name>
-    <vendor url="https://etalii.net/adp">EtAlii</vendor>
+    <vendor url="https://akmeon.net">EtAlii</vendor>
     <idea-version since-build="262"/>
 
     <!-- The plug-in's page on the JetBrains Marketplace: written for someone using the IDE, without ADP's internals.
@@ -67,7 +67,7 @@
 
     <h2>More</h2>
     <p>ADP is also available for Visual Studio Code and as an application of its own. Read more at
-    <a href="https://etalii.net/adp">etalii.net/adp</a>, and send questions, ideas and bug reports to the
+    <a href="https://akmeon.net">akmeon.net</a>, and send questions, ideas and bug reports to the
     <a href="https://github.com/etalii-adp/etalii.adp.ide.intellij/issues">issue tracker</a>.
     Free and open source under the Apache License 2.0.</p>
     ]]></description>
