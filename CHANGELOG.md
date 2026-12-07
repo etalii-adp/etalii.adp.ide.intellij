@@ -4,6 +4,12 @@ All notable changes to **ADP: A Different Perspective** for IntelliJ Platform ID
 
 ## [Unreleased]
 
+### Changed
+
+- The plug-in's page on the JetBrains Marketplace shows screenshots of the tools.
+- **Tool descriptions:** `.atd` files are checked by the newer language server, the same release Visual Studio Code uses.
+- The plug-in's links lead to the ADP documentation at akmeon.net.
+
 ## [0.1.0] - 2026-11-24
 
 ### Added
