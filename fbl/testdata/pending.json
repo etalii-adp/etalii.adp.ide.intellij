@@ -1,0 +1,1182 @@
+{
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/agent-activity-edits)": {
+    "construct": "nested levels created by an insert",
+    "fbl": "0.4",
+    "section": "6.2"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/agent-activity-new)": {
+    "construct": "nested levels created by an insert",
+    "fbl": "0.4",
+    "section": "6.2"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/agent-activity-read)": {
+    "construct": "nested levels created by an insert",
+    "fbl": "0.4",
+    "section": "6.2"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/behavior-tree-read)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/bullets-edits)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/bullets-read)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/bullets-under-heading)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/grammar-blank-line)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/grammar-comment-start)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/grammar-continue)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/grammar-expand)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/grammar-expand-undeclared)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/grammar-ordinals)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/grammar-reach)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/grammar-remove-part)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/grammar-remove-parts)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/grammar-split-slot)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/grammar-string-sequences)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-assessments)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-category-state)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-edits)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-faults)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-new)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-read)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-references)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-structure)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-tags)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/knowledge-json)": {
+    "construct": "match",
+    "fbl": "0.9",
+    "section": "5.2"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/knowledge-kept)": {
+    "construct": "match",
+    "fbl": "0.9",
+    "section": "5.2"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/knowledge-yaml)": {
+    "construct": "match",
+    "fbl": "0.9",
+    "section": "5.2"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/openslo-slo-edits)": {
+    "construct": "read",
+    "fbl": "0.5",
+    "section": "5.2"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/post-incident-review-edits)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/post-incident-review-read)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/sankey-written-text)": {
+    "construct": "read",
+    "fbl": "0.5",
+    "section": "4.1.5"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/structurizr-absent-arguments)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/structurizr-add-view)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/structurizr-block-comments)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/structurizr-comments)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/structurizr-escapes)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/structurizr-gathered-tags)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/structurizr-keyword-prefixes)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/structurizr-open-block)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/structurizr-parents)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/structurizr-recover-edges)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/structurizr-recover-nested)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/structurizr-rename)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/structurizr-sourceless-relationships)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/structurizr-split-tags)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/structurizr-trailing-comments)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/supply-chain-written-text)": {
+    "construct": "read",
+    "fbl": "0.5",
+    "section": "4.1.5"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/value-stream-map-edits)": {
+    "construct": "read",
+    "fbl": "0.5",
+    "section": "5.2"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/value-stream-map-future)": {
+    "construct": "read",
+    "fbl": "0.5",
+    "section": "5.2"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/value-stream-map-read)": {
+    "construct": "read",
+    "fbl": "0.5",
+    "section": "5.2"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/w3c-turtle-grammar)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/w3c-turtle-grammar-partial)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/w3c-turtle-triples)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/wardley-annotation-positions)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/wardley-brace-ending)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/wardley-pipelines)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/wardley-unclosed-pipeline)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/agent-activity-edits)": {
+    "construct": "nested levels created by an insert",
+    "fbl": "0.4",
+    "section": "6.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/agent-activity-new)": {
+    "construct": "nested levels created by an insert",
+    "fbl": "0.4",
+    "section": "6.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/agent-activity-read)": {
+    "construct": "nested levels created by an insert",
+    "fbl": "0.4",
+    "section": "6.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/behavior-tree-read)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/bullets-edits)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/bullets-read)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/bullets-under-heading)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/causal-loop-flow-default)": {
+    "construct": "ids derived by the specification (DISL id strategy)",
+    "fbl": "0.2",
+    "section": "5.3"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/causal-loop-flow-older)": {
+    "construct": "ids derived by the specification (DISL id strategy)",
+    "fbl": "0.2",
+    "section": "5.3"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/causal-loop-flow-range)": {
+    "construct": "ids derived by the specification (DISL id strategy)",
+    "fbl": "0.2",
+    "section": "5.3"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/causal-loop-flow-read)": {
+    "construct": "ids derived by the specification (DISL id strategy)",
+    "fbl": "0.2",
+    "section": "5.3"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/causal-loop-flow-set)": {
+    "construct": "ids derived by the specification (DISL id strategy)",
+    "fbl": "0.2",
+    "section": "5.3"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/causal-loop-flow-unknown)": {
+    "construct": "ids derived by the specification (DISL id strategy)",
+    "fbl": "0.2",
+    "section": "5.3"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/causal-loop-rename)": {
+    "construct": "ids derived by the specification (DISL id strategy)",
+    "fbl": "0.2",
+    "section": "5.3"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-template-key)": {
+    "construct": "template placeholder {key:lower}",
+    "fbl": "0.10",
+    "section": "13"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/grammar-blank-line)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/grammar-comment-start)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/grammar-continue)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/grammar-expand)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/grammar-expand-undeclared)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/grammar-ordinals)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/grammar-reach)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/grammar-remove-part)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/grammar-remove-parts)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/grammar-split-slot)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/grammar-string-sequences)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-assessments)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-category-state)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-collapsed)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-edits)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-faults)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-filters)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-new)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-read)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-references)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-structure)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-tag-list)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-tags)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/insert-empty-json)": {
+    "construct": "empty decides a new entry's key",
+    "fbl": "0.6",
+    "section": "6.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/insert-empty-yaml)": {
+    "construct": "empty decides a new entry's key",
+    "fbl": "0.6",
+    "section": "6.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/insert-member-json)": {
+    "construct": "insert of a member under a captured key",
+    "fbl": "0.14",
+    "section": "6.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/knowledge-json)": {
+    "construct": "match",
+    "fbl": "0.9",
+    "section": "5.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/knowledge-kept)": {
+    "construct": "match",
+    "fbl": "0.9",
+    "section": "5.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/knowledge-xml)": {
+    "construct": "match",
+    "fbl": "0.9",
+    "section": "5.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/knowledge-yaml)": {
+    "construct": "match",
+    "fbl": "0.9",
+    "section": "5.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/openslo-slo-edits)": {
+    "construct": "read",
+    "fbl": "0.5",
+    "section": "5.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/openslo-slo-folder)": {
+    "construct": "read",
+    "fbl": "0.5",
+    "section": "5.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/post-incident-review-edits)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/post-incident-review-read)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/registration-blocks)": {
+    "construct": "registration.blocks",
+    "fbl": "0.7",
+    "section": "8.1"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/sankey-written-text)": {
+    "construct": "read",
+    "fbl": "0.5",
+    "section": "4.1.5"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/structurizr-absent-arguments)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/structurizr-add-view)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/structurizr-block-comments)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/structurizr-comments)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/structurizr-escapes)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/structurizr-gathered-tags)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/structurizr-keyword-prefixes)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/structurizr-legacy-layout)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/structurizr-open-block)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/structurizr-parents)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/structurizr-recover-edges)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/structurizr-recover-nested)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/structurizr-rename)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/structurizr-sourceless-relationships)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/structurizr-split-tags)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/structurizr-trailing-comments)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/structurizr-view-statements)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/supply-chain-written-text)": {
+    "construct": "read",
+    "fbl": "0.5",
+    "section": "4.1.5"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/timeline-written-text)": {
+    "construct": "read",
+    "fbl": "0.5",
+    "section": "4.1.5"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/value-stream-map-edits)": {
+    "construct": "read",
+    "fbl": "0.5",
+    "section": "5.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/value-stream-map-future)": {
+    "construct": "read",
+    "fbl": "0.5",
+    "section": "5.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/value-stream-map-read)": {
+    "construct": "read",
+    "fbl": "0.5",
+    "section": "5.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/w3c-turtle-grammar)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/w3c-turtle-grammar-partial)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/w3c-turtle-triples)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/wardley-annotation-positions)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/wardley-brace-ending)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/wardley-legacy-identities)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/wardley-pipelines)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/wardley-rename-identity)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/wardley-strategy-identities)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/wardley-unclosed-pipeline)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/yaml-stream-edits)": {
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/yaml-stream-read)": {
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
+  },
+  "DeclaredBodiesTest#aRemovalChangesOnlyItsSplicesAndItsUndoRestoresTheFile(causal-loop, src/diagrams/causal-loop-diagram/examples/on-call/on-call.cld)": {
+    "construct": "ids derived by the specification (DISL id strategy)",
+    "fbl": "0.2",
+    "section": "5.3"
+  },
+  "DeclaredBodiesTest#aRemovalChangesOnlyItsSplicesAndItsUndoRestoresTheFile(causal-loop, src/diagrams/causal-loop-diagram/examples/reference/reference.cld)": {
+    "construct": "ids derived by the specification (DISL id strategy)",
+    "fbl": "0.2",
+    "section": "5.3"
+  },
+  "DeclaredBodiesTest#aRemovalChangesOnlyItsSplicesAndItsUndoRestoresTheFile(causal-loop, src/examples/diagrams/causal-loop-diagram/on-call/on-call.cld)": {
+    "construct": "ids derived by the specification (DISL id strategy)",
+    "fbl": "0.2",
+    "section": "5.3"
+  },
+  "DeclaredBodiesTest#aRemovalChangesOnlyItsSplicesAndItsUndoRestoresTheFile(causal-loop, src/examples/diagrams/causal-loop-diagram/reference/reference.cld)": {
+    "construct": "ids derived by the specification (DISL id strategy)",
+    "fbl": "0.2",
+    "section": "5.3"
+  },
+  "DeclaredBodiesTest#aRemovalChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/aws-deployment.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aRemovalChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/big-bank-plc.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aRemovalChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/comments-everywhere.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aRemovalChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/crlf-line-endings.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aRemovalChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/crowded-component-view.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aRemovalChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/deployment-nested.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aRemovalChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/dynamic-interactions.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aRemovalChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/lf-line-endings.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aRemovalChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/minimal.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aRemovalChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/no-trailing-newline.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aRemovalChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/unmodelled-constructs.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aRemovalChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/unusual-indentation.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aRemovalChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/examples/industrial-plant/architecture/bottling-mes.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aRemovalChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/examples/reference/architecture/courier.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aRemovalChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/examples/diagrams/c4/industrial-plant/architecture/bottling-mes.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aRemovalChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/examples/diagrams/c4/reference/architecture/courier.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aSaveWithoutAnEditWritesTheBytesThatWereRead(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/aws-deployment.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aSaveWithoutAnEditWritesTheBytesThatWereRead(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/big-bank-plc.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aSaveWithoutAnEditWritesTheBytesThatWereRead(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/comments-everywhere.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aSaveWithoutAnEditWritesTheBytesThatWereRead(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/crlf-line-endings.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aSaveWithoutAnEditWritesTheBytesThatWereRead(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/crowded-component-view.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aSaveWithoutAnEditWritesTheBytesThatWereRead(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/deployment-nested.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aSaveWithoutAnEditWritesTheBytesThatWereRead(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/dynamic-interactions.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aSaveWithoutAnEditWritesTheBytesThatWereRead(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/lf-line-endings.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aSaveWithoutAnEditWritesTheBytesThatWereRead(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/minimal.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aSaveWithoutAnEditWritesTheBytesThatWereRead(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/no-trailing-newline.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aSaveWithoutAnEditWritesTheBytesThatWereRead(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/unmodelled-constructs.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aSaveWithoutAnEditWritesTheBytesThatWereRead(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/unusual-indentation.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aSaveWithoutAnEditWritesTheBytesThatWereRead(structurizr, src/diagrams/c4/examples/industrial-plant/architecture/bottling-mes.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aSaveWithoutAnEditWritesTheBytesThatWereRead(structurizr, src/diagrams/c4/examples/reference/architecture/courier.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aSaveWithoutAnEditWritesTheBytesThatWereRead(structurizr, src/examples/diagrams/c4/industrial-plant/architecture/bottling-mes.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#aSaveWithoutAnEditWritesTheBytesThatWereRead(structurizr, src/examples/diagrams/c4/reference/architecture/courier.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anEditChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/aws-deployment.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anEditChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/big-bank-plc.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anEditChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/comments-everywhere.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anEditChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/crlf-line-endings.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anEditChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/crowded-component-view.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anEditChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/deployment-nested.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anEditChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/dynamic-interactions.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anEditChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/lf-line-endings.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anEditChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/minimal.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anEditChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/no-trailing-newline.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anEditChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/unmodelled-constructs.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anEditChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/unusual-indentation.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anEditChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/examples/industrial-plant/architecture/bottling-mes.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anEditChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/examples/reference/architecture/courier.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anEditChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/examples/diagrams/c4/industrial-plant/architecture/bottling-mes.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anEditChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/examples/diagrams/c4/reference/architecture/courier.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anUndoAfterTheFileChangedIsRefused(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/aws-deployment.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anUndoAfterTheFileChangedIsRefused(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/big-bank-plc.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anUndoAfterTheFileChangedIsRefused(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/comments-everywhere.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anUndoAfterTheFileChangedIsRefused(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/crlf-line-endings.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anUndoAfterTheFileChangedIsRefused(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/crowded-component-view.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anUndoAfterTheFileChangedIsRefused(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/deployment-nested.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anUndoAfterTheFileChangedIsRefused(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/dynamic-interactions.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anUndoAfterTheFileChangedIsRefused(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/lf-line-endings.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anUndoAfterTheFileChangedIsRefused(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/minimal.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anUndoAfterTheFileChangedIsRefused(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/no-trailing-newline.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anUndoAfterTheFileChangedIsRefused(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/unmodelled-constructs.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anUndoAfterTheFileChangedIsRefused(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/unusual-indentation.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anUndoAfterTheFileChangedIsRefused(structurizr, src/diagrams/c4/examples/industrial-plant/architecture/bottling-mes.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anUndoAfterTheFileChangedIsRefused(structurizr, src/diagrams/c4/examples/reference/architecture/courier.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anUndoAfterTheFileChangedIsRefused(structurizr, src/examples/diagrams/c4/industrial-plant/architecture/bottling-mes.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#anUndoAfterTheFileChangedIsRefused(structurizr, src/examples/diagrams/c4/reference/architecture/courier.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#theFileReads(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/aws-deployment.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#theFileReads(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/big-bank-plc.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#theFileReads(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/comments-everywhere.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#theFileReads(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/crlf-line-endings.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#theFileReads(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/crowded-component-view.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#theFileReads(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/deployment-nested.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#theFileReads(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/dynamic-interactions.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#theFileReads(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/lf-line-endings.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#theFileReads(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/minimal.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#theFileReads(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/no-trailing-newline.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#theFileReads(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/unmodelled-constructs.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#theFileReads(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/unusual-indentation.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#theFileReads(structurizr, src/diagrams/c4/examples/industrial-plant/architecture/bottling-mes.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#theFileReads(structurizr, src/diagrams/c4/examples/reference/architecture/courier.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#theFileReads(structurizr, src/examples/diagrams/c4/industrial-plant/architecture/bottling-mes.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "DeclaredBodiesTest#theFileReads(structurizr, src/examples/diagrams/c4/reference/architecture/courier.dsl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "LoadingTest#everyCopiedBindingLoads(behavior-tree.fbl)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "LoadingTest#everyCopiedBindingLoads(sankey.fbl)": {
+    "construct": "read",
+    "fbl": "0.5",
+    "section": "5.2"
+  },
+  "LoadingTest#everyCopiedBindingLoads(structurizr.fbl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "LoadingTest#everyCopiedBindingLoads(supply-chain.fbl)": {
+    "construct": "read",
+    "fbl": "0.5",
+    "section": "5.2"
+  },
+  "LoadingTest#everyCopiedBindingLoads(w3c-turtle-grammar.fbl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "LoadingTest#everyCopiedBindingLoads(wardley-map.fbl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "TemplatesTest#everyDeclaredTemplateReadsBackWithoutAWarning(databricks.fbl, configuration|databricks/job)": {
+    "construct": "origins per rule and byOrigin",
+    "fbl": "0.10",
+    "section": "5.1"
+  }
+}

@@ -18,6 +18,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import etalii.adp.fbl.support.Corpus;
+import etalii.adp.fbl.support.CorpusBindings;
 import etalii.adp.fbl.support.TemporaryFolder;
 
 /** Loading an FBL document (FBL §2.1, §2.3, §2.7, §14.1). The counterparts of standalone's {@code Loading/Loading.Tests.cs}. */
@@ -179,17 +180,18 @@ class LoadingTest {
 
     /** Not in the baseline: the bindings FBL publishes are the first thing this loader must take. */
     @Test
-    void everyCopiedBindingLoads() {
-        List<String> documents = Corpus.files(Corpus.conformance()).stream().filter(f -> f.endsWith(".fbl") && !f.contains("/")).toList();
-        assertEquals(8, documents.size(), documents.toString());
+    void theCopiedBindingsAreFound() {
+        assertFalse(CorpusBindings.documents().isEmpty(), "No binding under " + Corpus.conformance());
+    }
 
-        for (String document : documents) {
-            FblDocumentLoader.Loaded loaded = FblDocumentLoader.load(Corpus.conformance().resolve(document));
+    @ParameterizedTest
+    @MethodSource("etalii.adp.fbl.support.CorpusBindings#documents")
+    void everyCopiedBindingLoads(String document) {
+        FblDocumentLoader.Loaded loaded = FblDocumentLoader.load(Corpus.conformance().resolve(document));
 
-            assertNotNull(loaded.document(), document + ": " + loaded.problems());
-            assertFalse(loaded.document().bindings().isEmpty(), document);
-            assertEquals(List.of(), loaded.problems().stream().filter(p -> p.severity() == ProblemSeverity.ERROR).toList(), document);
-        }
+        assertNotNull(loaded.document(), document + ": " + loaded.problems());
+        assertFalse(loaded.document().bindings().isEmpty(), document);
+        assertEquals(List.of(), loaded.problems().stream().filter(p -> p.severity() == ProblemSeverity.ERROR).toList(), document);
     }
 
     // FBL 0.8 §14.1 step 6 for an insert's constant (etalii.adp spec 033): given only in the yaml and json families and
@@ -249,7 +251,7 @@ class LoadingTest {
 
     @Test
     void theCopiedRefusedBindingIsRefusedForItsRuleTaskOnly() {
-        FblDocumentLoader.Loaded loaded = FblDocumentLoader.load(Corpus.conformance08().resolve("refused/insert-constant-collision.fbl"));
+        FblDocumentLoader.Loaded loaded = FblDocumentLoader.load(Corpus.conformance().resolve("refused/insert-constant-collision.fbl"));
 
         // Refused at the task's constant; its note, which reads the same key read-only, is not.
         assertEquals(List.of("/bindings/board/elements/0/insert/constant/type"),

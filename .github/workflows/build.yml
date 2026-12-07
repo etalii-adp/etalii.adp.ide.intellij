@@ -84,6 +84,9 @@ jobs:
             refused=1
           fi
           exit $refused
+      # The FBL corpus and the definitions' bindings are copies of one commit each (etalii.adp spec 108): never edited here.
+      - name: Check the copies under fbl/testdata
+        run: scripts/sync-fbl-corpus.sh --check
       # javaVersion in gradle.properties. Not Temurin: the jar manifest records the JDK's vendor, and Temurin's
       # vendor name contains the previous host's name, which NoPreviousHostIntegrationTest forbids.
       - uses: actions/setup-java@v6

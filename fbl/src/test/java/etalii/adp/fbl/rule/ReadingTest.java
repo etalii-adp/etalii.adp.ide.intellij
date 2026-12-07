@@ -165,7 +165,13 @@ class ReadingTest {
 
     @Test
     void aStatementNoRuleReadsIsReportedWhenTheBindingAsksForIt() {
-        FblBinding causalLoop = binding("causal-loop-diagram.fbl", "cld");
+        // The corpus's causal loop binding of FBL 0.1, before its last rule came to read every other statement (FBL 0.20).
+        String json = "{ \"fbl\": \"0.1\", \"bindings\": { \"cld\": { \"claims\": { \"extensions\": [\".cld\"] },"
+                + " \"body\": { \"kind\": \"file\", \"family\": \"lines\" }, \"reader\": \"declared\", \"unmatched\": \"report\","
+                + " \"elements\": [ { \"name\": \"header\", \"type\": \"Header\", \"line\": \"^\\\\s*causal-loop(\\\\s.*)?$\" } ] } } }";
+        FblDocumentLoader.Loaded loaded = FblDocumentLoader.load(json.getBytes(UTF_8), null);
+        assertEquals(List.of(), loaded.problems());
+        FblBinding causalLoop = loaded.document().bindings().get("cld");
 
         FblModel model = read("causal-loop\n\nthis is not a statement\n", causalLoop, FblOptions.DEFAULT.withFileName("loop.cld"));
 

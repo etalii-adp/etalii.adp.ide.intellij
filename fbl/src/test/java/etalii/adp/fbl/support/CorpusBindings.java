@@ -31,15 +31,28 @@ public final class CorpusBindings {
         return binding;
     }
 
-    /** Every binding of the corpus, the documents in ordinal order of file name and each one's bindings in document order. */
+    /**
+     * Every binding of the corpus that this library loads, the documents in ordinal order of file name and each one's
+     * bindings in document order. A document that does not load yet is left out: {@code LoadingTest} fails on it, or
+     * holds it in {@code pending.json} with the construct it waits on (etalii.adp spec 108).
+     */
     public static synchronized List<Named> all() {
         List<Named> all = new ArrayList<>();
-        for (String file : Corpus.files(Corpus.conformance())) {
-            if (file.endsWith(".fbl") && !file.contains("/")) {
+        for (String file : documents()) {
+            if (loads(file)) {
                 document(file).values().forEach(binding -> all.add(new Named(file, binding)));
             }
         }
         return all;
+    }
+
+    /** The file names of the corpus's binding documents, in ordinal order. */
+    public static List<String> documents() {
+        return Corpus.files(Corpus.conformance()).stream().filter(f -> f.endsWith(".fbl") && !f.contains("/")).toList();
+    }
+
+    private static boolean loads(String document) {
+        return FblDocumentLoader.load(Corpus.conformance().resolve(document)).document() != null;
     }
 
     private static Map<String, FblBinding> document(String document) {

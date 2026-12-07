@@ -66,7 +66,7 @@ class ConformanceFixturesTest {
      */
     static List<String> fixtures() {
         List<String> names = new ArrayList<>();
-        for (Path corpus : Corpus.conformanceCorpora()) {
+        for (Path corpus : List.of(Corpus.conformance())) {
             try (Stream<Path> folders = Files.list(corpus.resolve("fixtures"))) {
                 folders.filter(Files::isDirectory)
                         .filter(folder -> Files.exists(folder.resolve("fixture.json")))
@@ -93,7 +93,7 @@ class ConformanceFixturesTest {
         Path folder = Corpus.root().resolve(name);
         Path fixturePath = folder.resolve("fixture.json");
         JsonObject root = JsonParser.parseString(new String(Corpus.bytes(fixturePath), UTF_8)).getAsJsonObject();
-        FblDocumentLoader.Resolved resolved = FblDocumentLoader.resolveReference(property(root, "binding").getAsString(), fixturePath);
+        FblDocumentLoader.Resolved resolved = FblDocumentLoader.resolveReference(Corpus.reference(property(root, "binding").getAsString(), fixturePath), fixturePath);
         FblBinding binding = resolved.binding();
         assertFalse(resolved.problems().stream().anyMatch(p -> p.severity() == ProblemSeverity.ERROR), () -> resolved.problems().toString());
         String inputName = property(root, "input").getAsString();
@@ -157,7 +157,7 @@ class ConformanceFixturesTest {
         if (isRegistration(inputName)) {
             return;
         }
-        FblBinding binding = FblDocumentLoader.resolveReference(property(root, "binding").getAsString(), fixturePath).binding();
+        FblBinding binding = FblDocumentLoader.resolveReference(Corpus.reference(property(root, "binding").getAsString(), fixturePath), fixturePath).binding();
 
         // Act.
         BodyReading reading = BodyReading.read(Corpus.bytes(folder.resolve(inputName)), binding, FblOptions.DEFAULT.withFileName(inputName));
