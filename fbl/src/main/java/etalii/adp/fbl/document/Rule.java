@@ -71,6 +71,35 @@ public record Rule(
         return null;
     }
 
+    private static final java.util.regex.Pattern PLACEHOLDER = java.util.regex.Pattern.compile("\\{([A-Za-z_][A-Za-z0-9_]*)\\}");
+
+    /**
+     * The order a new entry's keys or attributes are written in (FBL §6.1, §6.3): {@code insert.keys}, else the keys and
+     * attributes in the order its {@code emit} names them; empty when the rule gives none.
+     */
+    public List<String> wireOrder() {
+        if (insert == null) {
+            return List.of();
+        }
+        if (!insert.keys().isEmpty()) {
+            return insert.keys();
+        }
+        if (insert.emit() == null) {
+            return List.of();
+        }
+        List<String> order = new java.util.ArrayList<>();
+        java.util.regex.Matcher matcher = PLACEHOLDER.matcher(insert.emit());
+        while (matcher.find()) {
+            String name = matcher.group(1);
+            Slot slot = name.equals("id") ? (id == null ? null : id.from()) : attributes.get(name);
+            String wire = slot == null ? null : slot.key() != null ? slot.key() : slot.xmlAttribute();
+            if (wire != null && !order.contains(wire)) {
+                order.add(wire);
+            }
+        }
+        return order;
+    }
+
     /** The binding of the attribute of that name, or null. */
     public AttributeBinding attribute(String attributeName) {
         return attributes.get(attributeName);

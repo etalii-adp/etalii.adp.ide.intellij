@@ -138,6 +138,7 @@ public final class EditPlanner {
             case ModelChange.Add add -> planAdd(plan, add, null);
             case ModelChange.AddAfter added -> planAddAfter(plan, added);
             case ModelChange.Remove remove -> planRemove(plan, remove);
+            case ModelChange.Move move -> planMove(plan, move);
             case ModelChange.Place _, ModelChange.Identify _, ModelChange.Setting _ ->
                 throw new IllegalArgumentException("Placements, stored ids and settings are edits of the registration, not of the body.");
         }
@@ -375,7 +376,8 @@ public final class EditPlanner {
     /** @param after the entry the new one goes right after, or null */
     private static void planAdd(Plan plan, ModelChange.Add add, ReadElement after) {
         BodyReading reading = plan.reading();
-        List<Rule> rules = reading.binding().allRules().stream().filter(r -> r.type().equals(add.type())).toList();
+        List<Rule> rules = reading.binding().allRules().stream()
+                .filter(r -> r.type().equals(add.type()) && (add.slot() == null || r.parent() != null && add.slot().equals(r.parent().slot()))).toList();
         if (rules.isEmpty()) {
             Plan.refuse("This file has no place for a " + add.type() + ".");
         }
@@ -456,6 +458,71 @@ public final class EditPlanner {
             Plan.refuse("The " + end + " '" + id + "' names no element.");
         }
         return element;
+    }
+
+    // ---- move ----
+
+    /**
+     * A reorder among siblings (FBL §5.5, §6.4): the entry is removed where it is and inserted where it goes, carrying
+     * its own bytes, its comments and unbound keys with it.
+     */
+    private static void planMove(Plan plan, ModelChange.Move move) {
+        BodyReading reading = plan.reading();
+        ReadElement element = element(reading, move.id());
+        refuseReadOnly(element.rule(), "moved");
+        if (element.rule().insert() == null || element.rule().remove() == null) {
+            Plan.refuse("A " + element.rule().type() + " cannot be moved in this file.");
+            return;
+        }
+        ReadElement parent = move.parentId() != null ? element(reading, move.parentId()) : null;
+        if (parent != element.parent()) {
+            Plan.refuse("A " + element.rule().type() + " cannot be moved to another parent in this file.");
+            return;
+        }
+        List<ReadElement> siblings = reading.elements().stream().filter(other -> areSiblings(other, element)).toList();
+        // The position is among the siblings once the element is taken out (FBL §11.2).
+        List<ReadElement> others = siblings.stream().filter(other -> other != element).toList();
+        int index = positionIndex(move.position(), others, element.rule().type());
+        if (index == siblings.indexOf(element) || others.isEmpty()) {
+            return; // It is there already: no splice.
+        }
+        reading.family().move(plan, element, index < others.size() ? others.get(index) : null, others.get(others.size() - 1));
+        if (element.rule().snapshotUndo()) {
+            plan.setSnapshot(true);
+        }
+    }
+
+    /**
+     * Where a position puts an element among {@code others}, its siblings without it (FBL §11.2): before the one at the
+     * index, after or before the one it names, or after the last without a position or past them.
+     */
+    static int positionIndex(ChangePosition position, List<ReadElement> others, String type) {
+        if (position == null) {
+            return others.size();
+        }
+        if (position.index() != null) {
+            int index = position.index();
+            return index < 0 || index > others.size() ? others.size() : index;
+        }
+        String id = position.after() != null ? position.after() : position.before();
+        int at = -1;
+        for (int i = 0; i < others.size() && at < 0; i++) {
+            if (others.get(i).id().equals(id)) {
+                at = i;
+            }
+        }
+        if (at < 0) {
+            Plan.refuse("There is no " + type + " '" + id + "' to place it beside.");
+        }
+        return position.after() != null ? at + 1 : at;
+    }
+
+    /** Whether two elements are ordered among each other: the same parent and slot, and at the top level the same type. */
+    private static boolean areSiblings(ReadElement other, ReadElement element) {
+        String slot = element.rule().parent() == null ? null : element.rule().parent().slot();
+        String otherSlot = other.rule().parent() == null ? null : other.rule().parent().slot();
+        return other.parent() == element.parent() && java.util.Objects.equals(slot, otherSlot)
+                && (element.parent() != null || other.rule().type().equals(element.rule().type()));
     }
 
     // ---- remove ----

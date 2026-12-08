@@ -747,8 +747,19 @@ public final class XmlFamily extends FamilyReader {
                             + "\" in.");
                     return;
                 }
+                // After the nearest attribute before it in the rule's own order, where the order places it before another
+                // that is there; else after the last attribute (FBL §6.3).
                 List<XmlAttribute> attributes = target.attributes();
-                int offset = !attributes.isEmpty() ? attributes.get(attributes.size() - 1).own().end() : target.nameEnd();
+                List<String> order = change.rule().wireOrder();
+                int place = order.indexOf(name);
+                XmlAttribute before = null;
+                for (XmlAttribute attribute : place >= 0 ? attributes : List.<XmlAttribute>of()) {
+                    int at = order.indexOf(attribute.name());
+                    if (at >= 0 && at < place) {
+                        before = attribute;
+                    }
+                }
+                int offset = before != null ? before.own().end() : !attributes.isEmpty() ? attributes.get(attributes.size() - 1).own().end() : target.nameEnd();
                 plan.add(SpliceOperation.INSERT_KEY, offset, offset, " " + name + "=\"" + format(read, binding, change.value()) + "\"");
                 continue;
             }
@@ -864,6 +875,10 @@ public final class XmlFamily extends FamilyReader {
      * closes the parent again when only whitespace is left in it ({@code self-close}).
      */
     private void removeChild(Plan plan, XmlElement parent, XmlElement child) {
+        removeChild(plan, parent, child, SpliceOperation.REMOVE_KEY);
+    }
+
+    private void removeChild(Plan plan, XmlElement parent, XmlElement child, SpliceOperation operation) {
         int line = text().lineIndexAt(child.own().start());
         Span span = child.lineSpan() != null && line > 0 ? new Span(text().lines().get(line - 1).contentEnd(), child.own().end()) : child.own();
         if (span.start() < parent.contentStart()) {
@@ -874,11 +889,11 @@ public final class XmlFamily extends FamilyReader {
                 && isWhitespace(new Span(parent.contentStart(), span.start()))
                 && isWhitespace(new Span(span.end(), end.start()));
         if (!closes) {
-            plan.add(SpliceOperation.REMOVE_KEY, span, "");
+            plan.add(operation, span, "");
             return;
         }
         plan.add(SpliceOperation.SELF_CLOSE, parent.close().start(), span.start(), "/>");
-        plan.add(SpliceOperation.REMOVE_KEY, span, "");
+        plan.add(operation, span, "");
         plan.add(SpliceOperation.SELF_CLOSE, span.end(), end.end(), "");
     }
 
@@ -976,6 +991,16 @@ public final class XmlFamily extends FamilyReader {
         XmlElement entry = (XmlElement) element.entry();
         if (entry == document) {
             Plan.refuse("The document element of the " + binding().name() + " file cannot be removed.");
+            return;
+        }
+        // The only child of an element that an insert may have opened for it (last-child, FBL §6.2), or of one that goes
+        // when it is left empty: the parent is closed again, so that adding a child and removing it leaves the bytes it
+        // started from. The entry goes with the line break before it, and its parent becomes self-closed.
+        boolean closesItsParent = (element.rule().remove() != null && element.rule().remove().removeContainerWhenEmpty())
+                || (element.rule().insert() != null && "last-child".equals(element.rule().insert().place()));
+        if (closesItsParent && entry.parent() instanceof XmlElement parent && !parent.selfClosed() && parent != document && !parent.isRoot()
+                && parent.elements().size() == 1) {
+            removeChild(plan, parent, entry, SpliceOperation.REMOVE_ENTRY);
             return;
         }
         plan.add(SpliceOperation.REMOVE_ENTRY, entry.removalSpan(), "");

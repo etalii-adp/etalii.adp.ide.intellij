@@ -21,7 +21,6 @@ import etalii.adp.fbl.FindingSeverity;
 import etalii.adp.fbl.IdRequest;
 import etalii.adp.fbl.SourceLocation;
 import etalii.adp.fbl.document.AttributeBinding;
-import etalii.adp.fbl.document.BindingReader;
 import etalii.adp.fbl.document.BlockRule;
 import etalii.adp.fbl.document.Family;
 import etalii.adp.fbl.document.FblBinding;
@@ -222,7 +221,7 @@ public final class BodyReading {
         HeaderSettings header = binding.header();
         if (header != null && !family.headerHolds(header)) {
             String mark = header.key() != null
-                    ? "'" + header.key() + ": " + (header.value() != null ? BindingReader.scalarText(header.value()) : "") + "'"
+                    ? "'" + header.key() + ": " + String.join(" or ", header.accepted()) + "'"
                     : "its first line";
             if (header.required()) {
                 return reading.makeUnreadable(0, "The body does not start with the mark the binding requires (" + mark + ").");
@@ -727,6 +726,7 @@ public final class BodyReading {
                 element.targetElement() != null ? element.targetElement().id() : null,
                 element.line(),
                 element.parent() != null ? element.parent().id() : null,
+                element.parent() != null && rule.parent() != null ? rule.parent().slot() : null,
                 element.positionInSlot());
         String derived = options.deriveId() != null ? options.deriveId().apply(request) : null;
         element.setId(derived != null ? derived : placeId(element));

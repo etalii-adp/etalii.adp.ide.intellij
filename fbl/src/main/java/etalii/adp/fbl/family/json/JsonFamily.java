@@ -11,6 +11,7 @@ import etalii.adp.fbl.FindingCodes;
 import etalii.adp.fbl.FindingSeverity;
 import etalii.adp.fbl.SpliceOperation;
 import etalii.adp.fbl.document.AttributeBinding;
+import etalii.adp.fbl.document.CreateContainer;
 import etalii.adp.fbl.document.FblBinding;
 import etalii.adp.fbl.document.InsertSettings;
 import etalii.adp.fbl.document.Rule;
@@ -260,12 +261,63 @@ public final class JsonFamily extends TreeFamily {
                 Plan.refuse("The " + binding().name() + " file has no object to write \"" + (key == null ? "" : key) + "\" in.");
                 return;
             }
-            NewMember added = newMember(mapping, quote(key) + ": " + format(read, change.binding(), change.value()));
+            String member = quote(key) + ": " + format(read, change.binding(), change.value());
+            TreeEntry before = memberBefore(mapping, key, change.rule().wireOrder());
+            NewMember added = before == null ? newMember(mapping, member)
+                    : new NewMember(before.own().end(), (before.lineSpan() != null ? "," + newlineAt(before.own().end()) + indentation(before.indent()) : ", ") + member);
             plan.add(SpliceOperation.INSERT_KEY, added.offset(), added.offset(), added.text());
         }
     }
 
     private record NewMember(int offset, String text) {
+    }
+
+    private record NewContainer(int offset, String opening) {
+    }
+
+    /**
+     * Where a missing container is created and how it opens (FBL §6.2 {@code create}): a list under the selector's last
+     * name, right after the member {@code create.at.after} names in the parent entry's object, or after that object's
+     * last member for {@code create.at: "end"} (FBL 0.4). Null when the rule creates no container, or creates it in a way
+     * this family does not write: anywhere but after a member that stands on one line with its siblings.
+     */
+    private static NewContainer newContainer(InsertSettings settings, TreeEntry parent) {
+        String selector = settings.container();
+        CreateContainer create = settings.create();
+        if (selector == null || create == null || !("after".equals(create.at()) || "end".equals(create.at())) || create.text() != null || selector.startsWith("/")) {
+            return null;
+        }
+        TreeValue mapping = parent == null ? null : parent.value();
+        if (mapping == null || mapping.kind() != ValueKind.MAPPING || mapping.entries().isEmpty()) {
+            return null;
+        }
+        List<TreeEntry> entries = mapping.entries();
+        TreeEntry member = "end".equals(create.at()) ? entries.get(entries.size() - 1) : create.argument() != null ? mapping.member(create.argument()) : null;
+        if (member == null || member.lineSpan() != null) {
+            return null;
+        }
+        String trimmed = selector.replaceAll("/+$", "");
+        return new NewContainer(member.own().end(), ", " + quote(trimmed.substring(trimmed.lastIndexOf('/') + 1)) + ": [");
+    }
+
+    /**
+     * The member a new {@code key} is written right after: the nearest one before it in the rule's key order (FBL §6.1).
+     * Null when the order does not place the key, or places it after every member, and it goes last.
+     */
+    private static TreeEntry memberBefore(TreeValue mapping, String key, List<String> order) {
+        int position = order.indexOf(key);
+        if (position < 0) {
+            return null;
+        }
+        TreeEntry before = null;
+        for (TreeEntry entry : mapping.entries()) {
+            int at = entry.name() == null ? -1 : order.indexOf(entry.name());
+            if (at >= 0 && at < position) {
+                before = entry;
+            }
+        }
+        List<TreeEntry> entries = mapping.entries();
+        return before == null || before == entries.get(entries.size() - 1) ? null : before;
     }
 
     /**
@@ -308,7 +360,8 @@ public final class JsonFamily extends TreeFamily {
             insertMember(plan, request, container, member);
             return;
         }
-        if (container == null || container.value().kind() == ValueKind.SCALAR) {
+        NewContainer created = container == null ? newContainer(insert, request.parent() == null ? null : (TreeEntry) request.parent().entry()) : null;
+        if (container == null && created == null || container != null && container.value().kind() == ValueKind.SCALAR) {
             Plan.refuse(insert.refusals().or("container", "The " + binding().name() + " file has no " + (insert.container() != null ? insert.container() : "container")
                     + " to add the " + request.rule().type() + " to."));
             return;
@@ -326,9 +379,17 @@ public final class JsonFamily extends TreeFamily {
             });
         } else {
             List<String> members = members(request);
-            List<TreeEntry> entries = container.value().entries();
+            List<TreeEntry> entries = container == null ? List.of() : container.value().entries();
             TreeEntry beside = entries.isEmpty() ? null : "start".equals(insert.place()) ? entries.get(0) : entries.get(entries.size() - 1);
             text = newObject(members, beside);
+        }
+        if (container == null) {
+            // A container that encloses its entries on one line cannot be written before an entry that goes inside it, so
+            // it is created as its opening and its closing with the entry between them, all three at one offset (FBL §6.2).
+            plan.add(SpliceOperation.ENSURE_CONTAINER, created.offset(), created.offset(), created.opening());
+            plan.add(SpliceOperation.INSERT_ENTRY, created.offset(), created.offset(), text);
+            plan.add(SpliceOperation.ENSURE_CONTAINER, created.offset(), created.offset(), "]");
+            return;
         }
         if ("start".equals(insert.place()) && !container.value().entries().isEmpty()) {
             TreeEntry first = container.value().entries().get(0);
@@ -480,11 +541,51 @@ public final class JsonFamily extends TreeFamily {
         return entry.own();
     }
 
+    /**
+     * A move among siblings in json (FBL §5.5): the entry is removed with the one separator a removal takes, and its own
+     * bytes are inserted with the separator its new place needs: after it when another entry follows, before it when
+     * it becomes the last.
+     */
+    @Override
+    public void move(Plan plan, ReadElement element, ReadElement before, ReadElement last) {
+        TreeEntry entry = (TreeEntry) element.entry();
+        String own = text().text(entry.own());
+        plan.add(SpliceOperation.REMOVE_ENTRY, removalSpan(entry), "");
+        if (before != null) {
+            TreeEntry next = (TreeEntry) before.entry();
+            if (next.lineSpan() != null) {
+                int start = next.lineSpan().start();
+                plan.add(SpliceOperation.INSERT_ENTRY, start, start, indentation(next.indent()) + own + "," + newlineAt(start));
+                return;
+            }
+            plan.add(SpliceOperation.INSERT_ENTRY, next.own().start(), next.own().start(), own + ", ");
+            return;
+        }
+        TreeEntry tail = (TreeEntry) last.entry();
+        String inserted = tail.lineSpan() != null ? "," + newlineAt(tail.own().end()) + indentation(tail.indent()) + own : ", " + own;
+        plan.add(SpliceOperation.INSERT_ENTRY, tail.own().end(), tail.own().end(), inserted);
+    }
+
     @Override
     public void remove(Plan plan, ReadElement element, Set<ReadElement> removed) {
         TreeEntry entry = (TreeEntry) element.entry();
         if (entry.isRoot()) {
             Plan.refuse("The whole " + binding().name() + " file cannot be removed.");
+            return;
+        }
+        // The only entry of a container that goes when it is left empty (FBL §6.2): the container goes with it, as what
+        // is before the entry, the entry itself, and what is after it. It goes as it was created: with the separator
+        // before it where a member stands before it, so that removing what an insert created leaves the bytes the insert
+        // started from; only a first member takes the separator after it instead.
+        if (element.rule().remove() != null && element.rule().remove().removeContainerWhenEmpty() && entry.parent() instanceof TreeEntry container
+                && !container.isRoot() && container.parent() instanceof TreeEntry holder && container.value().entries().size() == 1) {
+            List<TreeEntry> members = holder.value().entries();
+            int at = members.indexOf(container);
+            int start = at > 0 ? members.get(at - 1).own().end() : container.own().start();
+            int end = at == 0 && members.size() > 1 ? members.get(1).own().start() : container.own().end();
+            plan.add(SpliceOperation.REMOVE_CONTAINER, start, entry.own().start(), "");
+            plan.add(SpliceOperation.REMOVE_ENTRY, entry.own(), "");
+            plan.add(SpliceOperation.REMOVE_CONTAINER, entry.own().end(), end, "");
             return;
         }
         plan.add(SpliceOperation.REMOVE_ENTRY, removalSpan(entry), "");
