@@ -35,6 +35,7 @@ import etalii.adp.fbl.expression.CelError;
 import etalii.adp.fbl.expression.CelException;
 import etalii.adp.fbl.expression.CelMap;
 import etalii.adp.fbl.expression.CelProgram;
+import etalii.adp.fbl.family.bullets.BulletsFamily;
 import etalii.adp.fbl.family.json.JsonFamily;
 import etalii.adp.fbl.family.json.JsonValue;
 import etalii.adp.fbl.family.lines.LinesFamily;
@@ -172,6 +173,7 @@ public final class BodyReading {
             case YAML -> new YamlFamily(text, binding, options);
             case JSON -> new JsonFamily(text, binding, options);
             case XML -> new XmlFamily(text, binding, options);
+            case BULLETS -> new BulletsFamily(text, binding, options);
         };
     }
 

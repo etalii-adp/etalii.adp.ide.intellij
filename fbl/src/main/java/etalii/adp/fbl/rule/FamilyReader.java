@@ -21,6 +21,7 @@ import etalii.adp.fbl.document.HeaderSettings;
 import etalii.adp.fbl.document.Rule;
 import etalii.adp.fbl.document.Slot;
 import etalii.adp.fbl.expression.BoundedRegex;
+import etalii.adp.fbl.plan.ChangePosition;
 import etalii.adp.fbl.plan.Plan;
 import etalii.adp.fbl.text.BodyText;
 import etalii.adp.fbl.text.Span;
@@ -215,6 +216,33 @@ public abstract class FamilyReader {
         int offset = before != null ? before.entry().removalSpan().start() : last.entry().removalSpan().end();
         plan.add(SpliceOperation.REMOVE_ENTRY, range, "");
         plan.add(SpliceOperation.INSERT_ENTRY, offset, offset, text.text(range));
+    }
+
+    /**
+     * Whether a new or moved entry takes its place from its position among its siblings, and a move may change its
+     * parent (FBL 0.7 §6.3, §6.4): true for a family whose nesting is its indentation, false where the binding's insert
+     * place alone decides and a position is a plugin's to honour.
+     */
+    public boolean placesByPosition() {
+        return false;
+    }
+
+    /**
+     * Moves {@code element}'s entry, with everything it contains, under {@code parent} (the top level when null) to
+     * {@code position} among its children as they are without it (FBL §5.5, §11.2). Only a family that
+     * {@link #placesByPosition()} plans one.
+     */
+    public void moveTo(Plan plan, ReadElement element, ReadElement parent, ChangePosition position) {
+        Plan.refuse("A " + element.rule().type() + " cannot be moved to another parent in this file.");
+    }
+
+    /**
+     * Changes {@code element}'s type to that of {@code rule}, with {@code values}, the attributes the new type is given
+     * (FBL §6.4, DISL §9.5). Only a family that writes a retype in place plans one: (FBL 0.7) {@code bullets}
+     * re-emits the item's text from the new rule's {@code emit}.
+     */
+    public void retype(Plan plan, ReadElement element, Rule rule, Map<String, Object> values) {
+        Plan.refuse("This file's binding cannot change an element's type; only a persistence plugin can.");
     }
 
     // ---- shared helpers ----

@@ -57,6 +57,10 @@ public sealed interface ModelChange {
     record Move(String id, String parentId, ChangePosition position) implements ModelChange {
     }
 
+    /** Changes an element's type, with the attributes the new type is given (FBL §6.4, DISL §9.5). */
+    record Retype(String id, String type, Map<String, Object> attributes) implements ModelChange {
+    }
+
     /** Places an element on the canvas: an edit of the registration, not of the body (FBL §8.3). */
     record Place(String id, double x, double y) implements ModelChange {
     }

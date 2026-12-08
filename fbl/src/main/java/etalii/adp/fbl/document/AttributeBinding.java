@@ -60,7 +60,8 @@ public final class AttributeBinding extends Slot {
     public AttributeBinding(Slot slot, String empty, Map<String, String> absent, JsonValue defaultValue, Integer decimals, boolean keepTimePrecision,
             String style, ReferenceBinding reference, Map<String, String> map, Slot override, boolean htmlParagraphs, CreateChild create, String readOnly,
             ScalarReading scalar, Refusals refusals, Slot secondary) {
-        super(slot.key(), slot.xmlAttribute(), slot.text(), slot.child(), slot.group(), slot.parent(), slot.capture(), slot.value(), slot.word(), slot.flag());
+        super(slot.key(), slot.xmlAttribute(), slot.text(), slot.child(), slot.group(), slot.parent(), slot.capture(), slot.value(), slot.word(), slot.flag(),
+                slot.continuation());
         this.empty = empty;
         this.absent = Collections.unmodifiableMap(new LinkedHashMap<>(absent));
         this.defaultValue = defaultValue;

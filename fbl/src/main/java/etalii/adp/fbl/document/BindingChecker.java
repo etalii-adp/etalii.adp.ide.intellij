@@ -26,6 +26,18 @@ final class BindingChecker {
         Set<String> fileRules = new HashSet<>();
         binding.body().files().stream().map(FileRule::name).filter(Objects::nonNull).forEach(fileRules::add);
 
+        // The sections of a bullets body (FBL 0.7 §4.8): a name each, used once, and a heading expression of FBL's subset.
+        Set<String> sections = new HashSet<>();
+        for (int i = 0; i < binding.sections().size(); i++) {
+            SectionRule section = binding.sections().get(i);
+            String at = pointer + "/sections/" + i;
+            if (!sections.add(section.name())) {
+                problems.add(new Problem(at + "/name", ProblemSeverity.ERROR, "The section name '" + section.name() + "' is used twice."));
+            }
+            checkRegex(section.heading(), at + "/heading", problems);
+        }
+        ruleNames.addAll(sections);
+
         for (int i = 0; i < binding.blocks().size(); i++) {
             BlockRule block = binding.blocks().get(i);
             String at = pointer + "/blocks/" + i;
@@ -254,7 +266,7 @@ final class BindingChecker {
 
     private static int countSlots(Slot s) {
         return (s.key() == null ? 0 : 1) + (s.xmlAttribute() == null ? 0 : 1) + (s.text() ? 1 : 0) + (s.group() == null ? 0 : 1)
-                + (s.parent() == null ? 0 : 1) + (s.capture() == null ? 0 : 1) + (s.value() == null ? 0 : 1);
+                + (s.parent() == null ? 0 : 1) + (s.capture() == null ? 0 : 1) + (s.value() == null ? 0 : 1) + (s.continuation() ? 1 : 0);
     }
 
     private static void checkSlot(Slot slot, CelContext context, String pointer, List<Problem> problems) {

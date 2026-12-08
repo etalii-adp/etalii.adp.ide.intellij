@@ -65,11 +65,11 @@ class NewerVersionTest {
 
     @Test
     void aFamilyThisLibraryDoesNotReadIsReported() {
-        String json = MINDMAP.replace("\"family\": \"xml\"", "\"family\": \"bullets\"");
+        String json = MINDMAP.replace("\"family\": \"xml\"", "\"family\": \"grammar\"");
 
         FblDocumentLoader.Loaded loaded = load(json);
 
         assertTrue(loaded.problems().stream().anyMatch(p -> Constructs.UNSUPPORTED.equals(p.code()) && p.pointer().endsWith("/body/family")
-                && p.message().contains("bullets")), loaded.problems().toString());
+                && p.message().contains("grammar")), loaded.problems().toString());
     }
 }

@@ -27,7 +27,7 @@ public final class Constructs {
     public static final String NEWER_VERSION = "fbl.newer-version";
 
     /** The format families this library reads (FBL §4). */
-    public static final Set<String> FAMILIES = Set.of("yaml", "json", "xml", "lines", "blocks");
+    public static final Set<String> FAMILIES = Set.of("yaml", "json", "xml", "lines", "blocks", "bullets");
 
     /** A construct: the version that added it and the section of FBL that defines it. */
     public record Construct(String fbl, String section) {
@@ -36,8 +36,6 @@ public final class Constructs {
     private static final Map<String, Construct> PROPERTIES = new LinkedHashMap<>();
 
     static {
-        add("continuation", "0.7", "5.2");
-        add("sections", "0.7", "4.8");
         add("recover", "0.9", "4.9");
         add("match", "0.9", "5.2");
         add("nested", "0.11", "4.9");
@@ -55,7 +53,6 @@ public final class Constructs {
         add("requote", "0.15", "5.2");
         add("holds", "0.18", "5.2");
         add("document", "0.23", "17.2");
-        add("listing", "0.26", "10.2");
     }
 
     private Constructs() {

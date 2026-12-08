@@ -3,6 +3,7 @@ package etalii.adp.fbl.rule;
 import java.util.Map;
 
 import etalii.adp.fbl.document.Rule;
+import etalii.adp.fbl.plan.ChangePosition;
 
 /**
  * What adding an element or relation needs to know (FBL §6.2).
@@ -16,9 +17,15 @@ import etalii.adp.fbl.document.Rule;
  * @param pendingSource the key of a new relation's source that an earlier add of the same transaction gives, which the body
  *                      does not hold yet (FBL §6.4), or null
  * @param pendingTarget the same of its target, or null
+ * @param position where among its siblings it goes, for a family that places by position (FBL 0.7 §6.3), or null
  */
 public record InsertRequest(Rule rule, String id, Map<String, Object> values, ReadElement parent, ReadElement source, ReadElement target, ReadElement after,
-        String pendingSource, String pendingTarget) {
+        String pendingSource, String pendingTarget, ChangePosition position) {
+
+    public InsertRequest(Rule rule, String id, Map<String, Object> values, ReadElement parent, ReadElement source, ReadElement target, ReadElement after,
+            String pendingSource, String pendingTarget) {
+        this(rule, id, values, parent, source, target, after, pendingSource, pendingTarget, null);
+    }
 
     public InsertRequest(Rule rule, String id, Map<String, Object> values, ReadElement parent, ReadElement source, ReadElement target) {
         this(rule, id, values, parent, source, target, null, null, null);

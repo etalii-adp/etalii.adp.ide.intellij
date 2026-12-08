@@ -47,7 +47,7 @@ import etalii.adp.fbl.text.Span;
 import etalii.adp.fbl.text.TextLine;
 
 /** The {@code lines} and {@code blocks} families (FBL §4.6, §4.7). */
-public final class LinesFamily extends FamilyReader {
+public class LinesFamily extends FamilyReader {
 
     /** One rule's {@code line} on one statement: what a match is remembered by. */
     private record MatchKey(String expression, Statement statement) {
@@ -217,7 +217,8 @@ public final class LinesFamily extends FamilyReader {
         return new BraceCount(net, !inString && last == '{');
     }
 
-    private static int[] byteOffsets(String content, int start) {
+    /** The byte offset of every UTF-16 index of {@code content}, starting at {@code start}, and one past its end. */
+    public static int[] byteOffsets(String content, int start) {
         int[] offsets = new int[content.length() + 1];
         int offset = start;
         for (int i = 0; i < content.length(); i++) {
@@ -258,7 +259,7 @@ public final class LinesFamily extends FamilyReader {
     }
 
     /** The named groups {@code expression} binds on {@code statement}, in the expression's order; null when it does not match. */
-    private Map<String, Group> match(String expression, boolean caseInsensitive, Statement statement) {
+    protected final Map<String, Group> match(String expression, boolean caseInsensitive, Statement statement) {
         MatchKey key = new MatchKey(expression, statement);
         if (matches.containsKey(key)) {
             return matches.get(key);
@@ -333,7 +334,7 @@ public final class LinesFamily extends FamilyReader {
         return candidates;
     }
 
-    private static Map<String, String> values(Map<String, Group> groups) {
+    protected static Map<String, String> values(Map<String, Group> groups) {
         Map<String, String> values = new LinkedHashMap<>();
         for (Map.Entry<String, Group> group : groups.entrySet()) {
             values.put(group.getKey(), group.getValue().value());
@@ -736,7 +737,7 @@ public final class LinesFamily extends FamilyReader {
         return new Span(span.start(), end);
     }
 
-    private String placeholder(Rule rule, String name, Map<String, Object> values, String id, String source, String target) {
+    protected final String placeholder(Rule rule, String name, Map<String, Object> values, String id, String source, String target) {
         switch (name) {
             case "id":
                 return id;

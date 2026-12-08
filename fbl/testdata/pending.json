@@ -1,34 +1,4 @@
 {
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/behavior-tree-read)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/behavior-tree-read/first-add)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/bullets-edits)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/bullets-edits/no-section)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/bullets-read)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/bullets-under-heading)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
   "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/grammar-blank-line)": {
     "construct": "grammar",
     "fbl": "0.9",
@@ -99,105 +69,15 @@
     "fbl": "0.9",
     "section": "4.9"
   },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-assessments)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-assessments/first-assessment)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-category-state)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-edits)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-edits/no-mark)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-edits/numbering)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-faults)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
   "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-faults/no-envelope)": {
-    "construct": "bullets",
+    "construct": "word slots of many attributes and the requirement designer's stand-in",
     "fbl": "0.7",
-    "section": "4.8"
+    "section": "4.6"
   },
   "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-faults/not-utf8)": {
-    "construct": "bullets",
+    "construct": "word slots of many attributes and the requirement designer's stand-in",
     "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-new)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-read)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-read/no-section)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-references)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-references/deleted)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-structure)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-structure/no-section)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-tags)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/post-incident-review-edits)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/post-incident-review-read)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/post-incident-review-read/checkout-latency)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
+    "section": "4.6"
   },
   "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/structurizr-absent-arguments)": {
     "construct": "grammar",
@@ -334,36 +214,6 @@
     "fbl": "0.9",
     "section": "4.9"
   },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/behavior-tree-read)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/behavior-tree-read/first-add)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/bullets-edits)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/bullets-edits/no-section)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/bullets-read)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/bullets-under-heading)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/grammar-blank-line)": {
     "construct": "grammar",
     "fbl": "0.9",
@@ -435,132 +285,92 @@
     "section": "4.9"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-assessments)": {
-    "construct": "bullets",
+    "construct": "word slots of many attributes and the requirement designer's stand-in",
     "fbl": "0.7",
-    "section": "4.8"
+    "section": "4.6"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-assessments/first-assessment)": {
-    "construct": "bullets",
+    "construct": "word slots of many attributes and the requirement designer's stand-in",
     "fbl": "0.7",
-    "section": "4.8"
+    "section": "4.6"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-category-state)": {
-    "construct": "bullets",
+    "construct": "word slots of many attributes and the requirement designer's stand-in",
     "fbl": "0.7",
-    "section": "4.8"
+    "section": "4.6"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-category-state/list)": {
-    "construct": "bullets",
+    "construct": "word slots of many attributes and the requirement designer's stand-in",
     "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-collapsed)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-collapsed/stale)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-collapsed/unknown-block)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
+    "section": "4.6"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-edits)": {
-    "construct": "bullets",
+    "construct": "word slots of many attributes and the requirement designer's stand-in",
     "fbl": "0.7",
-    "section": "4.8"
+    "section": "4.6"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-edits/no-mark)": {
-    "construct": "bullets",
+    "construct": "word slots of many attributes and the requirement designer's stand-in",
     "fbl": "0.7",
-    "section": "4.8"
+    "section": "4.6"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-edits/numbering)": {
-    "construct": "bullets",
+    "construct": "word slots of many attributes and the requirement designer's stand-in",
     "fbl": "0.7",
-    "section": "4.8"
+    "section": "4.6"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-faults)": {
-    "construct": "bullets",
+    "construct": "word slots of many attributes and the requirement designer's stand-in",
     "fbl": "0.7",
-    "section": "4.8"
+    "section": "4.6"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-faults/no-envelope)": {
-    "construct": "bullets",
+    "construct": "word slots of many attributes and the requirement designer's stand-in",
     "fbl": "0.7",
-    "section": "4.8"
+    "section": "4.6"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-faults/not-utf8)": {
-    "construct": "bullets",
+    "construct": "word slots of many attributes and the requirement designer's stand-in",
     "fbl": "0.7",
-    "section": "4.8"
+    "section": "4.6"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-filters)": {
-    "construct": "bullets",
+    "construct": "word slots of many attributes and the requirement designer's stand-in",
     "fbl": "0.7",
-    "section": "4.8"
+    "section": "4.6"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-new)": {
-    "construct": "bullets",
+    "construct": "word slots of many attributes and the requirement designer's stand-in",
     "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-read)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-read/no-section)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-references)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
+    "section": "4.6"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-references/deleted)": {
-    "construct": "bullets",
+    "construct": "word slots of many attributes and the requirement designer's stand-in",
     "fbl": "0.7",
-    "section": "4.8"
+    "section": "4.6"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-structure)": {
-    "construct": "bullets",
+    "construct": "word slots of many attributes and the requirement designer's stand-in",
     "fbl": "0.7",
-    "section": "4.8"
+    "section": "4.6"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-structure/no-section)": {
-    "construct": "bullets",
+    "construct": "word slots of many attributes and the requirement designer's stand-in",
     "fbl": "0.7",
-    "section": "4.8"
+    "section": "4.6"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-tag-list)": {
-    "construct": "bullets",
+    "construct": "word slots of many attributes and the requirement designer's stand-in",
     "fbl": "0.7",
-    "section": "4.8"
+    "section": "4.6"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-tags)": {
-    "construct": "bullets",
+    "construct": "word slots of many attributes and the requirement designer's stand-in",
     "fbl": "0.7",
-    "section": "4.8"
+    "section": "4.6"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/post-incident-review-edits)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/post-incident-review-read)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/post-incident-review-read/checkout-latency)": {
-    "construct": "bullets",
+    "construct": "the post-incident review's numbering (DESL 5.3.5), a test stand-in",
     "fbl": "0.7",
     "section": "4.8"
   },
@@ -1148,11 +958,6 @@
     "construct": "grammar",
     "fbl": "0.9",
     "section": "4.9"
-  },
-  "LoadingTest#everyCopiedBindingLoads(behavior-tree.fbl)": {
-    "construct": "bullets",
-    "fbl": "0.7",
-    "section": "4.8"
   },
   "LoadingTest#everyCopiedBindingLoads(structurizr.fbl)": {
     "construct": "grammar",
