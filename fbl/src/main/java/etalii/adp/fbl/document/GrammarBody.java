@@ -16,13 +16,43 @@ public final class GrammarBody {
     private final String file;
     private final String start;
     private final Recover recover;
+    private final String order;
+    private final Prefixes prefixes;
+    private final Map<String, Ordinal> ordinals;
     private Object built;
 
     public GrammarBody(String text, String file, String start, Recover recover) {
+        this(text, file, start, recover, null, null, null);
+    }
+
+    /**
+     * @param order {@code body.order} (FBL 0.15 §4.9): {@code closed} reads the elements in the order their entries end; null for document order
+     * @param prefixes {@code body.prefixes} (FBL 0.15 §4.9); or null
+     * @param ordinals {@code body.ordinals} (FBL 0.15 §4.9), by name; or null
+     */
+    public GrammarBody(String text, String file, String start, Recover recover, String order, Prefixes prefixes, Map<String, Ordinal> ordinals) {
         this.text = text;
         this.file = file;
         this.start = start == null ? "start" : start;
         this.recover = recover;
+        this.order = order;
+        this.prefixes = prefixes;
+        this.ordinals = ordinals == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(ordinals));
+    }
+
+    /** Whether the body's elements are read in the order their entries end, an entry held by another first (FBL 0.15 §4.9). */
+    public boolean closedOrder() {
+        return "closed".equals(order);
+    }
+
+    /** {@code body.prefixes}, or null. */
+    public Prefixes prefixes() {
+        return prefixes;
+    }
+
+    /** {@code body.ordinals}, by name; empty without. */
+    public Map<String, Ordinal> ordinals() {
+        return ordinals;
     }
 
     /** The grammar's text, when the binding carries it; else null. */
@@ -69,5 +99,34 @@ public final class GrammarBody {
 
     /** The open and close tokens of {@code recover.nested}. */
     public record Nested(String open, String close) {
+    }
+
+    /**
+     * {@code body.prefixes} (FBL 0.15 §4.9): the directives that declare a prefix or a base, and how a term is written.
+     *
+     * @param absolute a term written whole: its group {@code value} is the IRI, with its numeric escapes
+     * @param prefixed a term written under a prefix: its groups {@code prefix} and {@code local}
+     * @param local what a local name may hold for an IRI to be written under a prefix
+     * @param terminals the terminals whose tokens are terms under a prefix, each of which a declaration must be in force for
+     */
+    public record Prefixes(List<Directive> declarations, List<Directive> bases, String absolute, String prefixed, String local, List<String> terminals) {
+
+        public Prefixes {
+            declarations = List.copyOf(declarations);
+            bases = List.copyOf(bases);
+            terminals = List.copyOf(terminals);
+        }
+    }
+
+    /** A directive of {@code body.prefixes}: the entries it is, and the slots of its name (none for a base) and its IRI. */
+    public record Directive(String at, Slot name, Slot iri) {
+    }
+
+    /** One of {@code body.ordinals} (FBL 0.15 §4.9): the nodes numbered, and the terminal whose equal texts are one node; or null. */
+    public record Ordinal(List<String> at, String same) {
+
+        public Ordinal {
+            at = List.copyOf(at);
+        }
     }
 }

@@ -25,6 +25,16 @@ public final class NaturalIds {
      */
     public static Function<IdRequest, String> forBinding(String binding) {
         return request -> switch (binding) {
+            // The fixture's and Turtle's (FBL 0.15): a number is no name, so a place is added to it, and a triple is its parts.
+            case "triples" -> switch (request.rule()) {
+                case "prefix", "sparql-prefix" -> "prefix:" + attribute(request, "name");
+                default -> "triple:" + attribute(request, "s") + "|" + attribute(request, "p") + "|" + attribute(request, "o");
+            };
+            case "ordinals" -> switch (request.rule()) {
+                case "node" -> "n" + attribute(request, "number") + "@" + request.line();
+                case "cell" -> "c" + attribute(request, "number") + "@" + request.line();
+                default -> null;
+            };
             case "cld" -> switch (request.rule()) {
                 case "variable" -> "variable:" + attribute(request, "name");
                 case "link" -> "link:" + attribute(request, "causeName") + "|" + attribute(request, "effectName");

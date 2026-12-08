@@ -12,7 +12,9 @@ public enum SpliceOperation {
     REWRITE_REFERENCE("rewrite-reference"),
     RE_EMIT_LINE("re-emit-line"),
     OPEN_BLOCK("open-block"),
-    SELF_CLOSE("self-close");
+    SELF_CLOSE("self-close"),
+    /** The text that ends a statement's last part, replaced by the separator a new part follows (FBL 0.16 §6.3). */
+    REPLACE_SEPARATOR("replace-separator");
 
     private final String fblName;
 

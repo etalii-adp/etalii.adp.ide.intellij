@@ -415,6 +415,19 @@ public final class BodyReading {
                 family.report(FindingCodes.UNREADABLE_ENTRY, FindingSeverity.WARNING, "This entry cannot be read: " + error, entry.own());
             }
         }
+        if (binding.body().grammar() != null && binding.body().grammar().closedOrder()) {
+            // FBL 0.15 §4.9: in the order their entries end, an entry held by another first.
+            elements.sort(java.util.Comparator.comparingInt((ReadElement element) -> element.entry().own().end())
+                    .thenComparingInt(element -> -element.entry().own().start()).thenComparingInt(element -> -depth(element.entry())));
+        }
+    }
+
+    private static int depth(Entry entry) {
+        int depth = 0;
+        for (Entry parent = entry.parent(); parent != null; parent = parent.parent()) {
+            depth++;
+        }
+        return depth;
     }
 
     private static void offer(Map<Entry, List<Candidate>> offered, Candidate candidate) {
@@ -827,9 +840,16 @@ public final class BodyReading {
             }
             family.report(FindingCodes.DUPLICATE_ID, FindingSeverity.WARNING,
                     "Another entry already has the id '" + element.id() + "'; this one is addressed by its place.", element.entry().own());
-            element.setId(placeId(element));
+            // Two entries of a rule on one line have a place each (FBL 0.16 §5.3).
+            String linePlace = placeId(element);
+            String place = linePlace;
+            int number = 1;
+            while (seen.contains(place)) {
+                place = linePlace + "#" + ++number;
+            }
+            element.setId(place);
             element.setIdStored(false);
-            seen.add(element.id());
+            seen.add(place);
         }
         for (ReadElement element : elements) {
             checkReferences(element);
