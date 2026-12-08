@@ -4,7 +4,17 @@
     "fbl": "0.7",
     "section": "4.8"
   },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/behavior-tree-read/first-add)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
   "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/bullets-edits)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/bullets-edits/no-section)": {
     "construct": "bullets",
     "fbl": "0.7",
     "section": "4.8"
@@ -24,12 +34,22 @@
     "fbl": "0.9",
     "section": "4.9"
   },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/grammar-blank-line/empty)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
   "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/grammar-comment-start)": {
     "construct": "grammar",
     "fbl": "0.9",
     "section": "4.9"
   },
   "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/grammar-continue)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/grammar-continue/last-line)": {
     "construct": "grammar",
     "fbl": "0.9",
     "section": "4.9"
@@ -64,6 +84,11 @@
     "fbl": "0.9",
     "section": "4.9"
   },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/grammar-remove-parts/last-line)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
   "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/grammar-split-slot)": {
     "construct": "grammar",
     "fbl": "0.9",
@@ -79,6 +104,11 @@
     "fbl": "0.7",
     "section": "4.8"
   },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-assessments/first-assessment)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
   "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-category-state)": {
     "construct": "bullets",
     "fbl": "0.7",
@@ -89,7 +119,27 @@
     "fbl": "0.7",
     "section": "4.8"
   },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-edits/no-mark)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-edits/numbering)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
   "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-faults)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-faults/no-envelope)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-faults/not-utf8)": {
     "construct": "bullets",
     "fbl": "0.7",
     "section": "4.8"
@@ -104,7 +154,17 @@
     "fbl": "0.7",
     "section": "4.8"
   },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-read/no-section)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
   "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-references)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-references/deleted)": {
     "construct": "bullets",
     "fbl": "0.7",
     "section": "4.8"
@@ -114,10 +174,30 @@
     "fbl": "0.7",
     "section": "4.8"
   },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-structure/no-section)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
   "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/hierarchical-requirement-tags)": {
     "construct": "bullets",
     "fbl": "0.7",
     "section": "4.8"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/knowledge-equivalence/json)": {
+    "construct": "match",
+    "fbl": "0.9",
+    "section": "5.2"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/knowledge-equivalence/xml)": {
+    "construct": "match",
+    "fbl": "0.9",
+    "section": "5.2"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/knowledge-equivalence/yaml)": {
+    "construct": "match",
+    "fbl": "0.9",
+    "section": "5.2"
   },
   "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/knowledge-json)": {
     "construct": "match",
@@ -134,12 +214,42 @@
     "fbl": "0.9",
     "section": "5.2"
   },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/openslo-slo-read/low-traffic)": {
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/openslo-slo-read/occurrences)": {
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/openslo-slo-read/ratio-timeslices)": {
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/openslo-slo-read/specification-samples)": {
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/openslo-slo-read/timeslices)": {
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
+  },
   "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/post-incident-review-edits)": {
     "construct": "bullets",
     "fbl": "0.7",
     "section": "4.8"
   },
   "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/post-incident-review-read)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/post-incident-review-read/checkout-latency)": {
     "construct": "bullets",
     "fbl": "0.7",
     "section": "4.8"
@@ -244,7 +354,32 @@
     "fbl": "0.9",
     "section": "4.9"
   },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/wardley-comments/comments-everywhere)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/wardley-comments/trailing-comments)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
   "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/wardley-pipelines)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/wardley-trailer/decorators)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/wardley-trailer/label-twice)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/wardley-trailer/lenient-trailer)": {
     "construct": "grammar",
     "fbl": "0.9",
     "section": "4.9"
@@ -259,7 +394,17 @@
     "fbl": "0.7",
     "section": "4.8"
   },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/behavior-tree-read/first-add)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/bullets-edits)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/bullets-edits/no-section)": {
     "construct": "bullets",
     "fbl": "0.7",
     "section": "4.8"
@@ -274,12 +419,137 @@
     "fbl": "0.7",
     "section": "4.8"
   },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-template-key)": {
-    "construct": "template placeholder {key:lower}",
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-flow-empty/job)": {
+    "construct": "origins per rule and byOrigin",
     "fbl": "0.10",
-    "section": "13"
+    "section": "8.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-flow-empty/read-back)": {
+    "construct": "origins per rule and byOrigin",
+    "fbl": "0.10",
+    "section": "8.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-flow-one-line/job)": {
+    "construct": "origins per rule and byOrigin",
+    "fbl": "0.10",
+    "section": "8.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-flow-one-line/refused/mapping)": {
+    "construct": "origins per rule and byOrigin",
+    "fbl": "0.10",
+    "section": "8.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-flow-one-line/refused/several-lines)": {
+    "construct": "origins per rule and byOrigin",
+    "fbl": "0.10",
+    "section": "8.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-library-add/pipeline)": {
+    "construct": "origins per rule and byOrigin",
+    "fbl": "0.10",
+    "section": "8.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-library-add/read-back)": {
+    "construct": "origins per rule and byOrigin",
+    "fbl": "0.10",
+    "section": "8.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-readings/bundle)": {
+    "construct": "origins per rule and byOrigin",
+    "fbl": "0.10",
+    "section": "8.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-readings/job)": {
+    "construct": "origins per rule and byOrigin",
+    "fbl": "0.10",
+    "section": "8.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-readings/pipeline)": {
+    "construct": "origins per rule and byOrigin",
+    "fbl": "0.10",
+    "section": "8.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-refusals/job)": {
+    "construct": "origins per rule and byOrigin",
+    "fbl": "0.10",
+    "section": "8.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-refusals/pipeline)": {
+    "construct": "origins per rule and byOrigin",
+    "fbl": "0.10",
+    "section": "8.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-rename-shared/bundle)": {
+    "construct": "origins per rule and byOrigin",
+    "fbl": "0.10",
+    "section": "8.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-rename-shared/job)": {
+    "construct": "origins per rule and byOrigin",
+    "fbl": "0.10",
+    "section": "8.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-resource-add/bundle)": {
+    "construct": "origins per rule and byOrigin",
+    "fbl": "0.10",
+    "section": "8.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-resource-add/fresh)": {
+    "construct": "origins per rule and byOrigin",
+    "fbl": "0.10",
+    "section": "8.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-resource-add/no-jobs)": {
+    "construct": "origins per rule and byOrigin",
+    "fbl": "0.10",
+    "section": "8.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-resources/bundle)": {
+    "construct": "origins per rule and byOrigin",
+    "fbl": "0.10",
+    "section": "8.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-resources/job-first)": {
+    "construct": "origins per rule and byOrigin",
+    "fbl": "0.10",
+    "section": "8.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-resources/job-named)": {
+    "construct": "origins per rule and byOrigin",
+    "fbl": "0.10",
+    "section": "8.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-resources/missing)": {
+    "construct": "origins per rule and byOrigin",
+    "fbl": "0.10",
+    "section": "8.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-resources/pipe-first)": {
+    "construct": "origins per rule and byOrigin",
+    "fbl": "0.10",
+    "section": "8.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-resources/pipe-named)": {
+    "construct": "origins per rule and byOrigin",
+    "fbl": "0.10",
+    "section": "8.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-secondary/both)": {
+    "construct": "origins per rule and byOrigin",
+    "fbl": "0.10",
+    "section": "8.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-secondary/legacy)": {
+    "construct": "origins per rule and byOrigin",
+    "fbl": "0.10",
+    "section": "8.2"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/grammar-blank-line)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/grammar-blank-line/empty)": {
     "construct": "grammar",
     "fbl": "0.9",
     "section": "4.9"
@@ -290,6 +560,11 @@
     "section": "4.9"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/grammar-continue)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/grammar-continue/last-line)": {
     "construct": "grammar",
     "fbl": "0.9",
     "section": "4.9"
@@ -324,6 +599,11 @@
     "fbl": "0.9",
     "section": "4.9"
   },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/grammar-remove-parts/last-line)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/grammar-split-slot)": {
     "construct": "grammar",
     "fbl": "0.9",
@@ -339,7 +619,17 @@
     "fbl": "0.7",
     "section": "4.8"
   },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-assessments/first-assessment)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-category-state)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-category-state/list)": {
     "construct": "bullets",
     "fbl": "0.7",
     "section": "4.8"
@@ -349,12 +639,42 @@
     "fbl": "0.7",
     "section": "4.8"
   },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-collapsed/stale)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-collapsed/unknown-block)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-edits)": {
     "construct": "bullets",
     "fbl": "0.7",
     "section": "4.8"
   },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-edits/no-mark)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-edits/numbering)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-faults)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-faults/no-envelope)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-faults/not-utf8)": {
     "construct": "bullets",
     "fbl": "0.7",
     "section": "4.8"
@@ -374,12 +694,27 @@
     "fbl": "0.7",
     "section": "4.8"
   },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-read/no-section)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-references)": {
     "construct": "bullets",
     "fbl": "0.7",
     "section": "4.8"
   },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-references/deleted)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-structure)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/hierarchical-requirement-structure/no-section)": {
     "construct": "bullets",
     "fbl": "0.7",
     "section": "4.8"
@@ -394,10 +729,20 @@
     "fbl": "0.7",
     "section": "4.8"
   },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/insert-member-json)": {
-    "construct": "insert of a member under a captured key",
-    "fbl": "0.14",
-    "section": "6.2"
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/knowledge-equivalence/json)": {
+    "construct": "match",
+    "fbl": "0.9",
+    "section": "5.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/knowledge-equivalence/xml)": {
+    "construct": "match",
+    "fbl": "0.9",
+    "section": "5.2"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/knowledge-equivalence/yaml)": {
+    "construct": "match",
+    "fbl": "0.9",
+    "section": "5.2"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/knowledge-json)": {
     "construct": "match",
@@ -429,12 +774,102 @@
     "fbl": "0.22",
     "section": "4.3"
   },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/openslo-slo-read/findings-clean)": {
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/openslo-slo-read/findings-conflicting-windows)": {
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/openslo-slo-read/findings-indicator-twice)": {
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/openslo-slo-read/findings-missing-reference)": {
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/openslo-slo-read/findings-name)": {
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/openslo-slo-read/findings-no-alerting)": {
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/openslo-slo-read/findings-target-range)": {
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/openslo-slo-read/findings-target-twice)": {
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/openslo-slo-read/findings-timeslice-fields)": {
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/openslo-slo-read/findings-unknown-kind)": {
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/openslo-slo-read/findings-version)": {
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/openslo-slo-read/findings-window-count)": {
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/openslo-slo-read/low-traffic)": {
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/openslo-slo-read/occurrences)": {
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/openslo-slo-read/ratio-timeslices)": {
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/openslo-slo-read/specification-samples)": {
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/openslo-slo-read/timeslices)": {
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
+  },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/post-incident-review-edits)": {
     "construct": "bullets",
     "fbl": "0.7",
     "section": "4.8"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/post-incident-review-read)": {
+    "construct": "bullets",
+    "fbl": "0.7",
+    "section": "4.8"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/post-incident-review-read/checkout-latency)": {
     "construct": "bullets",
     "fbl": "0.7",
     "section": "4.8"
@@ -529,6 +964,16 @@
     "fbl": "0.9",
     "section": "4.9"
   },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/structurizr-view-without-key/default-key)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/structurizr-view-without-key/no-view)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/value-stream-map-edits)": {
     "construct": "registration.newline",
     "fbl": "0.21",
@@ -569,6 +1014,26 @@
     "fbl": "0.9",
     "section": "4.9"
   },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/wardley-comments/comments-everywhere)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/wardley-comments/trailing-comments)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/wardley-duplicate-names/duplicate-names)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/wardley-duplicate-names/same-key-twice)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/wardley-legacy-identities)": {
     "construct": "grammar",
     "fbl": "0.9",
@@ -585,6 +1050,21 @@
     "section": "4.9"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/wardley-strategy-identities)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/wardley-trailer/decorators)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/wardley-trailer/label-twice)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/wardley-trailer/lenient-trailer)": {
     "construct": "grammar",
     "fbl": "0.9",
     "section": "4.9"
@@ -1024,9 +1504,24 @@
     "fbl": "0.9",
     "section": "4.9"
   },
-  "TemplatesTest#everyDeclaredTemplateReadsBackWithoutAWarning(databricks.fbl, configuration|databricks/job)": {
+  "RefusedCorpusTest#theBindingIsRefusedWhenItIsLoaded(continues-not-grammar.fbl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "RefusedCorpusTest#theBindingIsRefusedWhenItIsLoaded(origins-not-claimed.fbl)": {
     "construct": "origins per rule and byOrigin",
     "fbl": "0.10",
     "section": "5.1"
+  },
+  "RefusedCorpusTest#theBindingIsRefusedWhenItIsLoaded(remove-parts-not-grammar.fbl)": {
+    "construct": "grammar",
+    "fbl": "0.9",
+    "section": "4.9"
+  },
+  "RefusedCorpusTest#theBindingIsRefusedWhenItIsLoaded(resource-by-origin-not-claimed.fbl)": {
+    "construct": "origins per rule and byOrigin",
+    "fbl": "0.10",
+    "section": "8.2"
   }
 }

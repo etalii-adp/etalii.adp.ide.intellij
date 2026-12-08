@@ -4,6 +4,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
@@ -22,7 +23,7 @@ import etalii.adp.fbl.plugin.PluginTemplateRequest;
  */
 public final class TemplateWriter {
 
-    private static final Pattern PLACEHOLDER = Pattern.compile("\\{(name|base|key|newid:[A-Za-z_][A-Za-z0-9_-]*)\\}");
+    private static final Pattern PLACEHOLDER = Pattern.compile("\\{(name|base|key|key:lower|newid:[A-Za-z_][A-Za-z0-9_-]*)\\}");
 
     private TemplateWriter() {
     }
@@ -80,6 +81,8 @@ public final class TemplateWriter {
         values.put("name", name);
         values.put("base", baseName);
         values.put("key", key(baseName));
+        // FBL 0.10 §13: {key:lower}, {key} with every ASCII letter in lower case.
+        values.put("key:lower", values.get("key").toLowerCase(Locale.ROOT));
         return Collections.unmodifiableMap(values);
     }
 

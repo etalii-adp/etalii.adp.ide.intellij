@@ -23,6 +23,7 @@ public final class AttributeBinding extends Slot {
     private final CreateChild create;
     private final String readOnly;
     private final ScalarReading scalar;
+    private final Refusals refusals;
 
     /**
      * @param slot the place the value is read from and written to
@@ -44,6 +45,13 @@ public final class AttributeBinding extends Slot {
     public AttributeBinding(Slot slot, String empty, Map<String, String> absent, JsonValue defaultValue, Integer decimals, boolean keepTimePrecision,
             String style, ReferenceBinding reference, Map<String, String> map, Slot override, boolean htmlParagraphs, CreateChild create, String readOnly,
             ScalarReading scalar) {
+        this(slot, empty, absent, defaultValue, decimals, keepTimePrecision, style, reference, map, override, htmlParagraphs, create, readOnly, scalar, Refusals.NONE);
+    }
+
+    /** @param refusals the sentences of the binding's refusals, {@code empty} and {@code absent} (FBL 0.10 §5.2) */
+    public AttributeBinding(Slot slot, String empty, Map<String, String> absent, JsonValue defaultValue, Integer decimals, boolean keepTimePrecision,
+            String style, ReferenceBinding reference, Map<String, String> map, Slot override, boolean htmlParagraphs, CreateChild create, String readOnly,
+            ScalarReading scalar, Refusals refusals) {
         super(slot.key(), slot.xmlAttribute(), slot.text(), slot.child(), slot.group(), slot.parent(), slot.capture(), slot.value(), slot.word(), slot.flag());
         this.empty = empty;
         this.absent = Collections.unmodifiableMap(new LinkedHashMap<>(absent));
@@ -58,6 +66,7 @@ public final class AttributeBinding extends Slot {
         this.create = create;
         this.readOnly = readOnly;
         this.scalar = scalar;
+        this.refusals = refusals == null ? Refusals.NONE : refusals;
     }
 
     /** A binding that is only its slot, every option at its default. */
@@ -118,17 +127,22 @@ public final class AttributeBinding extends Slot {
         return scalar;
     }
 
+    /** The sentences of the binding's refusals (FBL 0.10 §5.2). */
+    public Refusals refusals() {
+        return refusals;
+    }
+
     @Override
     public boolean equals(Object other) {
         return super.equals(other) && other instanceof AttributeBinding binding && keepTimePrecision == binding.keepTimePrecision
                 && htmlParagraphs == binding.htmlParagraphs && Objects.equals(empty, binding.empty) && absent.equals(binding.absent)
                 && defaultValue == binding.defaultValue && Objects.equals(decimals, binding.decimals) && Objects.equals(style, binding.style)
                 && Objects.equals(reference, binding.reference) && Objects.equals(map, binding.map) && Objects.equals(override, binding.override)
-                && Objects.equals(create, binding.create) && Objects.equals(readOnly, binding.readOnly) && Objects.equals(scalar, binding.scalar);
+                && Objects.equals(create, binding.create) && Objects.equals(readOnly, binding.readOnly) && Objects.equals(scalar, binding.scalar) && Objects.equals(refusals, binding.refusals);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.hashCode(), empty, absent, decimals, keepTimePrecision, style, reference, map, override, htmlParagraphs, create, readOnly, scalar);
+        return Objects.hash(super.hashCode(), empty, absent, decimals, keepTimePrecision, style, reference, map, override, htmlParagraphs, create, readOnly, scalar, refusals);
     }
 }

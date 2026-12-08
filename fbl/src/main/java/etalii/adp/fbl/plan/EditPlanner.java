@@ -118,10 +118,10 @@ public final class EditPlanner {
             }
             boolean empty = NewText.isEmpty(value) || (binding.flag() && Boolean.FALSE.equals(value));
             if (empty && !binding.flag() && "refuse".equals(binding.empty())) {
-                Plan.refuse("The " + attribute + " of a " + element.rule().type() + " cannot be empty.");
+                Plan.refuse(binding.refusals().or("empty", "The " + attribute + " of a " + element.rule().type() + " cannot be empty."));
             }
             if (!read.present() && !empty && !binding.flag() && "refuse".equals(binding.absent().get(reading.family().familyName()))) {
-                Plan.refuse("The " + reading.binding().name() + " file has no \"" + slotName(binding) + "\" to rewrite.");
+                Plan.refuse(binding.refusals().or("absent", "The " + reading.binding().name() + " file has no \"" + slotName(binding) + "\" to rewrite."));
             }
             if (empty && !read.present() && !binding.flag()) {
                 continue;
@@ -291,13 +291,13 @@ public final class EditPlanner {
             for (Map.Entry<String, Object> value : values.entrySet()) {
                 AttributeBinding refused = rule.attribute(value.getKey());
                 if (refused != null && !refused.flag() && "refuse".equals(refused.empty()) && NewText.isEmpty(value.getValue())) {
-                    Plan.refuse("The " + value.getKey() + " of a " + add.type() + " cannot be empty.");
+                    Plan.refuse(refused.refusals().or("empty", "The " + value.getKey() + " of a " + add.type() + " cannot be empty."));
                 }
             }
         }
         String when = rule.insert().when();
         if (when != null && !reading.insertAllowed(when, values)) {
-            Plan.refuse("This " + add.type() + " cannot be added to the file.");
+            Plan.refuse(rule.insert().refusals().or("when", "This " + add.type() + " cannot be added to the file."));
         }
         ReadElement source = null;
         ReadElement target = null;

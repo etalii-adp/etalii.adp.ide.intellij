@@ -107,6 +107,10 @@ final class BindingChecker {
             if (rule.insert() != null && rule.insert().constant() != null) {
                 checkConstant(binding, rule, at + "/insert/constant", problems);
             }
+            List<Family> families = familiesOf(binding, rule);
+            if (rule.insert() != null && !families.isEmpty() && families.stream().allMatch(f -> f == Family.YAML || f == Family.JSON)) {
+                checkMember(rule, at + "/insert", problems);
+            }
         }
 
         if (binding.plugin() == null) {
@@ -188,6 +192,28 @@ final class BindingChecker {
 
     private static boolean writes(Slot slot, String key) {
         return slot != null && key.equals(slot.key()) && slot.child() == null;
+    }
+
+    /**
+     * FBL 0.14 §14.1 step 6: an insert of the yaml or json family whose rule's {@code at} ends in a capture adds a member
+     * named by its key, so the rule binds an attribute to that capture; and {@code refusals.key} and
+     * {@code refusals.duplicate}, the sentences of that key, stand on no other insert.
+     */
+    private static void checkMember(Rule rule, String pointer, List<Problem> problems) {
+        String capture = rule.memberCapture();
+        if (capture != null) {
+            if (rule.memberKeyAttribute() == null) {
+                problems.add(new Problem(pointer, ProblemSeverity.ERROR, "The rule '" + rule.name() + "' adds a member named by {" + capture
+                        + "}, and binds no attribute to that capture (FBL 0.14 14.1)."));
+            }
+            return;
+        }
+        for (String refusal : List.of("key", "duplicate")) {
+            if (rule.insert().refusals().has(refusal)) {
+                problems.add(new Problem(pointer + "/refusals/" + refusal, ProblemSeverity.ERROR, "The rule '" + rule.name()
+                        + "' adds no member, since its at does not end in a capture (FBL 0.14 14.1)."));
+            }
+        }
     }
 
     /** The families a rule reads: those of the file rules it names, else the body's, else those of every file rule. */
