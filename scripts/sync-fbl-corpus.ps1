@@ -127,6 +127,8 @@ scripts/sync-fbl-corpus.sh --adp-ref <commit> --standalone-ref <commit>
 
 On Windows: ``.\scripts\sync-fbl-corpus.ps1 -AdpRef <commit> -StandaloneRef <commit>``. Both read git objects, so nothing is converted. Tests that the newer corpus brings and the library does not pass yet are listed in ``../pending.json`` (etalii.adp spec 108).
 
+The library reads every construct of FBL 0.28 in all seven families (``yaml``, ``json``, ``xml``, ``lines``, ``blocks``, ``bullets`` and ``grammar``), so ``../pending.json`` lists only what has been raised in etalii.adp as a defect of the corpus.
+
 "@
 [System.IO.File]::WriteAllText((Join-Path $conformance 'README.md'), $readme.Replace("`r`n", "`n"), $utf8)
 Write-Sums $conformance
