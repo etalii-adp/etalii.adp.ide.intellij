@@ -1,5 +1,6 @@
 package etalii.adp.fbl.history;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -70,6 +71,18 @@ public final class OpenBody extends SplicedFile {
     /** Plans and applies {@code change}: the planned edit, or the refusal with nothing written. */
     public PlanResult change(ModelChange change) {
         PlanResult result = plan(change);
+        if (result instanceof PlanResult.Planned planned) {
+            apply(planned.edit());
+        }
+        return result;
+    }
+
+    /**
+     * Plans and applies the changes of one transaction as one edit (FBL §6.4): all planned against the current bytes,
+     * applied together and undone together as one step, or the first refusal with nothing written.
+     */
+    public PlanResult changeAll(List<ModelChange> changes) {
+        PlanResult result = EditPlanner.planAll(reading, changes);
         if (result instanceof PlanResult.Planned planned) {
             apply(planned.edit());
         }

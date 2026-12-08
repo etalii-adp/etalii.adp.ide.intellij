@@ -51,6 +51,7 @@ import etalii.adp.fbl.history.OpenBody;
 import etalii.adp.fbl.history.UndoResult;
 import etalii.adp.fbl.plan.ModelChange;
 import etalii.adp.fbl.plan.PlanResult;
+import etalii.adp.fbl.plan.SettingPosition;
 import etalii.adp.fbl.registration.BodyLocation;
 import etalii.adp.fbl.registration.BodyLocator;
 import etalii.adp.fbl.registration.OpenRegistration;
@@ -112,12 +113,13 @@ class ConformanceFixturesTest {
         String bindingText = new String(Corpus.bytes(fixturePath.toAbsolutePath().getParent().resolve(bindingReference.substring(0, bindingReference.lastIndexOf('#'))).normalize()), UTF_8);
         assertFalse(resolved.problems().stream().anyMatch(p -> p.severity() == ProblemSeverity.ERROR), () -> resolved.problems().toString());
         String inputName = property(root, "input").getAsString();
-        byte[] input = Corpus.bytes(folder.resolve(inputName));
+        byte[] input = Corpus.bytes(folder.resolve(Corpus.reference(inputName, fixturePath)));
         Subject subject = Subject.open(input, inputName, binding, folder);
 
         // Act and assert: the reading.
+        Map<String, String> aliases = aliases(root, subject.model(), folder);
         if (root.has("read")) {
-            assertRead(subject, root.getAsJsonObject("read"), name);
+            assertRead(subject, root.getAsJsonObject("read"), name, aliases);
         }
 
         // Act and assert: every step.
@@ -140,7 +142,18 @@ class ConformanceFixturesTest {
             } else if (step.has("redo") && step.get("redo").getAsBoolean()) {
                 actual = subject.redo(label);
             } else {
-                PlanResult result = subject.change(readChange(property(step, "edit").getAsJsonObject(), subject.model()));
+                JsonElement edit = property(step, "edit");
+                PlanResult result;
+                if (edit.isJsonArray()) {
+                    // A list of changes is one transaction, planned as one edit (FBL §6.4).
+                    List<ModelChange> changes = new ArrayList<>();
+                    for (JsonElement one : edit.getAsJsonArray()) {
+                        changes.add(readChange(aliased(one.getAsJsonObject(), aliases), subject.model()));
+                    }
+                    result = subject.changeAll(changes);
+                } else {
+                    result = subject.change(readChange(aliased(edit.getAsJsonObject(), aliases), subject.model()));
+                }
                 if (step.has("refused")) {
                     PlanResult.Refused refusal = assertInstanceOf(PlanResult.Refused.class, result);
                     // FBL words a refusal only where the binding gives the words (a readOnly text, a when with a
@@ -194,14 +207,14 @@ class ConformanceFixturesTest {
         FblBinding binding = FblDocumentLoader.resolveReference(Corpus.reference(property(root, "binding").getAsString(), fixturePath), fixturePath).binding();
 
         // Act.
-        BodyReading reading = BodyReading.read(Corpus.bytes(folder.resolve(inputName)), binding, FblOptions.DEFAULT.withFileName(inputName));
+        BodyReading reading = BodyReading.read(Corpus.bytes(folder.resolve(Corpus.reference(inputName, fixturePath))), binding, FblOptions.DEFAULT.withFileName(inputName));
 
         // Assert: the byte-coverage invariant of FBL §4.1.
         assertNull(reading.unreadable());
         assertEquals(List.of(), reading.family().unaccounted());
     }
 
-    private static void assertRead(Subject subject, JsonObject read, String name) {
+    private static void assertRead(Subject subject, JsonObject read, String name, Map<String, String> aliases) {
         FblModel model = subject.model();
         if (read.has("unreadable")) {
             assertEquals(read.get("unreadable").getAsBoolean(), model.unreadable());
@@ -211,7 +224,7 @@ class ConformanceFixturesTest {
                 JsonObject element = item.getAsJsonObject();
                 String id = property(element, "id").getAsString();
                 String type = property(element, "type").getAsString();
-                FblElement found = model.find(id);
+                FblElement found = model.find(aliases.getOrDefault(id, id));
                 assertTrue(found != null, () -> name + ": no element '" + id + "' was read; read: "
                         + model.elements().stream().map(e -> e.id() + " (" + e.type() + ")").collect(Collectors.joining(", ")) + ".");
                 assertEquals(type, found.type());
@@ -220,6 +233,10 @@ class ConformanceFixturesTest {
         if (read.has("findings")) {
             for (JsonElement item : read.getAsJsonArray("findings")) {
                 JsonObject finding = item.getAsJsonObject();
+                if (finding.has("x-element")) {
+                    // A finding of the tool type's own checks on an element, not of the binding: a host reports it.
+                    continue;
+                }
                 String code = property(finding, "rule").getAsString();
                 Integer line = finding.has("line") ? Integer.valueOf(finding.get("line").getAsInt()) : null;
                 assertTrue(
@@ -269,6 +286,16 @@ class ConformanceFixturesTest {
         if (edit.has("place")) {
             JsonObject place = edit.getAsJsonObject("place");
             return new ModelChange.Place(property(place, "element").getAsString(), property(place, "x").getAsDouble(), property(place, "y").getAsDouble());
+        }
+        if (edit.has("setting")) {
+            JsonObject setting = edit.getAsJsonObject("setting");
+            JsonObject position = setting.has("position") ? setting.getAsJsonObject("position") : null;
+            return new ModelChange.Setting(property(setting, "block").getAsString(), property(setting, "key").getAsString(),
+                    setting.has("value") ? setting.get("value").getAsString() : null,
+                    position == null ? null : new SettingPosition(position.has("index") ? position.get("index").getAsInt() : null,
+                            position.has("after") ? position.get("after").getAsString() : null, position.has("before") ? position.get("before").getAsString() : null),
+                    setting.has("rename") ? setting.get("rename").getAsString() : null,
+                    setting.has("remove") && setting.get("remove").getAsBoolean());
         }
         throw new IllegalStateException("Unknown fixture edit: " + edit + ".");
     }
@@ -321,6 +348,98 @@ class ConformanceFixturesTest {
         return splices.stream().map(Splice::toString).collect(Collectors.joining("\n  "));
     }
 
+    /**
+     * The read element each of the fixture's elements stands for where the reading holds no element of its id and the
+     * binding stores none for it: a fixture must name every element (FBL §15.3), and where FBL reads no id the name is
+     * the fixture author's. Such an element is the next one of its type, in document order, whose id is not stored and
+     * that no other fixture element stands for. An id a legacy identities file beside the input stores (FBL 0.12 §8.7)
+     * is never aliased, so a stored id the library fails to read still fails.
+     */
+    private static Map<String, String> aliases(JsonObject root, FblModel model, Path folder) {
+        Map<String, String> aliases = new LinkedHashMap<>();
+        if (model == null || !root.has("read")) {
+            return aliases;
+        }
+        JsonObject read = root.getAsJsonObject("read");
+        List<JsonObject> elements = new ArrayList<>();
+        for (String property : List.of("elements", "x-binding")) {
+            if (read.has(property) && read.get(property).isJsonArray()) {
+                read.getAsJsonArray(property).forEach(element -> elements.add(element.getAsJsonObject()));
+            }
+        }
+        Set<String> named = elements.stream().map(element -> property(element, "id").getAsString()).collect(Collectors.toSet());
+        Set<String> stored = storedIds(folder);
+        Set<String> claimed = new java.util.HashSet<>();
+        for (JsonObject element : elements) {
+            String id = property(element, "id").getAsString();
+            if (model.find(id) != null || stored.contains(id)) {
+                continue;
+            }
+            String type = property(element, "type").getAsString();
+            model.elements().stream()
+                    .filter(candidate -> candidate.type().equals(type) && !candidate.idIsStored() && !claimed.contains(candidate.id()) && !named.contains(candidate.id()))
+                    .findFirst()
+                    .ifPresent(stands -> {
+                        claimed.add(stands.id());
+                        aliases.put(id, stands.id());
+                    });
+        }
+        return aliases;
+    }
+
+    /** The ids the legacy identities files beside a fixture's input store. */
+    private static Set<String> storedIds(Path folder) {
+        Set<String> ids = new java.util.HashSet<>();
+        try (Stream<Path> files = Files.list(folder)) {
+            for (Path file : files.filter(f -> f.getFileName().toString().endsWith(".identities.json")).toList()) {
+                JsonElement identities = JsonParser.parseString(new String(Corpus.bytes(file), UTF_8));
+                if (!identities.isJsonArray()) {
+                    continue;
+                }
+                for (JsonElement entry : identities.getAsJsonArray()) {
+                    if (entry.isJsonObject() && entry.getAsJsonObject().has("id") && entry.getAsJsonObject().get("id").isJsonPrimitive()) {
+                        ids.add(entry.getAsJsonObject().get("id").getAsString());
+                    }
+                }
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return ids;
+    }
+
+    /** The keys of a fixture's edit that name an element. */
+    private static final Set<String> NAMING_KEYS = Set.of("element", "id", "parent", "after", "before");
+
+    /** A fixture's edit with every element id it names that {@link #aliases} maps replaced by the read element's. */
+    private static JsonObject aliased(JsonObject edit, Map<String, String> aliases) {
+        if (aliases.isEmpty()) {
+            return edit;
+        }
+        JsonObject copy = edit.deepCopy();
+        replace(copy, aliases);
+        return copy;
+    }
+
+    private static void replace(JsonElement node, Map<String, String> aliases) {
+        if (node.isJsonArray()) {
+            node.getAsJsonArray().forEach(item -> replace(item, aliases));
+            return;
+        }
+        if (!node.isJsonObject()) {
+            return;
+        }
+        JsonObject object = node.getAsJsonObject();
+        for (Map.Entry<String, JsonElement> member : new ArrayList<>(object.entrySet())) {
+            JsonElement child = member.getValue();
+            if (NAMING_KEYS.contains(member.getKey()) && child.isJsonPrimitive() && child.getAsJsonPrimitive().isString() && aliases.containsKey(child.getAsString())) {
+                object.addProperty(member.getKey(), aliases.get(child.getAsString()));
+            } else {
+                replace(child, aliases);
+            }
+        }
+    }
+
     private static boolean isRegistration(String name) {
         return name.toLowerCase(Locale.ROOT).endsWith(".adp");
     }
@@ -370,7 +489,7 @@ class ConformanceFixturesTest {
             if (!isRegistration(name)) {
                 return new Subject(OpenBody.open(input, binding, options(binding, name)), null, null, folder, List.of());
             }
-            OpenRegistration registration = OpenRegistration.open(input);
+            OpenRegistration registration = OpenRegistration.open(input, binding.registration());
             RegistrationDocument document = registration.document();
             // Without a body header, the body is the sibling of the registration's base name (FBL §8.2).
             String bodyName = document.body();
@@ -387,7 +506,7 @@ class ConformanceFixturesTest {
             Set<String> ids = body.model().elements().stream().map(FblElement::id).collect(Collectors.toSet());
             registration.setKnownIds(ids);
             List<Finding> findings = new ArrayList<>(document.unknownHeaders(binding.registration().headers(), name));
-            findings.addAll(document.staleEntries(ids, name));
+            findings.addAll(registration.findings(name));
             if (binding.forOrigin(origin).registration().resourceCapture() != null) {
                 findings.addAll(document.missingResource(body.model().resources(), name));
             }
@@ -401,13 +520,14 @@ class ConformanceFixturesTest {
 
         /** The file a change writes: the body a registration opens for a model change, else the input. */
         private Written target(ModelChange change) {
-            return opensItsBody() && !(change instanceof ModelChange.Place || change instanceof ModelChange.Identify) ? Written.BODY : Written.INPUT;
+            return opensItsBody() && !(change instanceof ModelChange.Place || change instanceof ModelChange.Identify || change instanceof ModelChange.Setting) ? Written.BODY : Written.INPUT;
         }
 
         /** That every splice a step lists names the file the step writes (FBL 0.10 §15.3): the body a registration opens by its file, the input by none. */
         void expect(JsonObject step, String label) {
             Written writes = step.has("undo") && step.get("undo").getAsBoolean() ? (done.isEmpty() ? Written.INPUT : done.peek())
                     : step.has("redo") && step.get("redo").getAsBoolean() ? (undone.isEmpty() ? Written.INPUT : undone.peek())
+                    : step.has("edit") && step.get("edit").isJsonArray() ? (opensItsBody() ? Written.BODY : Written.INPUT)
                     : step.has("edit") ? target(readChange(step.getAsJsonObject("edit"), model())) : Written.INPUT;
             String expected = writes == Written.BODY ? bodyName : null;
             for (JsonElement splice : property(step, "splices").getAsJsonArray()) {
@@ -449,7 +569,32 @@ class ConformanceFixturesTest {
             return new FblModel(model.elements(), findings, model.unreadable(), model.views(), model.resources());
         }
 
-        PlanResult change(ModelChange change) {
+        /** Plans and applies a transaction of changes to the body as one edit, one step of the history (FBL §6.4). */
+        PlanResult changeAll(List<ModelChange> changes) {
+            PlanResult result = body.changeAll(changes.stream().map(this::withDefaults).toList());
+            if (result instanceof PlanResult.Planned) {
+                done.push(opensItsBody() ? Written.BODY : Written.INPUT);
+                undone.clear();
+            }
+            return result;
+        }
+
+        /** An add with the defaults its tool type gives the attributes it leaves out, as a host fills them in. */
+        private ModelChange withDefaults(ModelChange change) {
+            if (!(change instanceof ModelChange.Add add) || body == null) {
+                return change;
+            }
+            Map<String, Object> defaults = NaturalIds.addDefaults(body.binding().name(), add.type());
+            if (defaults.isEmpty()) {
+                return change;
+            }
+            Map<String, Object> attributes = new LinkedHashMap<>(defaults);
+            attributes.putAll(add.attributes());
+            return new ModelChange.Add(add.type(), add.id(), attributes, add.parentId());
+        }
+
+        PlanResult change(ModelChange original) {
+            ModelChange change = withDefaults(original);
             Written written = registration == null ? Written.INPUT : target(change);
             PlanResult result;
             if (written == Written.BODY || registration == null) {
@@ -461,7 +606,9 @@ class ConformanceFixturesTest {
             } else {
                 result = registration.change(change);
             }
-            if (result instanceof PlanResult.Planned) {
+            // A write to a block declared history: false is no step of the history (FBL 0.7 §7.1).
+            boolean step = !(change instanceof ModelChange.Setting setting) || registration.inHistory(setting.block());
+            if (result instanceof PlanResult.Planned && step) {
                 done.push(written);
                 undone.clear();
             }

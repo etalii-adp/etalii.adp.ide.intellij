@@ -43,7 +43,7 @@ public final class LegacySidecar extends SplicedFile {
             "sidecar",
             null,
             new Claims(List.of(), List.of(), false, false, null, List.of(), List.of(), Map.of()),
-            new BodySettings(false, Family.JSON, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), BodySettings.DEFAULT_SETTLE),
+            new BodySettings(false, Family.JSON, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), BodySettings.DEFAULT_SETTLE, false),
             null,
             null,
             TextDefaults.DEFAULT,

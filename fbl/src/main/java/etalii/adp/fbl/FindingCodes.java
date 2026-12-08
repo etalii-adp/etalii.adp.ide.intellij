@@ -13,6 +13,7 @@ public final class FindingCodes {
     public static final String DUPLICATE_KEY = "fbl.duplicate-key";
     public static final String MISSING_BODY = "fbl.missing-body";
     public static final String STALE_VIEW_DATA = "fbl.stale-view-data";
+    public static final String UNKNOWN_BLOCK = "fbl.unknown-block";
     public static final String UNKNOWN_HEADER = "fbl.unknown-header";
     public static final String REGEX_TIMEOUT = "fbl.regex-timeout";
     public static final String UNPARSEABLE = "std.unparseable";

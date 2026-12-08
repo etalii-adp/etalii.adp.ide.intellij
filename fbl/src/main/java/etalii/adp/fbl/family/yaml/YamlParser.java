@@ -187,6 +187,76 @@ public final class YamlParser {
         return root;
     }
 
+    /**
+     * Every document of the stream, as the items of a sequence at the root (FBL 0.22 §4.3). A document's own span runs
+     * from its {@code ---} line, or the directive lines right above it, to the next document's; a first document
+     * without a {@code ---} line, and the comments and blank lines before the first {@code ---} line, start at the
+     * body's first byte. A document with no content is an item whose value is empty, which CEL sees as null.
+     */
+    public TreeValue parseStream() {
+        List<TextLine> lines = text.lines();
+        List<Integer> markers = new ArrayList<>();
+        for (int i = 0; i < lines.size(); i++) {
+            if (isMarker(i, "---")) {
+                markers.add(i);
+            }
+        }
+        int before = markers.isEmpty() ? lines.size() : markers.get(0);
+        boolean implicit = false;
+        for (int i = 0; i < before && !implicit; i++) {
+            implicit = isSignificant(i) && !isDirective(i) && !isMarker(i, "...");
+        }
+        List<int[]> starts = new ArrayList<>();
+        if (implicit) {
+            starts.add(new int[] {0, 0});
+        }
+        for (int index = 0; index < markers.size(); index++) {
+            int marker = markers.get(index);
+            int first = marker;
+            while (first > 0 && isDirective(first - 1)) {
+                first--;
+            }
+            // The comments and blank lines before the first --- belong to the first document.
+            starts.add(new int[] {index == 0 && !implicit ? 0 : first, marker + 1});
+        }
+        TreeValue sequence = new TreeValue(ValueKind.SEQUENCE, ValueStyle.BLOCK, new Span(lineStart(0), text.length()));
+        for (int index = 0; index < starts.size(); index++) {
+            int[] start = starts.get(index);
+            boolean last = index + 1 == starts.size();
+            int spanEnd = last ? text.length() : lines.get(starts.get(index + 1)[0]).start();
+            int lastLine = last ? lines.size() : starts.get(index + 1)[0];
+            anchors.clear();
+            line = start[1];
+            end = lastLine;
+            for (int i = start[1]; i < lastLine; i++) {
+                if (isMarker(i, "...")) {
+                    end = i;
+                    break;
+                }
+            }
+            int contentStart = start[1] < lines.size() ? lines.get(start[1]).start() : text.length();
+            TreeValue value = parseBlockNode(-1, false);
+            if (value == null) {
+                value = empty(contentStart);
+            }
+            int rest = nextSignificant(line);
+            if (rest < end) {
+                throw new YamlError(firstNonSpace(rest), "This line does not continue the structure above it.", true);
+            }
+            Span own = new Span(start[0] == 0 ? lineStart(0) : lines.get(start[0]).start(), spanEnd);
+            TreeEntry entry = new TreeEntry(own, null, 0, false, null, value);
+            entry.setLineSpan(own);
+            sequence.entries().add(entry);
+        }
+        documentEnd = text.length();
+        return sequence;
+    }
+
+    private boolean isDirective(int line) {
+        int p = firstNonSpace(line);
+        return p < contentEnd(line) && bytes[p] == '%' && p == lineStart(line);
+    }
+
     // ---- lines ----
 
     private int lineStart(int line) {

@@ -52,15 +52,15 @@ class NewerVersionTest {
 
     @Test
     void aConstructThisLibraryDoesNotReadIsReportedWithItsVersionAndSection() {
-        String json = "{ \"fbl\": \"0.28\", \"bindings\": { \"t\": { \"claims\": { \"extensions\": [\".t\"] }, \"body\": { \"kind\": \"file\", \"family\": \"yaml\", \"stream\": \"documents\" },"
+        String json = "{ \"fbl\": \"0.28\", \"bindings\": { \"t\": { \"claims\": { \"extensions\": [\".t\"] }, \"body\": { \"kind\": \"file\", \"family\": \"yaml\" }, \"document\": { \"id\": { \"key\": \"id\" } },"
                 + " \"reader\": \"declared\", \"elements\": [ { \"name\": \"e\", \"type\": \"E\", \"at\": \"/items/*\", \"id\": { \"from\": \"id\" } } ] } } }";
 
         FblDocumentLoader.Loaded loaded = load(json);
 
         List<Problem> unsupported = loaded.problems().stream().filter(p -> Constructs.UNSUPPORTED.equals(p.code())).toList();
         assertEquals(1, unsupported.size(), loaded.problems().toString());
-        assertEquals("/bindings/t/body/stream", unsupported.get(0).pointer());
-        assertTrue(unsupported.get(0).message().contains("0.22") && unsupported.get(0).message().contains("4.3"), unsupported.get(0).message());
+        assertEquals("/bindings/t/document", unsupported.get(0).pointer());
+        assertTrue(unsupported.get(0).message().contains("0.23") && unsupported.get(0).message().contains("17.2"), unsupported.get(0).message());
     }
 
     @Test

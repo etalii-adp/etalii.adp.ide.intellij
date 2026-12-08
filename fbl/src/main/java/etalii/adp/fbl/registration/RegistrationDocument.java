@@ -3,17 +3,21 @@ package etalii.adp.fbl.registration;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import etalii.adp.fbl.Finding;
 import etalii.adp.fbl.FindingCodes;
 import etalii.adp.fbl.FindingSeverity;
 import etalii.adp.fbl.SourceLocation;
+import etalii.adp.fbl.document.RegistrationBlockDeclaration;
 import etalii.adp.fbl.text.BodyText;
 import etalii.adp.fbl.text.Span;
 import etalii.adp.fbl.text.TextLine;
@@ -35,6 +39,8 @@ public final class RegistrationDocument {
     private RegistrationBlock identities;
     private int afterHeaders;
     private Span unbound;
+    private List<RegistrationBlock> blocks = List.of();
+    private List<RegistrationBlock> undeclared = List.of();
 
     RegistrationDocument(BodyText text) {
         this.text = text;
@@ -61,6 +67,21 @@ public final class RegistrationDocument {
     /** The {@code identities:} block, or null when the registration has none. */
     public RegistrationBlock identities() {
         return identities;
+    }
+
+    /** The block {@code name}, when the registration has it and it is FBL's or declared (FBL 0.7 §8.1); else null. */
+    public RegistrationBlock block(String name) {
+        return blocks.stream().filter(block -> block.name().equals(name) && !undeclared.contains(block)).findFirst().orElse(null);
+    }
+
+    /** The blocks neither FBL nor the binding declares, reported once each as {@code fbl.unknown-block} (FBL 0.7 §8.1). */
+    public List<Finding> unknownBlocks(String fileName) {
+        List<Finding> findings = new ArrayList<>();
+        for (RegistrationBlock block : undeclared) {
+            findings.add(located(FindingCodes.UNKNOWN_BLOCK, "The block '" + block.name() + "' is neither FBL's nor the binding's; it is kept as it is.",
+                    new Span(block.nameLine().start(), block.nameLine().start() + utf8Length(block.name()) + 1), fileName));
+        }
+        return findings;
     }
 
     /** Where a new block goes: the end of the header region's last line. */
@@ -152,6 +173,33 @@ public final class RegistrationDocument {
      * applied to nothing, and removed at the registration's next write.
      */
     public List<Finding> staleEntries(Set<String> ids, String fileName) {
+        return staleEntries(ids, fileName, List.of());
+    }
+
+    /**
+     * The layout entries for ids the model does not have, and the entries of the declared blocks keyed by ids (FBL 0.7
+     * §8.1, §8.5): reported as {@code fbl.stale-view-data}, applied to nothing, and removed at the registration's next write.
+     */
+    public List<Finding> staleEntries(Set<String> ids, String fileName, List<RegistrationBlockDeclaration> declarations) {
+        List<Finding> findings = staleLayout(ids, fileName);
+        for (RegistrationBlockDeclaration declaration : declarations) {
+            RegistrationBlock block = declaration.keyedByIds() ? block(declaration.name()) : null;
+            for (RegistrationEntry entry : entries(block)) {
+                if (!ids.contains(entry.key())) {
+                    findings.add(located(FindingCodes.STALE_VIEW_DATA, "The block '" + block.name() + "' keeps an entry for '" + entry.key()
+                            + "', which the file no longer has; it is removed at the next save of the registration.", entry.keySpan(), fileName));
+                }
+            }
+        }
+        return findings;
+    }
+
+    private Finding located(String code, String message, Span span, String fileName) {
+        BodyText.Position position = text.position(span.start());
+        return new Finding(code, FindingSeverity.INFO, message, new SourceLocation(fileName, position.line(), position.column(), text.codePoints(span.start(), span.end())));
+    }
+
+    private List<Finding> staleLayout(Set<String> ids, String fileName) {
         List<Finding> findings = new ArrayList<>();
         for (RegistrationEntry entry : entries(layout)) {
             if (ids.contains(entry.key())) {
@@ -165,8 +213,13 @@ public final class RegistrationDocument {
         return findings;
     }
 
-    /** Reads a registration. The line form has no syntax error: anything not understood is unbound content. */
+    /** Reads a registration whose binding declares no block. The line form has no syntax error: anything not understood is unbound content. */
     public static RegistrationDocument read(byte[] bytes) {
+        return read(bytes, List.of());
+    }
+
+    /** Reads a registration whose binding declares the blocks {@code declared} (FBL 0.7 §8.1). */
+    public static RegistrationDocument read(byte[] bytes, Collection<String> declared) {
         Objects.requireNonNull(bytes, "bytes");
         BodyText text = new BodyText(bytes);
         RegistrationDocument document = new RegistrationDocument(text);
@@ -192,6 +245,8 @@ public final class RegistrationDocument {
             document.afterHeaders = line.end();
         }
         document.headers = Collections.unmodifiableList(headers);
+        List<RegistrationBlock> blocks = new ArrayList<>();
+        List<RegistrationBlock> undeclared = new ArrayList<>();
         while (index < lines.size()) {
             TextLine line = lines.get(index);
             String content = text.text(line.start(), line.contentEnd());
@@ -200,18 +255,24 @@ public final class RegistrationDocument {
                 continue;
             }
             String name = blockName(content);
-            if (name == null || (name.equals("layout") && document.layout != null) || (name.equals("identities") && document.identities != null)) {
+            // A second block of one name ends the blocks: it and what follows are unbound content.
+            if (name == null || blocks.stream().anyMatch(block -> block.name().equals(name))) {
                 break;
             }
             RegistrationBlock block = readBlock(text, name, index);
             // The block's entries are the lines after its name line, one each.
             index += 1 + block.entries().size();
+            blocks.add(block);
             if (name.equals("layout")) {
                 document.layout = block;
-            } else {
+            } else if (name.equals("identities")) {
                 document.identities = block;
+            } else if (!declared.contains(name)) {
+                undeclared.add(block);
             }
         }
+        document.blocks = Collections.unmodifiableList(blocks);
+        document.undeclared = Collections.unmodifiableList(undeclared);
         int unboundStart = index < lines.size() ? lines.get(index).start() : text.length();
         document.unbound = new Span(unboundStart, text.length());
         return document;
@@ -221,16 +282,16 @@ public final class RegistrationDocument {
         return block == null ? List.of() : block.entries();
     }
 
+    private static final Pattern BLOCK_LINE = Pattern.compile("([A-Za-z_][A-Za-z0-9_.-]*):");
+
     private static String blockName(String content) {
         int end = content.length();
         while (end > 0 && (content.charAt(end - 1) == ' ' || content.charAt(end - 1) == '\t')) {
             end--;
         }
-        return switch (content.substring(0, end)) {
-            case "layout:" -> "layout";
-            case "identities:" -> "identities";
-            default -> null;
-        };
+        // A line that opens a block (FBL §8.1): a Name and a colon, with nothing but white space after it.
+        Matcher matcher = BLOCK_LINE.matcher(content.substring(0, end));
+        return matcher.matches() ? matcher.group(1) : null;
     }
 
     /** Reads the block whose name line is the line at {@code index}. */

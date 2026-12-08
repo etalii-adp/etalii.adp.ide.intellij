@@ -4,9 +4,9 @@ The example bindings (`*.fbl`) and their grammars (`*.lark`), the round-trip fix
 
 | | |
 | --- | --- |
-| Source | [`specifications/fbl/`](https://github.com/etalii-adp/etalii.adp/tree/501f3de3209b9480b5521e66abc2912630f202b8/specifications/fbl) in `etalii-adp/etalii.adp` |
-| Commit | `501f3de3209b9480b5521e66abc2912630f202b8` |
-| Licence | [Apache License 2.0](https://github.com/etalii-adp/etalii.adp/blob/501f3de3209b9480b5521e66abc2912630f202b8/LICENSE) (`Apache-2.0`), Copyright © Peter Vrenken 2026 |
+| Source | [`specifications/fbl/`](https://github.com/etalii-adp/etalii.adp/tree/4b3e4c32df13b00867dc995fe94de78c496b68d7/specifications/fbl) in `etalii-adp/etalii.adp` |
+| Commit | `4b3e4c32df13b00867dc995fe94de78c496b68d7` |
+| Licence | [Apache License 2.0](https://github.com/etalii-adp/etalii.adp/blob/4b3e4c32df13b00867dc995fe94de78c496b68d7/LICENSE) (`Apache-2.0`), Copyright © Peter Vrenken 2026 |
 
 These files are never edited here. Every one is byte for byte the blob of that commit: fixtures state byte offsets, so `.gitattributes` keeps `fbl/testdata/**` from line-ending conversion, and `CorpusUnchangedTest` compares each file with its line in `SHA256SUMS`.
 

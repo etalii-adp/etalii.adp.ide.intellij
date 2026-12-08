@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 import etalii.adp.fbl.family.json.JsonMember;
 import etalii.adp.fbl.family.json.JsonValue;
@@ -108,6 +109,11 @@ public final class BindingReader {
             files.add(new FileRule(f.string("name"), orEmpty(f.string("glob")), Family.parse(f.string("family")), f.isTrue("readOnly")));
         }
         Integer settle = int32(json.get("settle"));
+        String stream = json.string("stream");
+        Family family = Family.parse(json.string("family"));
+        if (stream != null && (family != Family.YAML || !("first".equals(stream) || "documents".equals(stream)))) {
+            problems.add(new Problem(pointer + "/stream", ProblemSeverity.ERROR, "A body's stream is \"first\" or \"documents\", and only a body of the yaml family has one."));
+        }
         return new BodySettings(
                 "folder".equals(kind),
                 Family.parse(json.string("family")),
@@ -117,7 +123,8 @@ public final class BindingReader {
                 recognises ? strings(recognise, "none") : List.of(),
                 files,
                 strings(json, "ignore"),
-                settle != null ? settle : BodySettings.DEFAULT_SETTLE);
+                settle != null ? settle : BodySettings.DEFAULT_SETTLE,
+                "documents".equals(stream) && family == Family.YAML);
     }
 
     private static TextDefaults readText(JsonValue json) {
@@ -138,7 +145,8 @@ public final class BindingReader {
                 indent,
                 "flush".equals(t.string("sequenceIndent")),
                 finalNewline == null || finalNewline.kind() != JsonValue.Kind.FALSE,
-                Objects.requireNonNullElse(t.string("quote"), "double"));
+                Objects.requireNonNullElse(t.string("quote"), "double"),
+                t.get("keepStyle") == null || t.get("keepStyle").kind() != JsonValue.Kind.FALSE);
     }
 
     /** An insert's constant (FBL 0.8 §6.2), its members in order, a member that is not a scalar as {@link InsertSettings#NOT_A_SCALAR}. */
@@ -198,14 +206,14 @@ public final class BindingReader {
                 }
             }
             insert = new InsertSettings(place, before, ins.string("container"), create, strings(ins, "keys"), ins.string("emit"), ins.string("skeleton"),
-                    ins.string("when"), constant(ins.get("constant")), refusals(ins));
+                    ins.string("when"), constant(ins.get("constant")), refusals(ins), "after-first".equals(ins.string("newKeys")));
         }
         RemoveSettings remove = null;
         JsonValue rem = json.get("remove");
         if (rem != null) {
             String container = rem.string("container");
             remove = new RemoveSettings(strings(rem, "cascade"), "remove-when-empty".equals(container) || "remove-empty-levels".equals(container),
-                    "remove-empty-levels".equals(container));
+                    "remove-empty-levels".equals(container), "keep".equals(rem.string("leadingComments")));
         }
         JsonValue source = json.get("source");
         JsonValue target = json.get("target");
@@ -311,6 +319,9 @@ public final class BindingReader {
                 "convert".equals(json.string("quoted")));
     }
 
+    /** A declared block's name: a Name (FBL §8.1). */
+    private static final Pattern BLOCK_NAME = Pattern.compile("[A-Za-z_][A-Za-z0-9_.-]*");
+
     private static RegistrationSettings readRegistration(JsonValue json) {
         JsonValue r = json.get("registration");
         if (r == null) {
@@ -324,7 +335,31 @@ public final class BindingReader {
                 resource != null ? resource.string("capture") : null,
                 r.string("legacyLayout"),
                 r.string("legacyIdentities"),
-                resource != null ? byOrigin(resource.get("byOrigin")) : null);
+                resource != null ? byOrigin(resource.get("byOrigin")) : null,
+                blocks(r.get("blocks")),
+                "anchor".equals(r.string("layoutPoint")),
+                "crlf".equals(r.string("newline")) ? "\r\n" : "lf".equals(r.string("newline")) ? "\n" : null);
+    }
+
+    /**
+     * {@code registration.blocks} (FBL 0.7 §8.1): each block's order ({@code ordinal} by default), its keys
+     * ({@code names} by default) and whether its writes are steps of the history (they are by default). A block named
+     * {@code layout} or {@code identities}, or not a Name, is left out: FBL §8.1 lets no declared block be called so.
+     */
+    private static List<RegistrationBlockDeclaration> blocks(JsonValue blocks) {
+        List<RegistrationBlockDeclaration> declared = new ArrayList<>();
+        if (blocks == null || !blocks.isObject()) {
+            return declared;
+        }
+        for (JsonMember block : blocks.members()) {
+            if (!block.value().isObject() || !BLOCK_NAME.matcher(block.name()).matches() || block.name().equals("layout") || block.name().equals("identities")) {
+                continue;
+            }
+            JsonValue history = block.value().get("history");
+            declared.add(new RegistrationBlockDeclaration(block.name(), "kept".equals(block.value().string("order")), "ids".equals(block.value().string("keys")),
+                    history == null || history.kind() != JsonValue.Kind.FALSE));
+        }
+        return declared;
     }
 
     /**

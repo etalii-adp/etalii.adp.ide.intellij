@@ -1,5 +1,6 @@
 package etalii.adp.fbl.support;
 
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 
@@ -71,8 +72,34 @@ public final class NaturalIds {
                 case "relationship" -> text(request.source()) + "->" + text(request.target());
                 default -> null;
             };
+            // The value stream map (value-stream-map.dis, persistence.ids): the root is the diagram, a vocabulary
+            // entry is named by its name, and a flow, alternative or rework by its ends.
+            case "vsm" -> switch (request.rule()) {
+                case "diagram" -> "diagram";
+                case "activity" -> "activity:" + attribute(request, "name");
+                case "practice" -> "practice:" + attribute(request, "name");
+                case "currentFlow", "futureFlow", "currentAlternative", "futureAlternative" -> "flow:" + text(request.source()) + "->" + text(request.target());
+                case "currentRework", "futureRework" -> "rework:" + text(request.source()) + "->" + text(request.target());
+                default -> null;
+            };
+            case "openslo", "folder" -> openSloId(request);
             default -> null;
         };
+    }
+
+    /**
+     * The SLO map (openslo-slo.dis, persistence.ids): a document's object by its kind and name, an inline object by its
+     * owner's id and its own, an objective by its owner's and its place, and a document of no kind the map draws by its line.
+     */
+    private static String openSloId(IdRequest request) {
+        if (request.rule().equals("objective")) {
+            return text(request.parentId()) + "/objective:" + (request.positionInSlot() + 1);
+        }
+        if (request.rule().equals("other")) {
+            return "document@" + request.line();
+        }
+        String own = text(request.type()) + ":" + attribute(request, "name");
+        return request.rule().startsWith("inline") && request.parentId() != null ? request.parentId() + "/" + own : own;
     }
 
     /**
@@ -83,6 +110,22 @@ public final class NaturalIds {
         return switch (binding) {
             case "aad" -> Set.of("task.updated", "pullRequest.updated");
             default -> Set.of();
+        };
+    }
+
+    /**
+     * The defaults a binding's tool type gives the attributes of a new element, which a host fills in before the add
+     * reaches the binding: read here, as the ids are, from the specifications in etalii.adp. The value stream map's
+     * trigger and outcome take their key, role, from them (value-stream-map.dis, FBL 0.14 section 6.2).
+     */
+    public static Map<String, Object> addDefaults(String binding, String type) {
+        if (!binding.equals("vsm")) {
+            return Map.of();
+        }
+        return switch (type) {
+            case "Trigger" -> Map.of("role", "trigger");
+            case "Outcome" -> Map.of("role", "outcome");
+            default -> Map.of();
         };
     }
 

@@ -185,6 +185,27 @@ foreach ($binding in $bindings) {
     }
 }
 
+# 3. The inputs of fixtures that leave the corpus, such as an example a definition's folder holds, and the whole
+#    vendored folder one lies in, so that its licence comes with it.
+foreach ($fixture in (Get-ChildItem -Path (Join-Path $conformance 'fixtures') -Recurse -Filter fixture.json | Sort-Object FullName)) {
+    $fixtureInput = (Get-Content -Raw -LiteralPath $fixture.FullName | ConvertFrom-Json).input
+    if (-not $fixtureInput) { continue }
+    $folder = [System.IO.Path]::GetRelativePath($conformance, $fixture.DirectoryName).Replace('\', '/')
+    $segments = New-Object System.Collections.Generic.List[string]
+    foreach ($segment in ("specifications/fbl/$folder/$fixtureInput").Split('/')) {
+        if ($segment -eq '..') { $segments.RemoveAt($segments.Count - 1) }
+        elseif ($segment -ne '.' -and $segment -ne '') { $segments.Add($segment) }
+    }
+    $path = $segments -join '/'
+    if ($path.StartsWith('specifications/fbl/')) { continue }
+    if ($path -match '^(.*/vendored/[^/]+)/') {
+        foreach ($file in (Invoke-Git $Adp @('ls-tree', '-r', '--name-only', $adpCommit, "$($Matches[1])/"))) {
+            if ($file) { Copy-From 'etalii.adp' $file }
+        }
+    }
+    else { Copy-From 'etalii.adp' $path }
+}
+
 $lines = New-Object System.Collections.Generic.List[string]
 $lines.Add('# The bindings of ADP''s tool definitions')
 $lines.Add('')

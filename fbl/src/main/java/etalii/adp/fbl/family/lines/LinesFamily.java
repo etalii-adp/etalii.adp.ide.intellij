@@ -962,7 +962,7 @@ public final class LinesFamily extends FamilyReader {
             return;
         }
         String line = NewText.render(emit, name -> placeholder(rule, name, request.values(), request.id(),
-                request.source() == null ? null : request.source().key(), request.target() == null ? null : request.target().key()));
+                request.sourceKey(), request.targetKey()));
         InsertSettings insert = rule.insert();
         Statement container = null;
         if (blocks) {

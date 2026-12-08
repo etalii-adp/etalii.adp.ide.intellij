@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 
 import etalii.adp.fbl.Splice;
 import etalii.adp.fbl.SpliceOperation;
@@ -17,9 +18,21 @@ public final class Plan {
     private final List<Splice> splices = new ArrayList<>();
     private final BodyReading reading;
     private boolean snapshot;
+    private final Set<String> added;
 
     public Plan(BodyReading reading) {
+        this(reading, Set.of());
+    }
+
+    /** @param added the ids the earlier adds of the same transaction give, which a relation of it may name as its end (FBL §6.4) */
+    public Plan(BodyReading reading, Set<String> added) {
         this.reading = reading;
+        this.added = added;
+    }
+
+    /** The ids the earlier adds of the same transaction give, which the body does not hold yet. */
+    public Set<String> added() {
+        return added;
     }
 
     public BodyReading reading() {

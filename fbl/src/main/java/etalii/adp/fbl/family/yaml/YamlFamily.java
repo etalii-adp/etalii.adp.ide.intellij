@@ -21,8 +21,10 @@ import etalii.adp.fbl.document.InsertSettings;
 import etalii.adp.fbl.document.RemoveSettings;
 import etalii.adp.fbl.document.Rule;
 import etalii.adp.fbl.document.Slot;
+import etalii.adp.fbl.expression.CelMap;
 import etalii.adp.fbl.plan.NewText;
 import etalii.adp.fbl.plan.Plan;
+import etalii.adp.fbl.rule.Candidate;
 import etalii.adp.fbl.rule.Entry;
 import etalii.adp.fbl.rule.InsertRequest;
 import etalii.adp.fbl.rule.ReadElement;
@@ -61,6 +63,47 @@ public final class YamlFamily extends TreeFamily {
         }
     }
 
+    private static final String IN_FLOW_MAPPING = "The value stands in a flow mapping, which is written only as a whole, so it is read-only here.";
+
+    /** A key slot of an entry written as a flow mapping reads its member, read-only (FBL 0.28 §4.3). */
+    @Override
+    public SlotRead read(Candidate candidate, Slot slot) {
+        TreeEntry entry = (TreeEntry) candidate.entry();
+        if (slot.capture() == null && slot.key() != null && slot.child() == null && isBareFlowMapping(entry.value())) {
+            return readFlowMember(entry.value(), slot.key());
+        }
+        return super.read(candidate, slot);
+    }
+
+    @Override
+    public SlotRead readRaw(Entry entry, String name) {
+        if (entry instanceof TreeEntry tree && isBareFlowMapping(tree.value())) {
+            return readFlowMember(tree.value(), name);
+        }
+        return super.readRaw(entry, name);
+    }
+
+    /** A flow mapping whose members are not entries of their own, as an item of a flow sequence's are (FBL 0.10 §4.3). */
+    private static boolean isBareFlowMapping(TreeValue value) {
+        return value.style() == ValueStyle.FLOW_MAPPING && value.entries().isEmpty();
+    }
+
+    /**
+     * A member of an entry written as a flow mapping ({@code - { id: s2, name: Fix }}): readable, with its written text,
+     * while the mapping's only writable span is the whole of it (FBL §4.3), so the member is read-only and a key it
+     * lacks takes no insert (FBL §6.2).
+     */
+    private static SlotRead readFlowMember(TreeValue mapping, String name) {
+        if (!(mapping.flow() instanceof CelMap typed) || !typed.containsKey(name)) {
+            return SlotRead.readOnlyAbsent(IN_FLOW_MAPPING);
+        }
+        Object value = typed.get(name);
+        Object written = new FlowReader(mapping.text(), true).read() instanceof CelMap texts ? texts.get(name) : null;
+        boolean scalar = !(value instanceof CelMap) && !(value instanceof List<?>);
+        String wire = written instanceof String text ? text : null;
+        return new SlotRead(value, mapping.span(), true, false, IN_FLOW_MAPPING, null, null, null, wire, scalar && wire != null, "plain");
+    }
+
     @Override
     public String familyName() {
         return "yaml";
@@ -75,7 +118,7 @@ public final class YamlFamily extends TreeFamily {
     public void parse() {
         YamlParser parser = new YamlParser(text());
         try {
-            TreeValue value = parser.parseDocument();
+            TreeValue value = isStream() ? parser.parseStream() : parser.parseDocument();
             TreeEntry root = TreeEntry.root(value.span(), 0, value);
             setRoot(root);
             index(root);
@@ -89,11 +132,17 @@ public final class YamlFamily extends TreeFamily {
             report(FindingCodes.DUPLICATE_KEY, FindingSeverity.WARNING, "The key '" + duplicate.name() + "' appears again in this mapping; only the first is read.",
                     duplicate.span());
         }
+        List<TreeEntry> documents = isStream() ? root().value().entries() : List.of();
         for (Entry entry : allEntries) {
-            if (entry instanceof TreeEntry tree && !tree.isRoot()) {
+            if (entry instanceof TreeEntry tree && !tree.isRoot() && documents.stream().noneMatch(document -> document == tree)) {
                 tree.setLineSpan(lineSpanOf(tree));
             }
         }
+    }
+
+    /** Whether every document of the stream is bound, as the items of the root (FBL 0.22 §4.3). */
+    private boolean isStream() {
+        return binding().body().stream();
     }
 
     /** Between leaves there is only whitespace, comments, indicators, anchors, tags and document markers. */
@@ -207,7 +256,8 @@ public final class YamlFamily extends TreeFamily {
             }
         }
         boolean multiline = value.indexOf('\n') >= 0 || value.indexOf('\r') >= 0;
-        ValueStyle oldStyle = old == null ? null : old.style();
+        // FBL 0.25: with text.keepStyle false a replaced value is written as a new value is.
+        ValueStyle oldStyle = old == null || !binding().text().keepStyle() ? null : old.style();
         if (oldStyle == ValueStyle.PLAIN && YamlScalars.isPlainSafe(value, timeTyped)) {
             return value;
         }
@@ -227,7 +277,8 @@ public final class YamlFamily extends TreeFamily {
         if ("double".equals(style)) {
             return YamlScalars.doubleQuoted(value);
         }
-        if ("literal".equals(style) && multiline) {
+        if ("literal".equals(style) && !value.isEmpty()) {
+            // FBL 0.27: a one-line string too, as the style is chosen before plain.
             return literal(value, keyIndent);
         }
         if ("plain".equals(style) && YamlScalars.isPlainSafe(value, timeTyped)) {
@@ -312,7 +363,10 @@ public final class YamlFamily extends TreeFamily {
             before = mapping.member(order.get(i));
         }
         List<TreeEntry> members = mapping.entries();
-        if (before != null) {
+        if (change.binding().child() == null && change.rule().insert() != null && change.rule().insert().keysAfterFirst()) {
+            // FBL 0.24, newKeys after-first: right after the entry's first key, whatever the key.
+            offset = lineEndAfter(members.get(0));
+        } else if (before != null) {
             offset = lineEndAfter(before);
         } else if (change.binding().create() != null && change.binding().create().atEnd()) {
             // FBL 0.4, section 5.2: with no key of the rule before it, the mapping's first key.
@@ -352,6 +406,25 @@ public final class YamlFamily extends TreeFamily {
         if (slot != null && slot.key() != null && Objects.equals(slot.child(), child) && !order.contains(slot.key())) {
             order.add(slot.key());
         }
+    }
+
+    /**
+     * A new document of a stream (FBL 0.22 §6.2): after the last one, as one insert at the end of the body, a
+     * {@code ---} line and then the keys at indentation 0; into an empty body without the {@code ---} line. It cannot
+     * be placed before another document.
+     */
+    private void insertDocument(Plan plan, String place, List<String> keys) {
+        if ("start".equals(place) || "next-sibling".equals(place)) {
+            Plan.refuse("A " + familyName() + " body cannot place a new entry '" + place + "'.");
+            return;
+        }
+        int offset = text().length();
+        List<String> lines = new ArrayList<>();
+        if (!root().value().entries().isEmpty()) {
+            lines.add("---");
+        }
+        lines.addAll(keys);
+        plan.add(SpliceOperation.INSERT_ENTRY, offset, offset, newLine(offset, lines));
     }
 
     /**
@@ -412,6 +485,10 @@ public final class YamlFamily extends TreeFamily {
         }
         if (member != null) {
             insertMember(plan, request, container, selector, member, keys);
+            return;
+        }
+        if (container.isRoot() && isStream()) {
+            insertDocument(plan, insert.place(), keys);
             return;
         }
         TreeValue value = container.value();
@@ -804,11 +881,11 @@ public final class YamlFamily extends TreeFamily {
         if (rule.id() != null && rule.id().from() != null && key.equals(rule.id().from().key()) && request.id() != null) {
             return new ChildLevel(key, request.id(), null, null);
         }
-        if (rule.source() != null && key.equals(rule.source().key()) && request.source() != null) {
-            return new ChildLevel(key, request.source().key(), null, null);
+        if (rule.source() != null && key.equals(rule.source().key()) && request.sourceKey() != null) {
+            return new ChildLevel(key, request.sourceKey(), null, null);
         }
-        if (rule.target() != null && key.equals(rule.target().key()) && request.target() != null) {
-            return new ChildLevel(key, request.target().key(), null, null);
+        if (rule.target() != null && key.equals(rule.target().key()) && request.targetKey() != null) {
+            return new ChildLevel(key, request.targetKey(), null, null);
         }
         for (Map.Entry<String, AttributeBinding> attribute : rule.attributes().entrySet()) {
             AttributeBinding binding = attribute.getValue();
@@ -838,6 +915,10 @@ public final class YamlFamily extends TreeFamily {
         }
         Span span = entry.lineSpan() != null ? entry.lineSpan() : entry.own();
         RemoveSettings remove = element.rule().remove();
+        if (remove != null && remove.keepLeadingComments() && entry.lineSpan() != null) {
+            // FBL 0.28, leadingComments keep: the comments above stay, the entry goes from its own first line on.
+            span = new Span(text().lines().get(text().lineIndexAt(entry.own().start())).start(), entry.lineSpan().end());
+        }
         if (remove != null && remove.removeContainerWhenEmpty()) {
             // The container alone, or with remove-empty-levels every level of its selector that a key
             // names, counted from the container up to the first level a * or a capture names (FBL 0.4).
