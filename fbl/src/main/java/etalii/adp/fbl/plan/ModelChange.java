@@ -49,6 +49,14 @@ public sealed interface ModelChange {
     record Identify(String key, String id) implements ModelChange {
     }
 
+    /**
+     * Writes a setting into a block of the registration the binding declares (FBL 0.7 §8.1, §8.4): with a value, the
+     * entry of that key gets it, or is added; with a position and no value, the entry moves; with a rename, its key
+     * changes; with {@code removeEntry}, it goes.
+     */
+    record Setting(String block, String key, String value, SettingPosition position, String rename, boolean removeEntry) implements ModelChange {
+    }
+
     /** Saves without a change: no splice (FBL §15.3). */
     record Save() implements ModelChange {
     }

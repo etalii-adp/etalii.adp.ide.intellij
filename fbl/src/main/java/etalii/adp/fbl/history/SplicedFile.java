@@ -49,6 +49,22 @@ public abstract class SplicedFile {
         replace(after);
     }
 
+    /**
+     * Applies an edit that is no step of the history (FBL 0.7 §7.1, a block declared {@code history: false}), and reads
+     * the file again. The history is kept: every entry is carried over the edit, so an undo or a redo after it passes it
+     * by and writes its own splices at the offsets the edit moved. An entry whose splices the edit overlaps cannot be
+     * carried, and the history is cleared instead.
+     */
+    protected final void applyOutsideHistory(Edit edit) {
+        Objects.requireNonNull(edit, "edit");
+        if (edit.splices().isEmpty()) {
+            return;
+        }
+        byte[] after = Edit.apply(bytes, edit.splices());
+        history.carryOver(after, edit.splices());
+        replace(after);
+    }
+
     /** Undoes the most recent edit, the file being as this object has it. */
     public final UndoResult undo() {
         return undo(null);

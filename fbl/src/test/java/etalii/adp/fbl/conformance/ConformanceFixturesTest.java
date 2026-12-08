@@ -51,6 +51,7 @@ import etalii.adp.fbl.history.OpenBody;
 import etalii.adp.fbl.history.UndoResult;
 import etalii.adp.fbl.plan.ModelChange;
 import etalii.adp.fbl.plan.PlanResult;
+import etalii.adp.fbl.plan.SettingPosition;
 import etalii.adp.fbl.registration.BodyLocation;
 import etalii.adp.fbl.registration.BodyLocator;
 import etalii.adp.fbl.registration.OpenRegistration;
@@ -270,6 +271,16 @@ class ConformanceFixturesTest {
             JsonObject place = edit.getAsJsonObject("place");
             return new ModelChange.Place(property(place, "element").getAsString(), property(place, "x").getAsDouble(), property(place, "y").getAsDouble());
         }
+        if (edit.has("setting")) {
+            JsonObject setting = edit.getAsJsonObject("setting");
+            JsonObject position = setting.has("position") ? setting.getAsJsonObject("position") : null;
+            return new ModelChange.Setting(property(setting, "block").getAsString(), property(setting, "key").getAsString(),
+                    setting.has("value") ? setting.get("value").getAsString() : null,
+                    position == null ? null : new SettingPosition(position.has("index") ? position.get("index").getAsInt() : null,
+                            position.has("after") ? position.get("after").getAsString() : null, position.has("before") ? position.get("before").getAsString() : null),
+                    setting.has("rename") ? setting.get("rename").getAsString() : null,
+                    setting.has("remove") && setting.get("remove").getAsBoolean());
+        }
         throw new IllegalStateException("Unknown fixture edit: " + edit + ".");
     }
 
@@ -370,7 +381,7 @@ class ConformanceFixturesTest {
             if (!isRegistration(name)) {
                 return new Subject(OpenBody.open(input, binding, options(binding, name)), null, null, folder, List.of());
             }
-            OpenRegistration registration = OpenRegistration.open(input);
+            OpenRegistration registration = OpenRegistration.open(input, binding.registration());
             RegistrationDocument document = registration.document();
             // Without a body header, the body is the sibling of the registration's base name (FBL §8.2).
             String bodyName = document.body();
@@ -387,7 +398,7 @@ class ConformanceFixturesTest {
             Set<String> ids = body.model().elements().stream().map(FblElement::id).collect(Collectors.toSet());
             registration.setKnownIds(ids);
             List<Finding> findings = new ArrayList<>(document.unknownHeaders(binding.registration().headers(), name));
-            findings.addAll(document.staleEntries(ids, name));
+            findings.addAll(registration.findings(name));
             if (binding.forOrigin(origin).registration().resourceCapture() != null) {
                 findings.addAll(document.missingResource(body.model().resources(), name));
             }
@@ -401,7 +412,7 @@ class ConformanceFixturesTest {
 
         /** The file a change writes: the body a registration opens for a model change, else the input. */
         private Written target(ModelChange change) {
-            return opensItsBody() && !(change instanceof ModelChange.Place || change instanceof ModelChange.Identify) ? Written.BODY : Written.INPUT;
+            return opensItsBody() && !(change instanceof ModelChange.Place || change instanceof ModelChange.Identify || change instanceof ModelChange.Setting) ? Written.BODY : Written.INPUT;
         }
 
         /** That every splice a step lists names the file the step writes (FBL 0.10 §15.3): the body a registration opens by its file, the input by none. */
@@ -461,7 +472,9 @@ class ConformanceFixturesTest {
             } else {
                 result = registration.change(change);
             }
-            if (result instanceof PlanResult.Planned) {
+            // A write to a block declared history: false is no step of the history (FBL 0.7 §7.1).
+            boolean step = !(change instanceof ModelChange.Setting setting) || registration.inHistory(setting.block());
+            if (result instanceof PlanResult.Planned && step) {
                 done.push(written);
                 undone.clear();
             }

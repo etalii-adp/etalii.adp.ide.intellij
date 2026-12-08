@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 import etalii.adp.fbl.family.json.JsonMember;
 import etalii.adp.fbl.family.json.JsonValue;
@@ -311,6 +312,9 @@ public final class BindingReader {
                 "convert".equals(json.string("quoted")));
     }
 
+    /** A declared block's name: a Name (FBL §8.1). */
+    private static final Pattern BLOCK_NAME = Pattern.compile("[A-Za-z_][A-Za-z0-9_.-]*");
+
     private static RegistrationSettings readRegistration(JsonValue json) {
         JsonValue r = json.get("registration");
         if (r == null) {
@@ -324,7 +328,29 @@ public final class BindingReader {
                 resource != null ? resource.string("capture") : null,
                 r.string("legacyLayout"),
                 r.string("legacyIdentities"),
-                resource != null ? byOrigin(resource.get("byOrigin")) : null);
+                resource != null ? byOrigin(resource.get("byOrigin")) : null,
+                blocks(r.get("blocks")));
+    }
+
+    /**
+     * {@code registration.blocks} (FBL 0.7 §8.1): each block's order ({@code ordinal} by default), its keys
+     * ({@code names} by default) and whether its writes are steps of the history (they are by default). A block named
+     * {@code layout} or {@code identities}, or not a Name, is left out: FBL §8.1 lets no declared block be called so.
+     */
+    private static List<RegistrationBlockDeclaration> blocks(JsonValue blocks) {
+        List<RegistrationBlockDeclaration> declared = new ArrayList<>();
+        if (blocks == null || !blocks.isObject()) {
+            return declared;
+        }
+        for (JsonMember block : blocks.members()) {
+            if (!block.value().isObject() || !BLOCK_NAME.matcher(block.name()).matches() || block.name().equals("layout") || block.name().equals("identities")) {
+                continue;
+            }
+            JsonValue history = block.value().get("history");
+            declared.add(new RegistrationBlockDeclaration(block.name(), "kept".equals(block.value().string("order")), "ids".equals(block.value().string("keys")),
+                    history == null || history.kind() != JsonValue.Kind.FALSE));
+        }
+        return declared;
     }
 
     /**

@@ -12,12 +12,16 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 import etalii.adp.fbl.Edit;
+import etalii.adp.fbl.Finding;
 import etalii.adp.fbl.Splice;
 import etalii.adp.fbl.SpliceOperation;
+import etalii.adp.fbl.document.RegistrationBlockDeclaration;
+import etalii.adp.fbl.document.RegistrationSettings;
 import etalii.adp.fbl.history.SplicedFile;
 import etalii.adp.fbl.plan.ModelChange;
 import etalii.adp.fbl.plan.NewText;
 import etalii.adp.fbl.plan.PlanResult;
+import etalii.adp.fbl.rule.RefusedException;
 import etalii.adp.fbl.text.BodyText;
 import etalii.adp.fbl.text.Span;
 
@@ -28,14 +32,21 @@ import etalii.adp.fbl.text.Span;
  */
 public final class OpenRegistration extends SplicedFile {
 
+    private final List<RegistrationBlockDeclaration> declarations;
     private RegistrationDocument document;
     private Set<String> knownIds;
     private Predicate<String> isEphemeral;
     private Set<String> knownKeys;
 
-    private OpenRegistration(byte[] bytes) {
+    private OpenRegistration(byte[] bytes, RegistrationSettings settings) {
         super(bytes);
-        document = RegistrationDocument.read(bytes);
+        declarations = settings.blocks();
+        document = RegistrationDocument.read(bytes, declared());
+    }
+
+    /** The names of the blocks the binding declares (FBL 0.7 §8.1). */
+    private List<String> declared() {
+        return declarations.stream().map(RegistrationBlockDeclaration::name).toList();
     }
 
     public RegistrationDocument document() {
@@ -73,7 +84,24 @@ public final class OpenRegistration extends SplicedFile {
     }
 
     public static OpenRegistration open(byte[] bytes) {
-        return new OpenRegistration(Objects.requireNonNull(bytes, "bytes"));
+        return open(bytes, RegistrationSettings.DEFAULT);
+    }
+
+    /** Opens a registration of a binding whose {@code registration} settings declare its blocks (FBL 0.7 §8.1). */
+    public static OpenRegistration open(byte[] bytes, RegistrationSettings settings) {
+        return new OpenRegistration(Objects.requireNonNull(bytes, "bytes"), Objects.requireNonNull(settings, "settings"));
+    }
+
+    /**
+     * The findings of the registration itself (FBL 0.7 §8.1, §8.5): the blocks neither FBL nor the binding declares, and,
+     * when {@link #knownIds()} is set, the entries for ids the body does not have.
+     */
+    public List<Finding> findings(String fileName) {
+        List<Finding> findings = new ArrayList<>(document.unknownBlocks(fileName));
+        if (knownIds != null) {
+            findings.addAll(document.staleEntries(knownIds, fileName, declarations));
+        }
+        return findings;
     }
 
     public PlanResult plan(ModelChange change) {
@@ -88,22 +116,47 @@ public final class OpenRegistration extends SplicedFile {
                 return new PlanResult.Planned(new Edit(planPlace(place)));
             case ModelChange.Identify identify:
                 return new PlanResult.Planned(new Edit(planIdentify(identify)));
+            case ModelChange.Setting setting:
+                RegistrationBlockDeclaration declaration = declaration(setting.block());
+                if (declaration == null) {
+                    return new PlanResult.Refused("The binding declares no block '" + setting.block() + "'.");
+                }
+                try {
+                    return new PlanResult.Planned(new Edit(DeclaredBlockWriter.plan(document, declarations, declaration, setting, knownIds)));
+                } catch (RefusedException refused) {
+                    return new PlanResult.Refused(refused.getMessage());
+                }
             default:
-                throw new IllegalArgumentException("A registration is changed only by placing elements and storing ids.");
+                throw new IllegalArgumentException("A registration is changed only by placing elements, storing ids and writing settings.");
         }
     }
 
     public PlanResult change(ModelChange change) {
         PlanResult result = plan(change);
         if (result instanceof PlanResult.Planned planned) {
-            apply(planned.edit());
+            // A write to a block declared history: false is no step of the history (FBL 0.7 §7.1).
+            if (change instanceof ModelChange.Setting setting && !declaration(setting.block()).inHistory()) {
+                applyOutsideHistory(planned.edit());
+            } else {
+                apply(planned.edit());
+            }
         }
         return result;
     }
 
+    /** Whether a write to the declared block {@code name} is a step of the history (FBL 0.7 §7.1); false for a block the binding does not declare. */
+    public boolean inHistory(String name) {
+        RegistrationBlockDeclaration declaration = declaration(name);
+        return declaration != null && declaration.inHistory();
+    }
+
+    private RegistrationBlockDeclaration declaration(String name) {
+        return declarations.stream().filter(declaration -> declaration.name().equals(name)).findFirst().orElse(null);
+    }
+
     @Override
     protected void reread() {
-        document = RegistrationDocument.read(bytes());
+        document = RegistrationDocument.read(bytes(), declared());
     }
 
     private List<Splice> planPlace(ModelChange.Place place) {

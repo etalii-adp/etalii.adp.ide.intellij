@@ -54,8 +54,8 @@ public final class EditPlanner {
                 case ModelChange.Add add -> planAdd(plan, add, null);
                 case ModelChange.AddAfter added -> planAddAfter(plan, added);
                 case ModelChange.Remove remove -> planRemove(plan, remove);
-                case ModelChange.Place _, ModelChange.Identify _ ->
-                    throw new IllegalArgumentException("Placements and stored ids are edits of the registration, not of the body.");
+                case ModelChange.Place _, ModelChange.Identify _, ModelChange.Setting _ ->
+                    throw new IllegalArgumentException("Placements, stored ids and settings are edits of the registration, not of the body.");
             }
             return new PlanResult.Planned(new Edit(plan.ordered(), plan.snapshot()));
         } catch (RefusedException refused) {
