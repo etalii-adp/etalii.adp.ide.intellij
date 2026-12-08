@@ -624,6 +624,11 @@
     "fbl": "0.7",
     "section": "4.8"
   },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/sankey-written-text)": {
+    "construct": "flow-mapping-members",
+    "fbl": "0.28",
+    "section": "4.3"
+  },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/structurizr-absent-arguments)": {
     "construct": "grammar",
     "fbl": "0.9",
@@ -719,15 +724,15 @@
     "fbl": "0.9",
     "section": "4.9"
   },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/value-stream-map-future)": {
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/supply-chain-written-text)": {
     "construct": "flow-mapping-members",
-    "fbl": "0.21",
+    "fbl": "0.28",
     "section": "4.3"
   },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/value-stream-map-read)": {
-    "construct": "flow-mapping-members",
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/value-stream-map-future)": {
+    "construct": "raised in etalii.adp issue 810",
     "fbl": "0.21",
-    "section": "4.3"
+    "section": "6.2"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/w3c-turtle-grammar)": {
     "construct": "grammar",

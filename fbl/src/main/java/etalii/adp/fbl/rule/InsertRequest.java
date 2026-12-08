@@ -13,10 +13,24 @@ import etalii.adp.fbl.document.Rule;
  * @param source the element a new relation starts at, or null
  * @param target the element a new relation ends at, or null
  * @param after the entry the new one goes right after, whatever its type (FBL §11.2), or null
+ * @param pendingSource the key of a new relation's source that an earlier add of the same transaction gives, which the body
+ *                      does not hold yet (FBL §6.4), or null
+ * @param pendingTarget the same of its target, or null
  */
-public record InsertRequest(Rule rule, String id, Map<String, Object> values, ReadElement parent, ReadElement source, ReadElement target, ReadElement after) {
+public record InsertRequest(Rule rule, String id, Map<String, Object> values, ReadElement parent, ReadElement source, ReadElement target, ReadElement after,
+        String pendingSource, String pendingTarget) {
 
     public InsertRequest(Rule rule, String id, Map<String, Object> values, ReadElement parent, ReadElement source, ReadElement target) {
-        this(rule, id, values, parent, source, target, null);
+        this(rule, id, values, parent, source, target, null, null, null);
+    }
+
+    /** The key a new relation's source is written with: its element's, else the pending one; null without a source. */
+    public String sourceKey() {
+        return source != null ? source.key() : pendingSource;
+    }
+
+    /** The key a new relation's target is written with: its element's, else the pending one; null without a target. */
+    public String targetKey() {
+        return target != null ? target.key() : pendingTarget;
     }
 }

@@ -317,8 +317,8 @@ public final class JsonFamily extends TreeFamily {
         if (insert.emit() != null) {
             text = NewText.render(insert.emit(), name -> switch (name) {
                 case "id" -> request.id() == null ? null : escape(request.id());
-                case "source" -> request.source() == null ? null : escape(request.source().key());
-                case "target" -> request.target() == null ? null : escape(request.target().key());
+                case "source" -> request.sourceKey() == null ? null : escape(request.sourceKey());
+                case "target" -> request.targetKey() == null ? null : escape(request.targetKey());
                 default -> {
                     Object v = request.values().get(name);
                     yield v != null ? escape(NewText.plain(v, request.rule().attribute(name))) : null;
@@ -439,11 +439,11 @@ public final class JsonFamily extends TreeFamily {
         if (rule.id() != null && rule.id().from() != null && key.equals(rule.id().from().key()) && request.id() != null) {
             return quote(request.id());
         }
-        if (rule.source() != null && key.equals(rule.source().key()) && request.source() != null) {
-            return quote(request.source().key());
+        if (rule.source() != null && key.equals(rule.source().key()) && request.sourceKey() != null) {
+            return quote(request.sourceKey());
         }
-        if (rule.target() != null && key.equals(rule.target().key()) && request.target() != null) {
-            return quote(request.target().key());
+        if (rule.target() != null && key.equals(rule.target().key()) && request.targetKey() != null) {
+            return quote(request.targetKey());
         }
         for (Map.Entry<String, AttributeBinding> each : rule.attributes().entrySet()) {
             AttributeBinding binding = each.getValue();

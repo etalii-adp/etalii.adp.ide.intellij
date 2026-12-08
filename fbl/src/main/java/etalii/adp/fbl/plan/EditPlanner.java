@@ -2,6 +2,8 @@ package etalii.adp.fbl.plan;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -10,6 +12,7 @@ import java.util.Objects;
 import java.util.Set;
 
 import etalii.adp.fbl.Edit;
+import etalii.adp.fbl.Splice;
 import etalii.adp.fbl.SpliceOperation;
 import etalii.adp.fbl.document.AttributeBinding;
 import etalii.adp.fbl.document.ParentBinding;
@@ -47,19 +50,96 @@ public final class EditPlanner {
         }
         Plan plan = new Plan(reading);
         try {
-            switch (change) {
-                case ModelChange.Save _ -> {
-                }
-                case ModelChange.Set set -> planSet(plan, set);
-                case ModelChange.Add add -> planAdd(plan, add, null);
-                case ModelChange.AddAfter added -> planAddAfter(plan, added);
-                case ModelChange.Remove remove -> planRemove(plan, remove);
-                case ModelChange.Place _, ModelChange.Identify _, ModelChange.Setting _ ->
-                    throw new IllegalArgumentException("Placements, stored ids and settings are edits of the registration, not of the body.");
-            }
+            planOne(plan, change);
             return new PlanResult.Planned(new Edit(plan.ordered(), plan.snapshot()));
         } catch (RefusedException refused) {
             return new PlanResult.Refused(refused.getMessage());
+        }
+    }
+
+    /**
+     * Plans the model changes of one transaction as one edit (FBL §6.4): each is planned against the body before the
+     * edit, so every offset refers to it, and their splices are applied, recorded and undone together, in body order,
+     * those at one offset in the order the transaction made them. When any change cannot be planned, the whole
+     * transaction is refused with its reason. The sets of one element are one set, where the first of them stands, a
+     * later value of an attribute winning; changes whose splices still overlap cannot be made together, and the
+     * transaction is refused, writing nothing. A relation may name as its end an element an earlier add of the same
+     * transaction gives.
+     */
+    public static PlanResult planAll(BodyReading reading, List<ModelChange> changes) {
+        if (reading.unreadable() != null) {
+            return new PlanResult.Refused("The file could not be read, so it is never written.");
+        }
+        String readOnly = reading.binding().readOnly();
+        if (readOnly != null) {
+            return new PlanResult.Refused(!readOnly.isEmpty() ? readOnly : "This file is read-only.");
+        }
+        List<Splice> splices = new ArrayList<>();
+        boolean snapshot = false;
+        Set<String> added = new HashSet<>();
+        try {
+            for (ModelChange change : mergedSets(changes)) {
+                Plan plan = new Plan(reading, Set.copyOf(added));
+                planOne(plan, change);
+                // A container two changes both create is created once: the same level, at the same offset.
+                for (Splice splice : plan.splices()) {
+                    boolean twice = splice.operation() == SpliceOperation.ENSURE_CONTAINER && splices.stream().anyMatch(made ->
+                            made.operation() == SpliceOperation.ENSURE_CONTAINER && made.start() == splice.start() && made.text().equals(splice.text()));
+                    if (!twice) {
+                        splices.add(splice);
+                    }
+                }
+                snapshot |= plan.snapshot();
+                if (change instanceof ModelChange.Add add && add.id() != null) {
+                    added.add(add.id());
+                }
+            }
+        } catch (RefusedException refused) {
+            return new PlanResult.Refused(refused.getMessage());
+        }
+        List<Splice> ordered = new ArrayList<>(splices);
+        ordered.sort(Comparator.comparingInt(Splice::start).thenComparingInt(splice -> splice.start() == splice.end() ? 0 : 1));
+        for (int i = 1; i < ordered.size(); i++) {
+            if (ordered.get(i).start() < ordered.get(i - 1).end()) {
+                return new PlanResult.Refused("Two changes of this edit rewrite the same text, so they cannot be made together.");
+            }
+        }
+        return new PlanResult.Planned(new Edit(List.copyOf(ordered), snapshot));
+    }
+
+    /** {@code changes} with every set of an element merged into the first set of it, a later value of an attribute winning. */
+    private static List<ModelChange> mergedSets(List<ModelChange> changes) {
+        List<ModelChange> merged = new ArrayList<>();
+        Map<String, Integer> sets = new HashMap<>();
+        for (ModelChange change : changes) {
+            if (!(change instanceof ModelChange.Set set)) {
+                merged.add(change);
+                continue;
+            }
+            Integer at = sets.get(set.id());
+            if (at == null) {
+                sets.put(set.id(), merged.size());
+                merged.add(set);
+            } else {
+                ModelChange.Set first = (ModelChange.Set) merged.get(at);
+                Map<String, Object> attributes = new LinkedHashMap<>(first.attributes());
+                attributes.putAll(set.attributes());
+                merged.set(at, new ModelChange.Set(first.id(), attributes));
+            }
+        }
+        return merged;
+    }
+
+    private static void planOne(Plan plan, ModelChange change) {
+        switch (change) {
+            case ModelChange.Save _ -> {
+            }
+            case ModelChange.Set set -> planSet(plan, set);
+            case ModelChange.Add add -> planAdd(plan, add, null);
+            case ModelChange.AddAfter added -> planAddAfter(plan, added);
+            case ModelChange.Remove remove -> planRemove(plan, remove);
+            case ModelChange.Place _, ModelChange.Identify _, ModelChange.Setting _ ->
+                throw new IllegalArgumentException("Placements, stored ids and settings are edits of the registration, not of the body.");
         }
     }
 
@@ -340,8 +420,8 @@ public final class EditPlanner {
         ReadElement source = null;
         ReadElement target = null;
         if (rule.isRelation()) {
-            source = end(reading, add, "source");
-            target = end(reading, add, "target");
+            source = end(plan, add, "source");
+            target = end(plan, add, "target");
         }
         ReadElement parent = add.parentId() != null ? element(reading, add.parentId()) : null;
         ParentBinding containment = rule.parent();
@@ -353,19 +433,25 @@ public final class EditPlanner {
                 && reading.elements().stream().anyMatch(e -> e.rule().id() != null && e.rule().id().from() != null && e.id().equals(id))) {
             Plan.refuse("Another element already has the id '" + id + "'.");
         }
-        reading.family().insert(plan, new InsertRequest(rule, add.id(), values, parent, source, target, after));
+        String pendingSource = rule.isRelation() && source == null ? NewText.plain(add.attributes().get("source"), null) : null;
+        String pendingTarget = rule.isRelation() && target == null ? NewText.plain(add.attributes().get("target"), null) : null;
+        reading.family().insert(plan, new InsertRequest(rule, add.id(), values, parent, source, target, after, pendingSource, pendingTarget));
         if (rule.snapshotUndo()) {
             plan.setSnapshot(true);
         }
     }
 
-    private static ReadElement end(BodyReading reading, ModelChange.Add add, String end) {
+    /** A relation's end: an element of the body, or null for one an earlier add of the same transaction gives (FBL §6.4). */
+    private static ReadElement end(Plan plan, ModelChange.Add add, String end) {
         Object value = add.attributes().get(end);
         if (value == null) {
             Plan.refuse("A " + add.type() + " needs a " + end + ".");
         }
         String id = NewText.plain(value, null);
-        ReadElement element = reading.find(id);
+        ReadElement element = plan.reading().find(id);
+        if (element == null && plan.added().contains(id)) {
+            return null;
+        }
         if (element == null || element.isRelation()) {
             Plan.refuse("The " + end + " '" + id + "' names no element.");
         }

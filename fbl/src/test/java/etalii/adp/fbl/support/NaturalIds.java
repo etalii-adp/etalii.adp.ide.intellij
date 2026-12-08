@@ -1,5 +1,6 @@
 package etalii.adp.fbl.support;
 
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 
@@ -109,6 +110,22 @@ public final class NaturalIds {
         return switch (binding) {
             case "aad" -> Set.of("task.updated", "pullRequest.updated");
             default -> Set.of();
+        };
+    }
+
+    /**
+     * The defaults a binding's tool type gives the attributes of a new element, which a host fills in before the add
+     * reaches the binding: read here, as the ids are, from the specifications in etalii.adp. The value stream map's
+     * trigger and outcome take their key, role, from them (value-stream-map.dis, FBL 0.14 section 6.2).
+     */
+    public static Map<String, Object> addDefaults(String binding, String type) {
+        if (!binding.equals("vsm")) {
+            return Map.of();
+        }
+        return switch (type) {
+            case "Trigger" -> Map.of("role", "trigger");
+            case "Outcome" -> Map.of("role", "outcome");
+            default -> Map.of();
         };
     }
 

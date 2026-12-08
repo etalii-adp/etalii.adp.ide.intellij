@@ -142,7 +142,18 @@ class ConformanceFixturesTest {
             } else if (step.has("redo") && step.get("redo").getAsBoolean()) {
                 actual = subject.redo(label);
             } else {
-                PlanResult result = subject.change(readChange(aliased(property(step, "edit").getAsJsonObject(), aliases), subject.model()));
+                JsonElement edit = property(step, "edit");
+                PlanResult result;
+                if (edit.isJsonArray()) {
+                    // A list of changes is one transaction, planned as one edit (FBL §6.4).
+                    List<ModelChange> changes = new ArrayList<>();
+                    for (JsonElement one : edit.getAsJsonArray()) {
+                        changes.add(readChange(aliased(one.getAsJsonObject(), aliases), subject.model()));
+                    }
+                    result = subject.changeAll(changes);
+                } else {
+                    result = subject.change(readChange(aliased(edit.getAsJsonObject(), aliases), subject.model()));
+                }
                 if (step.has("refused")) {
                     PlanResult.Refused refusal = assertInstanceOf(PlanResult.Refused.class, result);
                     // FBL words a refusal only where the binding gives the words (a readOnly text, a when with a
@@ -516,6 +527,7 @@ class ConformanceFixturesTest {
         void expect(JsonObject step, String label) {
             Written writes = step.has("undo") && step.get("undo").getAsBoolean() ? (done.isEmpty() ? Written.INPUT : done.peek())
                     : step.has("redo") && step.get("redo").getAsBoolean() ? (undone.isEmpty() ? Written.INPUT : undone.peek())
+                    : step.has("edit") && step.get("edit").isJsonArray() ? (opensItsBody() ? Written.BODY : Written.INPUT)
                     : step.has("edit") ? target(readChange(step.getAsJsonObject("edit"), model())) : Written.INPUT;
             String expected = writes == Written.BODY ? bodyName : null;
             for (JsonElement splice : property(step, "splices").getAsJsonArray()) {
@@ -557,7 +569,32 @@ class ConformanceFixturesTest {
             return new FblModel(model.elements(), findings, model.unreadable(), model.views(), model.resources());
         }
 
-        PlanResult change(ModelChange change) {
+        /** Plans and applies a transaction of changes to the body as one edit, one step of the history (FBL §6.4). */
+        PlanResult changeAll(List<ModelChange> changes) {
+            PlanResult result = body.changeAll(changes.stream().map(this::withDefaults).toList());
+            if (result instanceof PlanResult.Planned) {
+                done.push(opensItsBody() ? Written.BODY : Written.INPUT);
+                undone.clear();
+            }
+            return result;
+        }
+
+        /** An add with the defaults its tool type gives the attributes it leaves out, as a host fills them in. */
+        private ModelChange withDefaults(ModelChange change) {
+            if (!(change instanceof ModelChange.Add add) || body == null) {
+                return change;
+            }
+            Map<String, Object> defaults = NaturalIds.addDefaults(body.binding().name(), add.type());
+            if (defaults.isEmpty()) {
+                return change;
+            }
+            Map<String, Object> attributes = new LinkedHashMap<>(defaults);
+            attributes.putAll(add.attributes());
+            return new ModelChange.Add(add.type(), add.id(), attributes, add.parentId());
+        }
+
+        PlanResult change(ModelChange original) {
+            ModelChange change = withDefaults(original);
             Written written = registration == null ? Written.INPUT : target(change);
             PlanResult result;
             if (written == Written.BODY || registration == null) {

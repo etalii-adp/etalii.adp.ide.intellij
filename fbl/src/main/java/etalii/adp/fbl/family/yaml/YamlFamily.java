@@ -21,8 +21,10 @@ import etalii.adp.fbl.document.InsertSettings;
 import etalii.adp.fbl.document.RemoveSettings;
 import etalii.adp.fbl.document.Rule;
 import etalii.adp.fbl.document.Slot;
+import etalii.adp.fbl.expression.CelMap;
 import etalii.adp.fbl.plan.NewText;
 import etalii.adp.fbl.plan.Plan;
+import etalii.adp.fbl.rule.Candidate;
 import etalii.adp.fbl.rule.Entry;
 import etalii.adp.fbl.rule.InsertRequest;
 import etalii.adp.fbl.rule.ReadElement;
@@ -59,6 +61,47 @@ public final class YamlFamily extends TreeFamily {
                 }
             }
         }
+    }
+
+    private static final String IN_FLOW_MAPPING = "The value stands in a flow mapping, which is written only as a whole, so it is read-only here.";
+
+    /** A key slot of an entry written as a flow mapping reads its member, read-only (FBL 0.28 §4.3). */
+    @Override
+    public SlotRead read(Candidate candidate, Slot slot) {
+        TreeEntry entry = (TreeEntry) candidate.entry();
+        if (slot.capture() == null && slot.key() != null && slot.child() == null && isBareFlowMapping(entry.value())) {
+            return readFlowMember(entry.value(), slot.key());
+        }
+        return super.read(candidate, slot);
+    }
+
+    @Override
+    public SlotRead readRaw(Entry entry, String name) {
+        if (entry instanceof TreeEntry tree && isBareFlowMapping(tree.value())) {
+            return readFlowMember(tree.value(), name);
+        }
+        return super.readRaw(entry, name);
+    }
+
+    /** A flow mapping whose members are not entries of their own, as an item of a flow sequence's are (FBL 0.10 §4.3). */
+    private static boolean isBareFlowMapping(TreeValue value) {
+        return value.style() == ValueStyle.FLOW_MAPPING && value.entries().isEmpty();
+    }
+
+    /**
+     * A member of an entry written as a flow mapping ({@code - { id: s2, name: Fix }}): readable, with its written text,
+     * while the mapping's only writable span is the whole of it (FBL §4.3), so the member is read-only and a key it
+     * lacks takes no insert (FBL §6.2).
+     */
+    private static SlotRead readFlowMember(TreeValue mapping, String name) {
+        if (!(mapping.flow() instanceof CelMap typed) || !typed.containsKey(name)) {
+            return SlotRead.readOnlyAbsent(IN_FLOW_MAPPING);
+        }
+        Object value = typed.get(name);
+        Object written = new FlowReader(mapping.text(), true).read() instanceof CelMap texts ? texts.get(name) : null;
+        boolean scalar = !(value instanceof CelMap) && !(value instanceof List<?>);
+        String wire = written instanceof String text ? text : null;
+        return new SlotRead(value, mapping.span(), true, false, IN_FLOW_MAPPING, null, null, null, wire, scalar && wire != null, "plain");
     }
 
     @Override
@@ -833,11 +876,11 @@ public final class YamlFamily extends TreeFamily {
         if (rule.id() != null && rule.id().from() != null && key.equals(rule.id().from().key()) && request.id() != null) {
             return new ChildLevel(key, request.id(), null, null);
         }
-        if (rule.source() != null && key.equals(rule.source().key()) && request.source() != null) {
-            return new ChildLevel(key, request.source().key(), null, null);
+        if (rule.source() != null && key.equals(rule.source().key()) && request.sourceKey() != null) {
+            return new ChildLevel(key, request.sourceKey(), null, null);
         }
-        if (rule.target() != null && key.equals(rule.target().key()) && request.target() != null) {
-            return new ChildLevel(key, request.target().key(), null, null);
+        if (rule.target() != null && key.equals(rule.target().key()) && request.targetKey() != null) {
+            return new ChildLevel(key, request.targetKey(), null, null);
         }
         for (Map.Entry<String, AttributeBinding> attribute : rule.attributes().entrySet()) {
             AttributeBinding binding = attribute.getValue();

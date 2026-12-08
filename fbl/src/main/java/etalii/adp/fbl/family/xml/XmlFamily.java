@@ -902,8 +902,8 @@ public final class XmlFamily extends FamilyReader {
         if (insert.emit() != null) {
             text = NewText.render(insert.emit(), name -> switch (name) {
                 case "id" -> request.id() == null ? null : escapeAttribute(request.id());
-                case "source" -> request.source() == null ? null : escapeAttribute(request.source().key());
-                case "target" -> request.target() == null ? null : escapeAttribute(request.target().key());
+                case "source" -> request.sourceKey() == null ? null : escapeAttribute(request.sourceKey());
+                case "target" -> request.targetKey() == null ? null : escapeAttribute(request.targetKey());
                 default -> {
                     Object v = request.values().get(name);
                     yield v != null ? escapeAttribute(NewText.plain(v, request.rule().attribute(name))) : null;
@@ -955,11 +955,11 @@ public final class XmlFamily extends FamilyReader {
                 written.add(new Written(binding.xmlAttribute(), NewText.plain(value, binding)));
             }
         }
-        if (rule.source() != null && rule.source().xmlAttribute() != null && request.source() != null) {
-            written.add(new Written(rule.source().xmlAttribute(), request.source().key()));
+        if (rule.source() != null && rule.source().xmlAttribute() != null && request.sourceKey() != null) {
+            written.add(new Written(rule.source().xmlAttribute(), request.sourceKey()));
         }
-        if (rule.target() != null && rule.target().xmlAttribute() != null && request.target() != null) {
-            written.add(new Written(rule.target().xmlAttribute(), request.target().key()));
+        if (rule.target() != null && rule.target().xmlAttribute() != null && request.targetKey() != null) {
+            written.add(new Written(rule.target().xmlAttribute(), request.targetKey()));
         }
         List<String> keys = rule.insert().keys();
         // The sort is stable: attributes no key names keep binding order, after those the keys name.
