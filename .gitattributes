@@ -16,3 +16,6 @@ gradlew text eol=lf
 
 # The FBL conformance corpus and real files are compared byte for byte, at byte offsets.
 fbl/testdata/** -text
+
+# The library's copy of FBL's JSON Schema is compared byte for byte with the corpus's copy.
+fbl/src/main/resources/etalii/adp/fbl/document/fbl.schema.json -text

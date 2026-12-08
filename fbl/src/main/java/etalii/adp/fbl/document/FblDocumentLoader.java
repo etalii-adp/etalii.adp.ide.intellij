@@ -87,6 +87,11 @@ public final class FblDocumentLoader {
         if (newer(major, minor, Constructs.SUPPORTED)) {
             problems.add(new Problem("/fbl", ProblemSeverity.WARNING, "This binding declares FBL " + version + "; this library reads FBL "
                     + Constructs.SUPPORTED + ". What it does not read is reported and its text kept.", Constructs.NEWER_VERSION));
+            // What the newer FBL adds is ignored with a warning (FBL 2.7): each property FBL's schema does not define.
+            for (Map.Entry<String, String> property : NewerProperties.find(root).entrySet()) {
+                problems.add(new Problem(property.getValue(), ProblemSeverity.WARNING, "'" + property.getKey() + "' (FBL " + version
+                        + ") is not read by this library, which reads FBL " + Constructs.SUPPORTED + "; its text is kept.", Constructs.UNSUPPORTED));
+            }
         }
         JsonValue bindings = root.get("bindings");
         if (bindings == null || !bindings.isObject() || bindings.members().isEmpty()) {

@@ -142,7 +142,10 @@ final class BindingChecker {
         }
 
         if (binding.plugin() == null) {
-            if (!binding.body().isFolder() && binding.body().family() == null) {
+            // A family this library does not read is a warning already (FBL 15.1), and its bodies open unread.
+            String familyPointer = pointer + "/body/family";
+            boolean unreadFamily = problems.stream().anyMatch(p -> Constructs.UNSUPPORTED.equals(p.code()) && familyPointer.equals(p.pointer()));
+            if (!binding.body().isFolder() && binding.body().family() == null && !unreadFamily) {
                 problems.add(new Problem(pointer + "/body/family", ProblemSeverity.ERROR, "A declared file body names its family."));
             }
             if (rules.isEmpty()) {

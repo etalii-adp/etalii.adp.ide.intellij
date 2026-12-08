@@ -130,6 +130,10 @@ On Windows: ``.\scripts\sync-fbl-corpus.ps1 -AdpRef <commit> -StandaloneRef <com
 "@
 [System.IO.File]::WriteAllText((Join-Path $conformance 'README.md'), $readme.Replace("`r`n", "`n"), $utf8)
 Write-Sums $conformance
+# The library reports what a binding of a newer FBL writes beyond this schema (FBL 2.7), so it carries the schema too.
+$resources = Join-Path $here 'fbl/src/main/resources/etalii/adp/fbl/document'
+New-Item -ItemType Directory -Force -Path $resources | Out-Null
+Copy-Item -Force (Join-Path $conformance 'fbl.schema.json') (Join-Path $resources 'fbl.schema.json')
 
 # 2. The bindings the definitions name, their grammars, and the examples beside them.
 if (Test-Path $definitions) { Remove-Item -Recurse -Force $definitions }

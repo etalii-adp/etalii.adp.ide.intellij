@@ -111,6 +111,9 @@ scripts/sync-fbl-corpus.sh --adp-ref <commit> --standalone-ref <commit>
 On Windows: \`.\\scripts\\sync-fbl-corpus.ps1 -AdpRef <commit> -StandaloneRef <commit>\`. Both read git objects, so nothing is converted. Tests that the newer corpus brings and the library does not pass yet are listed in \`../pending.json\` (etalii.adp spec 108).
 EOF
 write_sums "$conformance"
+# The library reports what a binding of a newer FBL writes beyond this schema (FBL 2.7), so it carries the schema too.
+mkdir -p "$here/fbl/src/main/resources/etalii/adp/fbl/document"
+cp "$conformance/fbl.schema.json" "$here/fbl/src/main/resources/etalii/adp/fbl/document/fbl.schema.json"
 
 # 2. The bindings the definitions name, their grammars, and the examples beside them.
 rm -rf "$definitions"

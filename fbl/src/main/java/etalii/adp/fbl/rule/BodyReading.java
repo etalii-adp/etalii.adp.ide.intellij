@@ -210,6 +210,11 @@ public final class BodyReading {
         // The reading of the options' origin sees only the rules it admits (FBL 0.10 §5.1).
         FblBinding binding = written.forOrigin(options.origin());
         BodyText text = new BodyText(bytes);
+        if (binding.body().family() == null && binding.plugin() == null && !binding.body().isFolder()) {
+            // A family this library does not read (FBL 15.1): the body is kept as it is, unread and never written.
+            BodyReading unread = new BodyReading(text, binding, options, new LinesFamily(text, binding, options, false));
+            return unread.makeUnreadable(0, "The binding's format family is not one this library reads, so the body is kept as it is and not read.");
+        }
         FamilyReader family = createFamily(text, binding, options);
         BodyReading reading = new BodyReading(text, binding, options, family);
         if (bytes.length > options.maxBodyBytes()) {
