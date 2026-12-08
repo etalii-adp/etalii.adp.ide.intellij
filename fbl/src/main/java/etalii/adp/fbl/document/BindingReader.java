@@ -109,6 +109,11 @@ public final class BindingReader {
             files.add(new FileRule(f.string("name"), orEmpty(f.string("glob")), Family.parse(f.string("family")), f.isTrue("readOnly")));
         }
         Integer settle = int32(json.get("settle"));
+        String stream = json.string("stream");
+        Family family = Family.parse(json.string("family"));
+        if (stream != null && (family != Family.YAML || !("first".equals(stream) || "documents".equals(stream)))) {
+            problems.add(new Problem(pointer + "/stream", ProblemSeverity.ERROR, "A body's stream is \"first\" or \"documents\", and only a body of the yaml family has one."));
+        }
         return new BodySettings(
                 "folder".equals(kind),
                 Family.parse(json.string("family")),
@@ -118,7 +123,8 @@ public final class BindingReader {
                 recognises ? strings(recognise, "none") : List.of(),
                 files,
                 strings(json, "ignore"),
-                settle != null ? settle : BodySettings.DEFAULT_SETTLE);
+                settle != null ? settle : BodySettings.DEFAULT_SETTLE,
+                "documents".equals(stream) && family == Family.YAML);
     }
 
     private static TextDefaults readText(JsonValue json) {

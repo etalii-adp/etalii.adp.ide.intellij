@@ -7,6 +7,8 @@ import java.util.List;
  *
  * @param family the format family, or null for a folder subject or a plugin-read body without one
  * @param settle the milliseconds a folder subject waits for changes to settle; 400 unless the binding says
+ * @param stream whether every document of a yaml stream is bound, as the items of the root, rather than the first alone
+ *               ({@code body.stream: "documents"}, FBL 0.22 §4.3)
  */
 public record BodySettings(
         boolean isFolder,
@@ -17,7 +19,8 @@ public record BodySettings(
         List<String> recogniseNone,
         List<FileRule> files,
         List<String> ignore,
-        int settle) {
+        int settle,
+        boolean stream) {
 
     public static final int DEFAULT_SETTLE = 400;
 

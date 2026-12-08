@@ -113,7 +113,7 @@ class ConformanceFixturesTest {
         String bindingText = new String(Corpus.bytes(fixturePath.toAbsolutePath().getParent().resolve(bindingReference.substring(0, bindingReference.lastIndexOf('#'))).normalize()), UTF_8);
         assertFalse(resolved.problems().stream().anyMatch(p -> p.severity() == ProblemSeverity.ERROR), () -> resolved.problems().toString());
         String inputName = property(root, "input").getAsString();
-        byte[] input = Corpus.bytes(folder.resolve(inputName));
+        byte[] input = Corpus.bytes(folder.resolve(Corpus.reference(inputName, fixturePath)));
         Subject subject = Subject.open(input, inputName, binding, folder);
 
         // Act and assert: the reading.
@@ -196,7 +196,7 @@ class ConformanceFixturesTest {
         FblBinding binding = FblDocumentLoader.resolveReference(Corpus.reference(property(root, "binding").getAsString(), fixturePath), fixturePath).binding();
 
         // Act.
-        BodyReading reading = BodyReading.read(Corpus.bytes(folder.resolve(inputName)), binding, FblOptions.DEFAULT.withFileName(inputName));
+        BodyReading reading = BodyReading.read(Corpus.bytes(folder.resolve(Corpus.reference(inputName, fixturePath))), binding, FblOptions.DEFAULT.withFileName(inputName));
 
         // Assert: the byte-coverage invariant of FBL §4.1.
         assertNull(reading.unreadable());
@@ -222,6 +222,10 @@ class ConformanceFixturesTest {
         if (read.has("findings")) {
             for (JsonElement item : read.getAsJsonArray("findings")) {
                 JsonObject finding = item.getAsJsonObject();
+                if (finding.has("x-element")) {
+                    // A finding of the tool type's own checks on an element, not of the binding: a host reports it.
+                    continue;
+                }
                 String code = property(finding, "rule").getAsString();
                 Integer line = finding.has("line") ? Integer.valueOf(finding.get("line").getAsInt()) : null;
                 assertTrue(

@@ -18,6 +18,7 @@ public final class ReadElement {
     private final Map<String, SlotRead> slots = new LinkedHashMap<>();
     private final Map<String, Object> attributes = new LinkedHashMap<>();
     private ReadElement parent;
+    private int positionInSlot;
     private SlotRead sourceRead;
     private SlotRead targetRead;
     private ReadElement sourceElement;
@@ -126,6 +127,15 @@ public final class ReadElement {
     /** The value of each attribute, by attribute name, in the order they were read; a value may be null. The map is the element's own: put into it. */
     public Map<String, Object> attributes() {
         return attributes;
+    }
+
+    /** The element's zero-based place among the elements of the same parent and slot, in document order. */
+    public int positionInSlot() {
+        return positionInSlot;
+    }
+
+    void setPositionInSlot(int value) {
+        positionInSlot = value;
     }
 
     /** The element this one is in, or null. */

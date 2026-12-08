@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -444,13 +445,15 @@ public final class BodyReading {
             variables.put("text", family.celText(candidate));
             variables.put("style", family.celStyle(candidate));
         }
+        // The nearest enclosing entry a rule matched, as that rule reads it, or null (FBL §2.4): entries are claimed in
+        // document order, so every enclosing entry has been claimed or passed over already.
         Object parent = null;
-        // Only the nearest enclosing entry is the parent: as its element when a rule claimed it, else as the bare entry.
-        List<Entry> enclosing = family.enclosing(candidate.entry());
-        if (!enclosing.isEmpty()) {
-            Entry nearest = enclosing.get(0);
-            ReadElement element = byEntry.get(nearest);
-            parent = element != null ? family.celValue(element.candidate()) : family.celValue(new Candidate(null, null, nearest, Map.of()));
+        for (Entry enclosing : family.enclosing(candidate.entry())) {
+            ReadElement element = byEntry.get(enclosing);
+            if (element != null) {
+                parent = family.celValue(element.candidate());
+                break;
+            }
         }
         variables.put("parent", parent);
         return variables;
@@ -619,6 +622,29 @@ public final class BodyReading {
     // ---- ids, references, containment (FBL §5.3 to §5.5) ----
 
     private void resolve() {
+        // Containment first, so that an id derivation is told its parent's id and its place (FBL §5.5).
+        for (ReadElement element : elements) {
+            ParentBinding containment = element.rule().parent();
+            if (containment == null) {
+                continue;
+            }
+            for (Entry enclosing : family.enclosing(element.entry())) {
+                ReadElement parent = byEntry.get(enclosing);
+                if (parent != null && containment.rules().contains(parent.rule().name())) {
+                    element.setParent(parent);
+                    break;
+                }
+            }
+        }
+        Map<ReadElement, Map<String, Integer>> positions = new IdentityHashMap<>();
+        Map<String, Integer> topLevel = new HashMap<>();
+        for (ReadElement element : elements) {
+            Map<String, Integer> slots = element.parent() == null ? topLevel : positions.computeIfAbsent(element.parent(), p -> new HashMap<>());
+            String slot = element.parent() != null && element.rule().parent() != null ? element.rule().parent().slot() : null;
+            int position = slots.getOrDefault(slot, 0);
+            element.setPositionInSlot(position);
+            slots.put(slot, position + 1);
+        }
         for (ReadElement element : elements) {
             if (!element.isRelation()) {
                 assignId(element);
@@ -663,19 +689,6 @@ public final class BodyReading {
             seen.add(element.id());
         }
         for (ReadElement element : elements) {
-            ParentBinding containment = element.rule().parent();
-            if (containment == null) {
-                continue;
-            }
-            for (Entry enclosing : family.enclosing(element.entry())) {
-                ReadElement parent = byEntry.get(enclosing);
-                if (parent != null && containment.rules().contains(parent.rule().name())) {
-                    element.setParent(parent);
-                    break;
-                }
-            }
-        }
-        for (ReadElement element : elements) {
             checkReferences(element);
         }
     }
@@ -712,7 +725,9 @@ public final class BodyReading {
         IdRequest request = new IdRequest(rule.name(), rule.type(), element.attributes(),
                 element.sourceElement() != null ? element.sourceElement().id() : null,
                 element.targetElement() != null ? element.targetElement().id() : null,
-                element.line());
+                element.line(),
+                element.parent() != null ? element.parent().id() : null,
+                element.positionInSlot());
         String derived = options.deriveId() != null ? options.deriveId().apply(request) : null;
         element.setId(derived != null ? derived : placeId(element));
     }

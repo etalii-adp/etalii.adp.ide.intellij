@@ -75,7 +75,7 @@ public final class YamlFamily extends TreeFamily {
     public void parse() {
         YamlParser parser = new YamlParser(text());
         try {
-            TreeValue value = parser.parseDocument();
+            TreeValue value = isStream() ? parser.parseStream() : parser.parseDocument();
             TreeEntry root = TreeEntry.root(value.span(), 0, value);
             setRoot(root);
             index(root);
@@ -89,11 +89,17 @@ public final class YamlFamily extends TreeFamily {
             report(FindingCodes.DUPLICATE_KEY, FindingSeverity.WARNING, "The key '" + duplicate.name() + "' appears again in this mapping; only the first is read.",
                     duplicate.span());
         }
+        List<TreeEntry> documents = isStream() ? root().value().entries() : List.of();
         for (Entry entry : allEntries) {
-            if (entry instanceof TreeEntry tree && !tree.isRoot()) {
+            if (entry instanceof TreeEntry tree && !tree.isRoot() && documents.stream().noneMatch(document -> document == tree)) {
                 tree.setLineSpan(lineSpanOf(tree));
             }
         }
+    }
+
+    /** Whether every document of the stream is bound, as the items of the root (FBL 0.22 §4.3). */
+    private boolean isStream() {
+        return binding().body().stream();
     }
 
     /** Between leaves there is only whitespace, comments, indicators, anchors, tags and document markers. */
@@ -355,6 +361,25 @@ public final class YamlFamily extends TreeFamily {
     }
 
     /**
+     * A new document of a stream (FBL 0.22 §6.2): after the last one, as one insert at the end of the body, a
+     * {@code ---} line and then the keys at indentation 0; into an empty body without the {@code ---} line. It cannot
+     * be placed before another document.
+     */
+    private void insertDocument(Plan plan, String place, List<String> keys) {
+        if ("start".equals(place) || "next-sibling".equals(place)) {
+            Plan.refuse("A " + familyName() + " body cannot place a new entry '" + place + "'.");
+            return;
+        }
+        int offset = text().length();
+        List<String> lines = new ArrayList<>();
+        if (!root().value().entries().isEmpty()) {
+            lines.add("---");
+        }
+        lines.addAll(keys);
+        plan.add(SpliceOperation.INSERT_ENTRY, offset, offset, newLine(offset, lines));
+    }
+
+    /**
      * The text of new lines inserted at {@code offset}, a line start: each line with the ending of
      * the line the insertion point is on. At the end of a body without a final newline the break
      * goes before the text and none after it (FBL §6.3).
@@ -412,6 +437,10 @@ public final class YamlFamily extends TreeFamily {
         }
         if (member != null) {
             insertMember(plan, request, container, selector, member, keys);
+            return;
+        }
+        if (container.isRoot() && isStream()) {
+            insertDocument(plan, insert.place(), keys);
             return;
         }
         TreeValue value = container.value();

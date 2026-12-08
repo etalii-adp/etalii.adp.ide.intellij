@@ -71,7 +71,9 @@ public final class Selector {
             }
             return;
         }
-        for (Entry child : entry.children()) {
+        List<? extends Entry> children = entry.children();
+        for (int place = 0; place < children.size(); place++) {
+            Entry child = children.get(place);
             switch (segment.kind()) {
                 case ANY -> walk(child, index + 1, captures, segments, attributeEquals, results, seen);
                 case CAPTURE -> {
@@ -82,7 +84,9 @@ public final class Selector {
                     }
                 }
                 case NAME -> {
-                    if (!segment.name().equals(child.name())) {
+                    // A sequence item has no key: a segment of digits names it by its place, /0 the first, as FBL §4.3
+                    // and the SLO map's binding (spec/timeWindow/0) use it.
+                    if (child.name() == null ? !isPlace(segment.name(), place) : !segment.name().equals(child.name())) {
                         break;
                     }
                     if (segment.attribute() != null && (attributeEquals == null || !attributeEquals.test(child, segment.attribute(), segment.value()))) {
@@ -94,6 +98,11 @@ public final class Selector {
                 }
             }
         }
+    }
+
+    /** Whether a segment is the digits of an item's place, without a leading zero but for 0 itself. */
+    private static boolean isPlace(String segment, int place) {
+        return segment.matches("0|[1-9][0-9]*") && segment.equals(Integer.toString(place));
     }
 
     /**

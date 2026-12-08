@@ -168,6 +168,24 @@ cut -f1,2 "$table" | sort -u | while IFS=$'\t' read -r repo path; do
     done
 done
 
+# 3. The inputs of fixtures that leave the corpus, such as an example a definition's folder holds, and the whole
+#    vendored folder one lies in, so that its licence comes with it.
+find "$conformance/fixtures" -name fixture.json | sort | while IFS= read -r fixture; do
+    { grep -oE '"input"[[:space:]]*:[[:space:]]*"[^"]*"' "$fixture" || true; } | sed -E 's/.*"([^"]*)"$/\1/' | while IFS= read -r input; do
+        folder="$(dirname "${fixture#"$conformance/"}")"
+        path="$(realpath -m --relative-to=/ "/specifications/fbl/$folder/$input")"
+        case "$path" in
+            specifications/fbl/*) ;;
+            */vendored/*)
+                vendored="$(echo "$path" | sed -E 's#^(.*/vendored/[^/]+)/.*#\1/#')"
+                git -C "$adp" ls-tree -r --name-only "$adp_commit" "$vendored" | while IFS= read -r file; do
+                    copy_from etalii.adp "$file"
+                done ;;
+            *) copy_from etalii.adp "$path" ;;
+        esac
+    done
+done
+
 {
     cat <<EOF
 # The bindings of ADP's tool definitions
