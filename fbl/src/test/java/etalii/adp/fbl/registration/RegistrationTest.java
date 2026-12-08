@@ -8,14 +8,21 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import etalii.adp.fbl.FindingCodes;
+import etalii.adp.fbl.SourceLocation;
+import etalii.adp.fbl.Splice;
+import etalii.adp.fbl.SpliceOperation;
 import etalii.adp.fbl.document.FblBinding;
 import etalii.adp.fbl.history.UndoResult;
 import etalii.adp.fbl.plan.ModelChange;
+import etalii.adp.fbl.plan.PlanResult;
 import etalii.adp.fbl.support.Corpus;
 import etalii.adp.fbl.support.CorpusBindings;
 import etalii.adp.fbl.support.TemporaryFolder;
@@ -127,14 +134,66 @@ class RegistrationTest {
         assertEquals(original, text(sidecar.bytes()));
     }
 
+    /** A legacy identities file as the Wardley map's tool writes it (FBL 0.12 §8.7): an array of entries, one of a kind no rule declares last. */
+    private static final String IDENTITIES = "[\n  {\n    \"id\": \"c1\",\n    \"kind\": \"component\",\n    \"key\": \"Tea\"\n  },\n  {\n    \"id\": \"c2\",\n    \"kind\": \"component\",\n    \"key\": \"Tea\\u001F2\\t\"\n  },\n  {\n    \"id\": \"n1\",\n    \"kind\": \"note\",\n    \"key\": \"Tea\"\n  },\n  {\n    \"id\": \"e1\",\n    \"kind\": \"evolution\",\n    \"key\": \"Tea\"\n  }\n]\n";
+
     @Test
-    void legacyIdentitiesAreReadAndWritten() {
+    void legacyIdentitiesAreReadByKindAndKeyAndAnUndeclaredKindIsReported() {
+        LegacySidecar sidecar = LegacySidecar.open(utf8(IDENTITIES));
+
+        var identities = sidecar.identities();
+        var findings = sidecar.identityFindings(Set.of("component", "note"), "map.identities.json");
+
+        // Each entry under its kind and key, the ordinal's escapes resolved (FBL 0.12 §8.6, §8.7).
+        assertEquals("c1", identities.get("component:Tea"));
+        assertEquals("c2", identities.get("component:Tea\u001f2\t"));
+        assertEquals("n1", identities.get("note:Tea"));
+        assertEquals(1, findings.size());
+        assertEquals(FindingCodes.STALE_VIEW_DATA, findings.get(0).code());
+        assertEquals(new SourceLocation("map.identities.json", 17, 3, 63), findings.get(0).location());
+    }
+
+    @Test
+    void legacyIdentitiesAreWrittenInTheirShapeAKeyMovedAnEntryPrunedAndANewOneAdded() {
+        // The second Tea renamed to Cup, the note gone, and a new component.
+        LegacySidecar sidecar = LegacySidecar.open(utf8(IDENTITIES));
+        List<LegacyIdentity> wanted = List.of(new LegacyIdentity("c1", "component", "Tea"), new LegacyIdentity("c2", "component", "Cup"),
+                new LegacyIdentity("c3", "component", "Tea\u001f2\t"));
+
+        PlanResult result = sidecar.change(file -> file.planIdentities(wanted, Set.of("component", "note")));
+
+        // The key replaced, the note's entry removed with the separator before it, the new entry after the last item and laid
+        // out as it is, with RFC 8785's escapes; the entry of the undeclared kind kept as written (FBL 0.12 §8.7).
+        PlanResult.Planned planned = assertInstanceOf(PlanResult.Planned.class, result);
+        assertEquals(List.of(SpliceOperation.REPLACE_VALUE, SpliceOperation.REMOVE_ENTRY, SpliceOperation.INSERT_ENTRY),
+                planned.edit().splices().stream().map(Splice::operation).toList());
+        assertEquals("[\n  {\n    \"id\": \"c1\",\n    \"kind\": \"component\",\n    \"key\": \"Tea\"\n  },\n  {\n    \"id\": \"c2\",\n    \"kind\": \"component\",\n    \"key\": \"Cup\"\n  },\n  {\n    \"id\": \"e1\",\n    \"kind\": \"evolution\",\n    \"key\": \"Tea\"\n  },\n  {\n    \"id\": \"c3\",\n    \"kind\": \"component\",\n    \"key\": \"Tea\\u001f2\\t\"\n  }\n]\n",
+                text(sidecar.bytes()));
+        assertInstanceOf(UndoResult.Done.class, sidecar.undo());
+        assertEquals(IDENTITIES, text(sidecar.bytes()));
+    }
+
+    @Test
+    void legacyIdentitiesThatHoldWhatIsWantedWriteNothing() {
+        LegacySidecar sidecar = LegacySidecar.open(utf8(IDENTITIES));
+        List<LegacyIdentity> wanted = List.of(new LegacyIdentity("c1", "component", "Tea"), new LegacyIdentity("c2", "component", "Tea\u001f2\t"),
+                new LegacyIdentity("n1", "note", "Tea"));
+
+        PlanResult result = sidecar.change(file -> file.planIdentities(wanted, Set.of("component", "note")));
+
+        // An escape written in capitals is the same key.
+        assertEquals(List.of(), assertInstanceOf(PlanResult.Planned.class, result).edit().splices());
+    }
+
+    @Test
+    void aLegacyIdentitiesFileOfTheFormNoToolWroteIsNotRead() {
+        // FBL 0.9's object from natural key to id (FBL 0.12 §8.7).
         LegacySidecar sidecar = LegacySidecar.open(utf8("{\r\n  \"Tea\": \"c1\"\r\n}\r\n"));
 
-        sidecar.change(s -> s.planIdentify("Cup", "c2"));
+        PlanResult result = sidecar.change(file -> file.planIdentities(List.of(new LegacyIdentity("c1", "component", "Tea")), Set.of("component")));
 
-        assertEquals("{\r\n  \"Tea\": \"c1\",\r\n  \"Cup\": \"c2\"\r\n}\r\n", text(sidecar.bytes()));
-        assertEquals("c2", sidecar.identities().get("Cup"));
+        assertTrue(sidecar.identities().isEmpty());
+        assertEquals("The identities file could not be read, so it is not written.", assertInstanceOf(PlanResult.Refused.class, result).reason());
     }
 
     @Test

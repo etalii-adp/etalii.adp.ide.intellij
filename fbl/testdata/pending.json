@@ -99,31 +99,6 @@
     "fbl": "0.15",
     "section": "4.9"
   },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/wardley-duplicate-names/duplicate-names)": {
-    "construct": "identities with kind and ordinal (T027), grammar PR 7c",
-    "fbl": "0.12",
-    "section": "8.6"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/wardley-duplicate-names/same-key-twice)": {
-    "construct": "identities with kind and ordinal (T027), grammar PR 7c",
-    "fbl": "0.12",
-    "section": "8.6"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/wardley-legacy-identities)": {
-    "construct": "identities with kind and ordinal (T027), grammar PR 7c",
-    "fbl": "0.12",
-    "section": "8.6"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/wardley-rename-identity)": {
-    "construct": "identities with kind and ordinal (T027), grammar PR 7c",
-    "fbl": "0.12",
-    "section": "8.6"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/wardley-strategy-identities)": {
-    "construct": "identities with kind and ordinal (T027), grammar PR 7c",
-    "fbl": "0.12",
-    "section": "8.6"
-  },
   "LoadingTest#everyCopiedBindingLoads(w3c-turtle-grammar.fbl)": {
     "construct": "expand/prefixes, ordinals, string sequences, body.order/reach, grammar PR 7c",
     "fbl": "0.15",

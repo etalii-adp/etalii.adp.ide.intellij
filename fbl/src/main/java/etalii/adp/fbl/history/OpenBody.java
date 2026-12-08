@@ -1,6 +1,7 @@
 package etalii.adp.fbl.history;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -20,7 +21,7 @@ import etalii.adp.fbl.rule.BodyReading;
 public final class OpenBody extends SplicedFile {
 
     private final FblBinding binding;
-    private final FblOptions options;
+    private FblOptions options;
     private BodyReading reading;
 
     private OpenBody(byte[] bytes, FblBinding binding, FblOptions options) {
@@ -103,6 +104,16 @@ public final class OpenBody extends SplicedFile {
             throw new IllegalStateException("A read-only body is never written (FBL §3.4).");
         }
         write.accept(bytes());
+    }
+
+    /**
+     * Reads the body again with the ids its sidecar keeps now (FBL 0.12 §8.6): after an edit moved, added or pruned an
+     * entry there, or an undo put one back. The bytes and the history stay as they are.
+     */
+    void identify(Map<String, String> identities) {
+        Objects.requireNonNull(identities, "identities");
+        options = options.withIdentities(identities);
+        reread();
     }
 
     @Override

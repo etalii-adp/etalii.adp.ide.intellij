@@ -19,6 +19,7 @@ public final class ReadElement {
     private final Map<String, Object> attributes = new LinkedHashMap<>();
     private ReadElement parent;
     private int positionInSlot;
+    private String identityKey;
     private SlotRead sourceRead;
     private SlotRead targetRead;
     private ReadElement sourceElement;
@@ -127,6 +128,15 @@ public final class ReadElement {
     /** The value of each attribute, by attribute name, in the order they were read; a value may be null. The map is the element's own: put into it. */
     public Map<String, Object> attributes() {
         return attributes;
+    }
+
+    /** The key the element's id is kept under in its rule's kind (FBL 0.12 §8.6), its ordinal included; null when its rule keeps none. */
+    public String identityKey() {
+        return identityKey;
+    }
+
+    public void setIdentityKey(String value) {
+        identityKey = value;
     }
 
     /** The element's zero-based place among the elements of the same parent and slot, in document order. */

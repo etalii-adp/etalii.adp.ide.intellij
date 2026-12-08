@@ -266,7 +266,8 @@ public final class BindingReader {
         if (idJson != null) {
             JsonValue from = idJson.get("from");
             JsonValue sidecar = idJson.get("sidecar");
-            id = new IdBinding(from != null ? readSlot(from, pointer + "/id/from", problems) : null, sidecar != null ? sidecar.string("key") : null);
+            id = new IdBinding(from != null ? readSlot(from, pointer + "/id/from", problems) : null, sidecar != null ? sidecar.string("key") : null,
+                    sidecar != null ? sidecar.string("kind") : null, sidecar != null ? sidecar.string("ordinal") : null);
         }
         ParentBinding parent = null;
         JsonValue p = json.get("parent");

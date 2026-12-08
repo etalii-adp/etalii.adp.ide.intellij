@@ -2,6 +2,7 @@ package etalii.adp.fbl.registration;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -41,7 +42,8 @@ import etalii.adp.fbl.text.BodyText;
 
 /**
  * A sidecar file hosts wrote before FBL (FBL §8.7): a legacy layout, keyed by view key and then by
- * element id with {@code {"x", "y"}}, or legacy identities, a natural key mapped to an id. It is read
+ * element id with {@code {"x", "y"}}, or legacy identities, an array of entries each holding an id, the kind of its rule and
+ * its key (FBL 0.12 §8.7). It is read
  * when the registration has no matching block and written back by json splices while it exists;
  * this library never creates one.
  */
@@ -160,18 +162,180 @@ public final class LegacySidecar extends SplicedFile {
         return findings;
     }
 
-    /** Legacy identities: natural key to id. */
+    /**
+     * Legacy identities (FBL 0.12 §8.7): each entry's id under its kind and key as the reading looks it up, {@code kind:key},
+     * or the key alone for an entry without a kind; of two entries of one kind and key, the first. A file that is not an
+     * array, as FBL 0.9's object from natural key to id, which no tool wrote, holds none.
+     */
     public Map<String, String> identities() {
         Map<String, String> identities = new LinkedHashMap<>();
-        if (isUnreadable()) {
-            return Collections.unmodifiableMap(identities);
-        }
-        for (TreeEntry entry : reading.root().value().entries()) {
-            if (entry.name() != null && entry.value().typed() instanceof String id) {
-                identities.put(entry.name(), id);
+        for (IdentityItem item : identityItems()) {
+            if (item.id() != null && item.key() != null) {
+                identities.putIfAbsent(item.kind() != null ? item.kind() + ":" + item.key() : item.key(), item.id());
             }
         }
         return Collections.unmodifiableMap(identities);
+    }
+
+    /** The entries of a kind no rule of the binding declares, among {@code kinds}: each kept as written and reported as {@code fbl.stale-view-data} (FBL 0.12 §8.7). */
+    public List<Finding> identityFindings(Set<String> kinds, String fileName) {
+        Objects.requireNonNull(kinds, "kinds");
+        List<Finding> findings = new ArrayList<>();
+        for (IdentityItem item : identityItems()) {
+            if (item.kind() != null && !kinds.contains(item.kind())) {
+                findings.add(located(FindingCodes.STALE_VIEW_DATA, "The identities file keeps an id of the kind '" + item.kind()
+                        + "', which no rule of the binding declares; it is kept as it is.", item.entry(), fileName));
+            }
+        }
+        return findings;
+    }
+
+    /**
+     * Writes the identities the reading wants (FBL 0.12 §8.7), by json splices: an entry whose id is wanted under another key
+     * has its key replaced; an entry of one of {@code kinds} whose id is not wanted is pruned, with the separator before it,
+     * or after it for the first; a wanted id the file does not hold is a new entry after the array's last item, laid out as
+     * that item is, its texts written with RFC 8785's escapes. An entry of any other kind is kept as written.
+     */
+    public PlanResult planIdentities(Collection<LegacyIdentity> wanted, Set<String> kinds) {
+        Objects.requireNonNull(wanted, "wanted");
+        Objects.requireNonNull(kinds, "kinds");
+        if (!holdsIdentities()) {
+            return new PlanResult.Refused("The identities file could not be read, so it is not written.");
+        }
+        Map<String, LegacyIdentity> byId = new LinkedHashMap<>();
+        for (LegacyIdentity identity : wanted) {
+            byId.putIfAbsent(identity.id(), identity);
+        }
+        List<IdentityItem> items = identityItems();
+        List<Splice> splices = new ArrayList<>();
+        boolean[] pruned = new boolean[items.size()];
+        for (int i = 0; i < items.size(); i++) {
+            IdentityItem item = items.get(i);
+            pruned[i] = item.id() != null && item.kind() != null && kinds.contains(item.kind()) && !byId.containsKey(item.id());
+        }
+        int leading = 0;
+        while (leading < pruned.length && pruned[leading]) {
+            leading++;
+        }
+        for (int i = 0; i < items.size(); i++) {
+            if (pruned[i]) {
+                splices.add(pruning(items, i, leading));
+                continue;
+            }
+            IdentityItem item = items.get(i);
+            if (item.id() == null || item.key() == null || item.keySpan() == null) {
+                continue;
+            }
+            LegacyIdentity identity = byId.get(item.id());
+            if (identity == null || identity.key().equals(item.key())) {
+                continue;
+            }
+            splices.add(new Splice(SpliceOperation.REPLACE_VALUE, item.keySpan().start(), item.keySpan().end(), JsonFamily.quote(identity.key())));
+        }
+        Set<String> held = new HashSet<>();
+        for (IdentityItem item : items) {
+            if (item.id() != null) {
+                held.add(item.id());
+            }
+        }
+        List<LegacyIdentity> added = byId.values().stream().filter(identity -> !held.contains(identity.id())).toList();
+        if (!added.isEmpty()) {
+            splices.add(added(items, added));
+        }
+        splices.sort(Comparator.comparingInt(Splice::start).thenComparingInt(Splice::end));
+        return new PlanResult.Planned(new Edit(splices));
+    }
+
+    /**
+     * Writes the entries of ids stored for the first time (FBL 0.12 §8.6): with the edit of the body that leads to them, and
+     * no step of the file's history, which is carried over them.
+     */
+    public void storeOutsideHistory(Edit edit) {
+        applyOutsideHistory(edit);
+    }
+
+    /** Whether the file is an array, the form legacy identities are written in (FBL 0.12 §8.7). */
+    private boolean holdsIdentities() {
+        return reading.unreadable() == null && reading.root() != null && reading.root().value().kind() == ValueKind.SEQUENCE;
+    }
+
+    /** The items of a legacy identities file, each with its texts, and the span of its key's value. */
+    private List<IdentityItem> identityItems() {
+        if (!holdsIdentities()) {
+            return List.of();
+        }
+        List<IdentityItem> items = new ArrayList<>();
+        for (TreeEntry entry : reading.root().value().entries()) {
+            TreeEntry key = entry.value().member("key");
+            items.add(new IdentityItem(entry, text(entry, "id"), text(entry, "kind"), text(entry, "key"), key != null ? key.value().span() : null));
+        }
+        return items;
+    }
+
+    private static String text(TreeEntry entry, String member) {
+        TreeEntry found = entry.value().member(member);
+        return found != null && found.value().typed() instanceof String text ? text : null;
+    }
+
+    /**
+     * The removal of a pruned item with one separator: the one before it, or, for an item of the run of pruned items the
+     * array starts with, the one after it; the last item of an array whose items are all pruned goes alone.
+     */
+    private static Splice pruning(List<IdentityItem> items, int at, int leading) {
+        Span own = items.get(at).entry().own();
+        Span span = at >= leading ? new Span(items.get(at - 1).entry().own().end(), own.end())
+                : at + 1 < items.size() ? new Span(own.start(), items.get(at + 1).entry().own().start())
+                : own;
+        return new Splice(SpliceOperation.REMOVE_ENTRY, span.start(), span.end(), "");
+    }
+
+    /** New items after the array's last, laid out as it is: on a line of its own or after it, its members each on a line of their own or on its brace's; in an empty array, one per line. */
+    private Splice added(List<IdentityItem> items, List<LegacyIdentity> added) {
+        TreeValue root = reading.root().value();
+        if (items.isEmpty()) {
+            int outer = column(root.span().start());
+            StringBuilder text = new StringBuilder();
+            for (int i = 0; i < added.size(); i++) {
+                text.append(i > 0 ? "," : "").append(newline()).append(" ".repeat(outer + step())).append(item(added.get(i), outer + step(), outer + 2 * step(), true));
+            }
+            text.append(newline()).append(" ".repeat(outer));
+            return new Splice(SpliceOperation.INSERT_ENTRY, root.span().start() + 1, root.span().start() + 1, text.toString());
+        }
+        TreeEntry last = items.get(items.size() - 1).entry();
+        int indent = column(last.own().start());
+        TreeEntry first = last.value().entries().isEmpty() ? null : last.value().entries().get(0);
+        boolean lines = first != null && reading.text().lineIndexAt(first.own().start()) != reading.text().lineIndexAt(last.own().start());
+        int members = first == null ? indent + step() : column(first.keySpan() != null ? first.keySpan().start() : first.own().start());
+        boolean onItsLine = items.size() == 1 ? lines
+                : reading.text().lineIndexAt(last.own().start()) != reading.text().lineIndexAt(items.get(items.size() - 2).entry().own().end());
+        String separator = onItsLine ? "," + newline() + " ".repeat(indent) : ", ";
+        StringBuilder text = new StringBuilder();
+        for (LegacyIdentity identity : added) {
+            text.append(separator).append(item(identity, indent, members, lines));
+        }
+        return new Splice(SpliceOperation.INSERT_ENTRY, last.own().end(), last.own().end(), text.toString());
+    }
+
+    /** An entry of the identities file: its id, its kind when it has one, and its key, each member on a line of its own or all on the brace's. */
+    private String item(LegacyIdentity identity, int indent, int members, boolean lines) {
+        List<String> parts = new ArrayList<>();
+        parts.add("\"id\": " + JsonFamily.quote(identity.id()));
+        if (identity.kind() != null) {
+            parts.add("\"kind\": " + JsonFamily.quote(identity.kind()));
+        }
+        parts.add("\"key\": " + JsonFamily.quote(identity.key()));
+        if (!lines) {
+            return "{" + String.join(", ", parts) + "}";
+        }
+        StringBuilder text = new StringBuilder("{");
+        for (int i = 0; i < parts.size(); i++) {
+            text.append(i > 0 ? "," : "").append(newline()).append(" ".repeat(members)).append(parts.get(i));
+        }
+        return text.append(newline()).append(" ".repeat(indent)).append("}").toString();
+    }
+
+    /** An item of a legacy identities file, with its texts and the span of its key's value. */
+    private record IdentityItem(TreeEntry entry, String id, String kind, String key, Span keySpan) {
     }
 
     /**
@@ -316,23 +480,6 @@ public final class LegacySidecar extends SplicedFile {
         BodyText.Position position = reading.text().position(span.start());
         return new Finding(code, FindingSeverity.WARNING, message,
                 new SourceLocation(fileName, position.line(), position.column(), reading.text().codePoints(span.start(), span.end())));
-    }
-
-    /** Stores an id for a natural key: replaced in place, or a new member at the end of the object. */
-    public PlanResult planIdentify(String key, String id) {
-        Objects.requireNonNull(key, "key");
-        Objects.requireNonNull(id, "id");
-        if (isUnreadable()) {
-            return new PlanResult.Refused("The identities file could not be read, so it is not written.");
-        }
-        TreeEntry existing = reading.root().value().member(key);
-        if (existing != null) {
-            String text = JsonFamily.quote(id);
-            return new PlanResult.Planned(new Edit(reading.text().text(existing.value().span()).equals(text)
-                    ? List.of()
-                    : List.of(new Splice(SpliceOperation.REPLACE_VALUE, existing.value().span().start(), existing.value().span().end(), text))));
-        }
-        return insert(reading.root().value(), JsonFamily.quote(key), indent -> JsonFamily.quote(id));
     }
 
     /** Applies what {@code plan} plans against this sidecar: the planned edit, or the refusal with nothing written. */

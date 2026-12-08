@@ -72,7 +72,7 @@ One row for each of the 86 tests of `EtAlii.Adp.Specification.Fbl.Tests` in `eta
 | `Registration/Registration.AnIdentityIsStoredInOrderAfterTheLayout` | `RegistrationTest.anIdentityIsStoredInOrderAfterTheLayout` | |
 | `Registration/Registration.ALegacyLayoutIsReadForItsViewIgnoringCase` | `RegistrationTest.aLegacyLayoutIsReadForItsViewIgnoringCase` | |
 | `Registration/Registration.ALegacyLayoutIsWrittenBySplicesAndUndone` | `RegistrationTest.aLegacyLayoutIsWrittenBySplicesAndUndone` | |
-| `Registration/Registration.LegacyIdentitiesAreReadAndWritten` | `RegistrationTest.legacyIdentitiesAreReadAndWritten` | |
+| `Registration/Registration.LegacyIdentitiesAreReadAndWritten` | `RegistrationTest.legacyIdentitiesAreReadByKindAndKeyAndAnUndeclaredKindIsReported` | FBL 0.12 §8.7 replaced the object from natural key to id this test read with the array of `{id, kind, key}` the Wardley map's tool writes (spec 108, T027); standalone's own test was replaced the same way, and `aLegacyIdentitiesFileOfTheFormNoToolWroteIsNotRead` holds that the old form is no longer read. |
 | `Registration/Registration.TheSidecarPathIsBesideTheBodyWithItsBaseName` | `RegistrationTest.theSidecarPathIsBesideTheBodyWithItsBaseName` | |
 | `Routing/Routing.APatternMarkerLooksAtItsFirstLines` | `RoutingTest.aPatternMarkerLooksAtItsFirstLines` | |
 | `Routing/Routing.ARootKeyMarkerReadsYamlAndJsonWithoutABinding` | `RoutingTest.aRootKeyMarkerReadsYamlAndJsonWithoutABinding` | |

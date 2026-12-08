@@ -23,6 +23,7 @@ import etalii.adp.fbl.SourceLocation;
 import etalii.adp.fbl.document.AttributeBinding;
 import etalii.adp.fbl.document.BlockRule;
 import etalii.adp.fbl.document.Family;
+import etalii.adp.fbl.document.IdBinding;
 import etalii.adp.fbl.document.FblBinding;
 import etalii.adp.fbl.document.HeaderSettings;
 import etalii.adp.fbl.document.ParentBinding;
@@ -776,6 +777,12 @@ public final class BodyReading {
             element.setPositionInSlot(position);
             slots.put(slot, position + 1);
         }
+        Map<String, Integer> holders = new HashMap<>();
+        for (ReadElement element : elements) {
+            if (!element.isRelation()) {
+                identityKeyOf(element, holders);
+            }
+        }
         for (ReadElement element : elements) {
             if (!element.isRelation()) {
                 assignId(element);
@@ -800,6 +807,11 @@ public final class BodyReading {
         for (ReadElement relation : dangling) {
             elements.remove(relation);
             byEntry.remove(relation.entry());
+        }
+        for (ReadElement relation : elements) {
+            if (relation.isRelation()) {
+                identityKeyOf(relation, holders);
+            }
         }
         for (ReadElement relation : elements) {
             if (!relation.isRelation()) {
@@ -842,15 +854,13 @@ public final class BodyReading {
             element.setId(placeId(element));
             return;
         }
-        if (rule.id() != null && rule.id().sidecarKey() != null) {
-            Object key = evaluate(rule.id().sidecarKey(), element.candidate()).value();
-            if (key != null) {
-                String stored = options.identities().get(NewText.plain(key, null));
-                if (stored != null) {
-                    element.setId(stored);
-                    element.setIdStored(true);
-                    return;
-                }
+        if (element.identityKey() != null) {
+            String kind = rule.id().sidecarKind();
+            String stored = options.identities().get(kind != null ? kind + ":" + element.identityKey() : element.identityKey());
+            if (stored != null) {
+                element.setId(stored);
+                element.setIdStored(true);
+                return;
             }
         }
         IdRequest request = new IdRequest(rule.name(), rule.type(), element.attributes(),
@@ -862,6 +872,29 @@ public final class BodyReading {
                 element.positionInSlot());
         String derived = options.deriveId() != null ? options.deriveId().apply(request) : null;
         element.setId(derived != null ? derived : placeId(element));
+    }
+
+    /**
+     * The key the element's id is kept under (FBL §5.3, 0.12 §8.6): its rule's {@code sidecar.key}; with {@code ordinal},
+     * each later holder of one key in the rule's kind, or in the binding without one, counted in document order, followed
+     * by the ordinal with {@code {n}} replaced by its place, 2 for the second. The relations follow the elements, as they
+     * are read.
+     */
+    private void identityKeyOf(ReadElement element, Map<String, Integer> holders) {
+        IdBinding id = element.rule().id();
+        if (id == null || id.sidecarKey() == null) {
+            return;
+        }
+        Object value = evaluate(id.sidecarKey(), element.candidate()).value();
+        if (value == null) {
+            return;
+        }
+        String key = NewText.plain(value, null);
+        // The kind and the key, apart: U+0000 is in no kind.
+        String counted = (id.sidecarKind() == null ? "" : id.sidecarKind()) + "\u0000" + key;
+        int holder = holders.getOrDefault(counted, 0) + 1;
+        holders.put(counted, holder);
+        element.setIdentityKey(holder > 1 && id.sidecarOrdinal() != null ? key + id.sidecarOrdinal().replace("{n}", Integer.toString(holder)) : key);
     }
 
     private static String placeId(ReadElement element) {
@@ -989,7 +1022,9 @@ public final class BodyReading {
                     e.targetElement() != null ? e.targetElement().id() : null,
                     e.entry().own(),
                     e.line(),
-                    e.rule().id() != null && e.rule().id().from() != null && e.idRead() != null && e.idRead().present() ? e.idRead().written() : null));
+                    e.rule().id() != null && e.rule().id().from() != null && e.idRead() != null && e.idRead().present() ? e.idRead().written() : null,
+                    e.identityKey() != null ? e.rule().id().sidecarKind() : null,
+                    e.identityKey()));
         }
         String documentId = binding.documentId() != null && unreadable == null ? family.documentId(binding.documentId()) : null;
         return new FblModel(model, findings, unreadable != null, views, resources, documentId, selectedViewName);
