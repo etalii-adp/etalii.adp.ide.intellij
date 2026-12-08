@@ -56,18 +56,6 @@ public abstract class TreeFamily extends FamilyReader {
     }
 
     @Override
-    public List<Entry> enclosing(Entry entry) {
-        List<Entry> enclosing = new ArrayList<>();
-        for (Entry parent = entry.parent(); parent != null; parent = parent.parent()) {
-            if (parent instanceof TreeEntry tree && tree.isRoot()) {
-                break;
-            }
-            enclosing.add(parent);
-        }
-        return enclosing;
-    }
-
-    @Override
     public Object celValue(Candidate candidate) {
         return cel(((TreeEntry) candidate.entry()).value());
     }

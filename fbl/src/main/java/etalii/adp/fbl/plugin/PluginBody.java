@@ -1,5 +1,9 @@
 package etalii.adp.fbl.plugin;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -17,6 +21,9 @@ import etalii.adp.fbl.document.FblBinding;
 import etalii.adp.fbl.history.SplicedFile;
 import etalii.adp.fbl.plan.ModelChange;
 import etalii.adp.fbl.plan.PlanResult;
+import etalii.adp.fbl.routing.FolderFile;
+import etalii.adp.fbl.routing.FolderSubject;
+import etalii.adp.fbl.routing.Glob;
 
 /**
  * A file body read by a persistence plugin (FBL §11.3): the plugin reads and plans, and this host
@@ -125,6 +132,26 @@ public final class PluginBody extends SplicedFile {
             return new PluginReadResult(List.of(), List.of(finding), false);
         }
         return plugin.read(new PluginReadRequest(List.of(new PluginFile("", bytes())), binding.plugin().args()));
+    }
+
+    /**
+     * A folder subject read by its plugin (FBL §10.2, §11): the relative path and bytes of every file the file rules
+     * select, and with {@code body.listing} the folder's listing (FBL 0.26). Null without the plugin.
+     */
+    public static PluginReadResult readFolder(FblBinding binding, PersistencePlugin plugin, Path folder) {
+        if (plugin == null || !plugin.id().equals(binding.plugin().plugin())) {
+            return null;
+        }
+        List<PluginFile> files = new ArrayList<>();
+        for (FolderFile file : FolderSubject.files(binding, folder)) {
+            try {
+                files.add(new PluginFile(file.relativePath(), Files.readAllBytes(file.fullPath())));
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+        List<String> listing = binding.body().listing() ? FolderSubject.listing(binding, folder, Glob.platformIgnoresCase()) : List.of();
+        return plugin.read(new PluginReadRequest(files, binding.plugin().args(), listing));
     }
 
     /** A plugin's splices in body order, as FBL §6.5 applies them; overlapping splices are the plugin's error. */

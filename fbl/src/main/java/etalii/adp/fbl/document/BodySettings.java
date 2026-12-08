@@ -20,9 +20,15 @@ public record BodySettings(
         List<FileRule> files,
         List<String> ignore,
         int settle,
-        boolean stream) {
+        boolean stream,
+        boolean listing) {
 
     public static final int DEFAULT_SETTLE = 400;
+
+    public BodySettings(boolean isFolder, Family family, List<Family> alsoRead, List<String> recogniseAll, List<String> recogniseAny,
+            List<String> recogniseNone, List<FileRule> files, List<String> ignore, int settle, boolean stream) {
+        this(isFolder, family, alsoRead, recogniseAll, recogniseAny, recogniseNone, files, ignore, settle, stream, false);
+    }
 
     public BodySettings {
         alsoRead = List.copyOf(alsoRead);

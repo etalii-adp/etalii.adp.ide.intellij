@@ -57,6 +57,7 @@ import etalii.adp.fbl.registration.BodyLocation;
 import etalii.adp.fbl.registration.BodyLocator;
 import etalii.adp.fbl.registration.OpenRegistration;
 import etalii.adp.fbl.registration.RegistrationDocument;
+import etalii.adp.fbl.routing.FolderReading;
 import etalii.adp.fbl.rule.BodyReading;
 import etalii.adp.fbl.support.Corpus;
 import etalii.adp.fbl.support.Knowledge;
@@ -489,6 +490,9 @@ class ConformanceFixturesTest {
         private final ArrayDeque<Written> done = new ArrayDeque<>();
         private final ArrayDeque<Written> undone = new ArrayDeque<>();
 
+        /** The reading of a folder subject, which opens no body (FBL §10.3); null otherwise. */
+        private FblModel folderReading;
+
         private Subject(OpenBody body, OpenRegistration registration, String bodyName, Path folder, List<Finding> registrationFindings) {
             this.body = body;
             this.registration = registration;
@@ -513,6 +517,15 @@ class ConformanceFixturesTest {
             }
             OpenRegistration registration = OpenRegistration.open(input, binding.registration());
             RegistrationDocument document = registration.document();
+            if (binding.body().isFolder()) {
+                // A folder subject's registration sits in the folder it reads (FBL §10.4), file by file (FBL §10.3).
+                Subject subject = new Subject(null, registration, null, folder, List.of());
+                FblModel read = FolderReading.read(binding, folder.resolve(name).getParent(), options(binding, name, knowledge));
+                List<Finding> findings = new ArrayList<>(read.findings());
+                findings.addAll(registration.findings(name));
+                subject.folderReading = new FblModel(read.elements(), findings, false);
+                return subject;
+            }
             // Without a body header, the body is the sibling of the registration's base name (FBL §8.2).
             String bodyName = document.body();
             if (bodyName == null) {
@@ -580,7 +593,7 @@ class ConformanceFixturesTest {
         /** The body's model, with a registration's findings beside its own; null for a registration that opens no body. */
         FblModel model() {
             if (body == null) {
-                return null;
+                return folderReading;
             }
             if (registration == null) {
                 return body.model();

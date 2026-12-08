@@ -74,6 +74,31 @@ public final class FolderSubject {
         return List.copyOf(files);
     }
 
+    /**
+     * The folder's listing (FBL 0.26 §10.2): the path of every folder under it, with a trailing {@code /}, and of every
+     * file under it the file rules do not select, in ordinal order; what {@code ignore} globs match and what lies behind a
+     * link left out.
+     */
+    public static List<String> listing(FblBinding binding, Path folder, boolean ignoreCase) {
+        Objects.requireNonNull(binding, "binding");
+        List<String> listing = new ArrayList<>();
+        for (Found found : entries(folder, true)) {
+            boolean directory = Files.isDirectory(found.full(), LinkOption.NOFOLLOW_LINKS);
+            // A folder an ignore glob reaches into, such as skip/**, is left out with what it holds.
+            if (binding.body().ignore().stream().anyMatch(glob -> Glob.isMatch(glob, found.relative(), ignoreCase)
+                    || directory && Glob.isMatch(glob, found.relative() + "/", ignoreCase))) {
+                continue;
+            }
+            if (directory) {
+                listing.add(found.relative() + "/");
+            } else if (binding.body().files().stream().noneMatch(rule -> Glob.isMatch(rule.glob(), found.relative(), ignoreCase))) {
+                listing.add(found.relative());
+            }
+        }
+        listing.sort(Comparator.naturalOrder());
+        return List.copyOf(listing);
+    }
+
     /** Every entry under the folder, relative and {@code /}-separated, in ordinal order, never through a link. */
     private static List<Found> entries(Path folder, boolean includeDirectories) {
         List<Found> found = new ArrayList<>();
