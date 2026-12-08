@@ -17,8 +17,8 @@ import etalii.adp.fbl.family.json.JsonValue;
  */
 public final class Constructs {
 
-    /** The FBL version whose constructs this library reads, all of them: FBL 0.6, with the insert constant of 0.8. */
-    public static final String SUPPORTED = "0.6";
+    /** The FBL version whose constructs this library reads, all of them: FBL 0.28 (etalii.adp spec 108). */
+    public static final String SUPPORTED = "0.28";
 
     /** The code of the warning for a construct this library does not read. */
     public static final String UNSUPPORTED = "fbl.unsupported-construct";
