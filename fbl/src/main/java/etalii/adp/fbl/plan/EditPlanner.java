@@ -120,10 +120,24 @@ public final class EditPlanner {
             if (empty && !binding.flag() && "refuse".equals(binding.empty())) {
                 Plan.refuse(binding.refusals().or("empty", "The " + attribute + " of a " + element.rule().type() + " cannot be empty."));
             }
+            // FBL 0.10 §5.2: a value read from the secondary slot is written to the attribute's own slot, and the
+            // secondary is removed in the same edit, whether the value was read from it or not.
+            SlotChange secondary = null;
+            if (binding.secondary() != null) {
+                read = reading.readOwnSlot(element.candidate().withRule(rule), binding);
+                AttributeBinding slot = AttributeBinding.secondarySlot(binding.secondary());
+                SlotRead second = reading.readSlot(element.candidate().withRule(rule), slot, element);
+                if (second.present()) {
+                    secondary = new SlotChange(slotName(slot), slot, rule, second, null, true);
+                }
+            }
             if (!read.present() && !empty && !binding.flag() && "refuse".equals(binding.absent().get(reading.family().familyName()))) {
                 Plan.refuse(binding.refusals().or("absent", "The " + reading.binding().name() + " file has no \"" + slotName(binding) + "\" to rewrite."));
             }
             if (empty && !read.present() && !binding.flag()) {
+                if (secondary != null) {
+                    changes.add(secondary);
+                }
                 continue;
             }
             if (!empty && isKey(element, attribute, binding)) {
@@ -136,6 +150,9 @@ public final class EditPlanner {
                 }
             }
             changes.add(new SlotChange(attribute, binding, rule, read, value, empty));
+            if (secondary != null) {
+                changes.add(secondary);
+            }
         }
         if (!changes.isEmpty()) {
             reading.family().write(plan, element, changes);
@@ -264,6 +281,17 @@ public final class EditPlanner {
         planAdd(plan, new ModelChange.Add(added.type(), null, added.attributes()), anchor);
     }
 
+    /** The attributes an add gives a rule's insert, without a relation's ends. */
+    private static Map<String, Object> insertedAttributes(Rule rule, ModelChange.Add add) {
+        Map<String, Object> values = new LinkedHashMap<>();
+        for (Map.Entry<String, Object> attribute : add.attributes().entrySet()) {
+            if (!(rule.isRelation() && (attribute.getKey().equals("source") || attribute.getKey().equals("target")))) {
+                values.put(attribute.getKey(), attribute.getValue());
+            }
+        }
+        return values;
+    }
+
     /** @param after the entry the new one goes right after, or null */
     private static void planAdd(Plan plan, ModelChange.Add add, ReadElement after) {
         BodyReading reading = plan.reading();
@@ -271,7 +299,17 @@ public final class EditPlanner {
         if (rules.isEmpty()) {
             Plan.refuse("This file has no place for a " + add.type() + ".");
         }
-        Rule rule = rules.stream().filter(r -> r.insert() != null).findFirst().orElse(null);
+        // Several rules may write one type. The one meant is a rule the parent given can contain, where any is, and
+        // among those the one that binds the most of the attributes given, the first of them on a tie; of those, the
+        // first whose insert's when holds plans the add, and when none does, the first refuses it (FBL 0.10 §6.2).
+        ReadElement container = add.parentId() != null ? reading.elements().stream().filter(e -> e.id().equals(add.parentId())).findFirst().orElse(null) : null;
+        List<Rule> insertable = rules.stream().filter(r -> r.insert() != null).toList();
+        List<Rule> contained = insertable.stream()
+                .filter(r -> container != null && r.parent() != null && r.parent().rules().contains(container.rule().name())).toList();
+        List<Rule> ordered = new ArrayList<>(contained.isEmpty() ? insertable : contained);
+        ordered.sort(Comparator.comparingLong((Rule r) -> add.attributes().keySet().stream().filter(name -> r.attribute(name) != null).count()).reversed());
+        Rule rule = ordered.stream().filter(r -> r.insert().when() == null || reading.insertAllowed(r.insert().when(), insertedAttributes(r, add))).findFirst()
+                .orElse(ordered.isEmpty() ? null : ordered.get(0));
         if (rule == null) {
             String text = rules.get(0).readOnly();
             Plan.refuse(text != null && !text.isEmpty() ? text : "A " + add.type() + " cannot be added to this file.");

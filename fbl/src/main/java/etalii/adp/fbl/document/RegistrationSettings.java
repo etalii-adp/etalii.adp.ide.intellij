@@ -1,14 +1,35 @@
 package etalii.adp.fbl.document;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
-/** What a binding says about its registrations (FBL §8). What it does not state is null, false or empty. */
+/**
+ * What a binding says about its registrations (FBL §8). What it does not state is null, false or empty.
+ *
+ * @param resourceByOrigin {@code registration.resource.byOrigin} (FBL 0.10 §8.2): the capture each origin's reading selects
+ *     its resource by, null for an origin that selects none; null when the binding gives one {@code resourceCapture} for all
+ */
 public record RegistrationSettings(List<String> headers, boolean createOnFirstPlacement, String resourceCapture, String legacyLayout,
-        String legacyIdentities) {
+        String legacyIdentities, Map<String, String> resourceByOrigin) {
 
-    public static final RegistrationSettings DEFAULT = new RegistrationSettings(List.of(), false, null, null, null);
+    public static final RegistrationSettings DEFAULT = new RegistrationSettings(List.of(), false, null, null, null, null);
 
     public RegistrationSettings {
         headers = List.copyOf(headers);
+        resourceByOrigin = resourceByOrigin == null ? null : Collections.unmodifiableMap(new LinkedHashMap<>(resourceByOrigin));
+    }
+
+    public RegistrationSettings(List<String> headers, boolean createOnFirstPlacement, String resourceCapture, String legacyLayout, String legacyIdentities) {
+        this(headers, createOnFirstPlacement, resourceCapture, legacyLayout, legacyIdentities, null);
+    }
+
+    /** These settings as the reading of {@code origin} sees them: its own resource capture, or none (FBL 0.10 §8.2). */
+    public RegistrationSettings forOrigin(String origin) {
+        if (resourceByOrigin == null) {
+            return this;
+        }
+        return new RegistrationSettings(headers, createOnFirstPlacement, resourceByOrigin.get(origin), legacyLayout, legacyIdentities, null);
     }
 }

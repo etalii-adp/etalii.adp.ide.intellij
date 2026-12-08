@@ -36,6 +36,21 @@ public record FblBinding(
         relations = List.copyOf(relations);
     }
 
+    /**
+     * The binding as the reading of {@code origin} sees it (FBL 0.10 §5.1, §8.2): only the rules whose {@code origins}
+     * admit it, a rule without {@code origins} being every reading's, and the resource capture
+     * {@code registration.resource} gives that origin. Null, a reading that names no origin, sees every rule and the
+     * binding's one {@code capture}, as before 0.10.
+     */
+    public FblBinding forOrigin(String origin) {
+        if (origin == null) {
+            return this;
+        }
+        return new FblBinding(name, title, claims, body, plugin, readOnly, text, header, comment, reportUnmatched, blocks,
+                elements.stream().filter(rule -> rule.admits(origin)).toList(), relations.stream().filter(rule -> rule.admits(origin)).toList(),
+                registration.forOrigin(origin), template);
+    }
+
     /** Elements before relations, in binding order: the order rules are offered an entry (FBL §5.1). */
     public List<Rule> allRules() {
         return Stream.concat(elements.stream(), relations.stream()).toList();

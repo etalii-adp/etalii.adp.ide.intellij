@@ -121,6 +121,11 @@ public final class BodyReading {
     }
 
     /** The values of the binding's resource capture (FBL §8.2) in document order: the resources the body holds. The list is the reading's own. */
+    /** The resource the reading is of: the registration's header, else the first the body holds (FBL §8.2); null without a resource capture. */
+    public String resource() {
+        return resource != null ? resource : binding.registration().resourceCapture() != null ? options.resource() : null;
+    }
+
     public List<String> resources() {
         return resources;
     }
@@ -193,7 +198,9 @@ public final class BodyReading {
         };
     }
 
-    public static BodyReading read(byte[] bytes, FblBinding binding, FblOptions options) {
+    public static BodyReading read(byte[] bytes, FblBinding written, FblOptions options) {
+        // The reading of the options' origin sees only the rules it admits (FBL 0.10 §5.1).
+        FblBinding binding = written.forOrigin(options.origin());
         BodyText text = new BodyText(bytes);
         FamilyReader family = createFamily(text, binding, options);
         BodyReading reading = new BodyReading(text, binding, options, family);
@@ -224,6 +231,7 @@ public final class BodyReading {
                     new Span(text.bomLength(), text.lines().get(0).contentEnd()));
         }
         reading.claim();
+        reading.emptyWhenTheResourceIsMissing();
         reading.resolve();
         family.afterRead(reading::claimedBy);
         reading.findings.addAll(0, family.findings());
@@ -323,6 +331,21 @@ public final class BodyReading {
             offered.put(candidate.entry(), list);
         }
         list.add(candidate);
+    }
+
+    /**
+     * A {@code resource} header naming a resource the body does not hold opens the reading empty (FBL 0.10 §8.2): the
+     * body is not unreadable, and the finding {@code fbl.missing-resource} is the registration's.
+     */
+    private void emptyWhenTheResourceIsMissing() {
+        if (binding.registration().resourceCapture() == null || options.resource() == null || resources.contains(options.resource())) {
+            return;
+        }
+        for (ReadElement element : elements) {
+            claims.remove(element.entry());
+            byEntry.remove(element.entry());
+        }
+        elements.clear();
     }
 
     private boolean selectedResource(Candidate candidate) {
@@ -566,7 +589,21 @@ public final class BodyReading {
                 return overriding.withNode(new OverrideNode(overriding.node(), over));
             }
         }
+        if (slot instanceof AttributeBinding attribute && attribute.secondary() != null) {
+            // FBL 0.10 §5.2: the secondary is read only when the attribute's own slot is absent.
+            SlotRead own = family.read(candidate, slot);
+            if (!own.present()) {
+                SlotRead second = family.read(candidate, AttributeBinding.secondarySlot(attribute.secondary()));
+                return second.present() ? second : own;
+            }
+            return own;
+        }
         return family.read(candidate, slot);
+    }
+
+    /** The attribute's own slot, never its secondary: where a write of the attribute goes (FBL 0.10 §5.2). */
+    public SlotRead readOwnSlot(Candidate candidate, AttributeBinding binding) {
+        return family.read(candidate, binding);
     }
 
     private static Object fromJson(JsonValue value) {

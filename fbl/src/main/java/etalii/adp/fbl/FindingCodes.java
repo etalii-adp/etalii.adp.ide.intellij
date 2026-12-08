@@ -4,6 +4,9 @@ package etalii.adp.fbl;
 public final class FindingCodes {
 
     public static final String UNBOUND_STATEMENT = "fbl.unbound-statement";
+    /** A registration's {@code resource} header names a resource the body does not hold (FBL 0.10 §8.2). */
+    public static final String MISSING_RESOURCE = "fbl.missing-resource";
+
     public static final String UNCONVERTED_VALUE = "fbl.unconverted-value";
     public static final String DANGLING_REFERENCE = "fbl.dangling-reference";
     public static final String HEADER_MISMATCH = "fbl.header-mismatch";

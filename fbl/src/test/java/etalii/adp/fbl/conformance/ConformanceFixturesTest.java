@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -20,6 +21,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -33,6 +36,7 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 
 import etalii.adp.fbl.Edit;
+import etalii.adp.fbl.Finding;
 import etalii.adp.fbl.FblElement;
 import etalii.adp.fbl.FblModel;
 import etalii.adp.fbl.FblOptions;
@@ -47,7 +51,10 @@ import etalii.adp.fbl.history.OpenBody;
 import etalii.adp.fbl.history.UndoResult;
 import etalii.adp.fbl.plan.ModelChange;
 import etalii.adp.fbl.plan.PlanResult;
+import etalii.adp.fbl.registration.BodyLocation;
+import etalii.adp.fbl.registration.BodyLocator;
 import etalii.adp.fbl.registration.OpenRegistration;
+import etalii.adp.fbl.registration.RegistrationDocument;
 import etalii.adp.fbl.rule.BodyReading;
 import etalii.adp.fbl.support.Corpus;
 import etalii.adp.fbl.support.NaturalIds;
@@ -106,7 +113,7 @@ class ConformanceFixturesTest {
         assertFalse(resolved.problems().stream().anyMatch(p -> p.severity() == ProblemSeverity.ERROR), () -> resolved.problems().toString());
         String inputName = property(root, "input").getAsString();
         byte[] input = Corpus.bytes(folder.resolve(inputName));
-        Subject subject = Subject.open(input, inputName, binding);
+        Subject subject = Subject.open(input, inputName, binding, folder);
 
         // Act and assert: the reading.
         if (root.has("read")) {
@@ -127,6 +134,7 @@ class ConformanceFixturesTest {
             // A fixture lists a removal's splices in the order its author reads them; they are compared by their place.
             expected.sort(Comparator.comparingInt(Splice::start));
             List<Splice> actual;
+            subject.expect(step, label);
             if (step.has("undo") && step.get("undo").getAsBoolean()) {
                 actual = subject.undo(label);
             } else if (step.has("redo") && step.get("redo").getAsBoolean()) {
@@ -154,7 +162,13 @@ class ConformanceFixturesTest {
             List<Splice> produced = actual;
             // The splices first: operation, start, end and text, which is what two splices are equal by.
             assertTrue(expected.equals(produced), () -> label + ": expected splices\n  " + lines(expected) + "\nbut planned\n  " + lines(produced));
-            if (step.has("refused") && !step.has("expect") && !step.has("expectFile")) {
+            // FBL 0.10: the bytes after the step of each file beside the input that its splices name.
+            if (step.has("expectFiles")) {
+                subject.assertFiles(step.getAsJsonObject("expectFiles"), label);
+            }
+            // A refused step may leave out the document it leaves, which is the one before it; and a step whose splices
+            // are the body's a registration opens states that body's bytes in expectFiles alone.
+            if (!step.has("expect") && !step.has("expectFile")) {
                 continue;
             }
             byte[] expect = step.has("expect")
@@ -311,45 +325,147 @@ class ConformanceFixturesTest {
         return name.toLowerCase(Locale.ROOT).endsWith(".adp");
     }
 
-    /** A fixture's subject: a body read through its binding, or a registration (an {@code .adp} input). */
+    /**
+     * A fixture's subject: a body read through its binding, or a registration (an {@code .adp} input), which opens the
+     * body beside it when there is one, read for the registration's origin and resource (FBL 0.10 §8.2, §9.1).
+     */
     private static final class Subject {
 
-        /** Null for a registration. */
+        /** Which file a step wrote: the input, or the body a registration opens. */
+        private enum Written { INPUT, BODY }
+
+        /** The body read: the input, or the one a registration opens; null for a registration that opens none. */
         private final OpenBody body;
 
         /** Null for a body. */
         private final OpenRegistration registration;
 
-        private Subject(OpenBody body, OpenRegistration registration) {
+        /** The name of the body a registration opens, relative to its folder; null otherwise. */
+        private final String bodyName;
+
+        private final Path folder;
+
+        /** The registration's findings, beside the body's (FBL 0.10 §8.2); empty for a body. */
+        private final List<Finding> registrationFindings;
+
+        private final ArrayDeque<Written> done = new ArrayDeque<>();
+        private final ArrayDeque<Written> undone = new ArrayDeque<>();
+
+        private Subject(OpenBody body, OpenRegistration registration, String bodyName, Path folder, List<Finding> registrationFindings) {
             this.body = body;
             this.registration = registration;
+            this.bodyName = bodyName;
+            this.folder = folder;
+            this.registrationFindings = registrationFindings;
         }
 
-        static Subject open(byte[] input, String name, FblBinding binding) {
-            return isRegistration(name)
-                    ? new Subject(null, OpenRegistration.open(input))
-                    : new Subject(OpenBody.open(input, binding, FblOptions.DEFAULT.withFileName(name).withDeriveId(NaturalIds.forBinding(binding.name()))
-                            .withAttributeType(binding.name().equals("timeline") ? TimelineTypes::of : null)
-                            .withTimeAttributes(NaturalIds.timeAttributes(binding.name()))), null);
+        /** The options a fixture's body is read with: the ids, times and types of its tool type, which a binding does not carry. */
+        private static FblOptions options(FblBinding binding, String name) {
+            return FblOptions.DEFAULT.withFileName(name).withDeriveId(NaturalIds.forBinding(binding.name()))
+                    .withAttributeType(binding.name().equals("timeline") ? TimelineTypes::of : null)
+                    .withTimeAttributes(NaturalIds.timeAttributes(binding.name()));
         }
 
+        static Subject open(byte[] input, String name, FblBinding binding, Path folder) {
+            if (!isRegistration(name)) {
+                return new Subject(OpenBody.open(input, binding, options(binding, name)), null, null, folder, List.of());
+            }
+            OpenRegistration registration = OpenRegistration.open(input);
+            RegistrationDocument document = registration.document();
+            // Without a body header, the body is the sibling of the registration's base name (FBL §8.2).
+            String bodyName = document.body();
+            if (bodyName == null) {
+                BodyLocation located = BodyLocator.locate(folder.resolve(name), document, binding, folder);
+                bodyName = located.exists() && located.path() != null && !located.isFolder() ? located.path().getFileName().toString() : null;
+            }
+            if (bodyName == null || !Files.isRegularFile(folder.resolve(bodyName))) {
+                return new Subject(null, registration, null, folder, List.of());
+            }
+            String origin = binding.claims().origins().contains(document.origin()) ? document.origin() : null;
+            FblOptions options = options(binding, bodyName).withOrigin(origin).withResource(document.resource()).withIdentities(document.identityMap());
+            OpenBody body = OpenBody.open(Corpus.bytes(folder.resolve(bodyName)), binding, options);
+            Set<String> ids = body.model().elements().stream().map(FblElement::id).collect(Collectors.toSet());
+            registration.setKnownIds(ids);
+            List<Finding> findings = new ArrayList<>(document.unknownHeaders(binding.registration().headers(), name));
+            findings.addAll(document.staleEntries(ids, name));
+            if (binding.forOrigin(origin).registration().resourceCapture() != null) {
+                findings.addAll(document.missingResource(body.model().resources(), name));
+            }
+            return new Subject(body, registration, bodyName, folder, findings);
+        }
+
+        /** Whether the input is a registration that opened its body, whose model edits go to that body. */
+        private boolean opensItsBody() {
+            return registration != null && body != null;
+        }
+
+        /** The file a change writes: the body a registration opens for a model change, else the input. */
+        private Written target(ModelChange change) {
+            return opensItsBody() && !(change instanceof ModelChange.Place || change instanceof ModelChange.Identify) ? Written.BODY : Written.INPUT;
+        }
+
+        /** That every splice a step lists names the file the step writes (FBL 0.10 §15.3): the body a registration opens by its file, the input by none. */
+        void expect(JsonObject step, String label) {
+            Written writes = step.has("undo") && step.get("undo").getAsBoolean() ? (done.isEmpty() ? Written.INPUT : done.peek())
+                    : step.has("redo") && step.get("redo").getAsBoolean() ? (undone.isEmpty() ? Written.INPUT : undone.peek())
+                    : step.has("edit") ? target(readChange(step.getAsJsonObject("edit"), model())) : Written.INPUT;
+            String expected = writes == Written.BODY ? bodyName : null;
+            for (JsonElement splice : property(step, "splices").getAsJsonArray()) {
+                JsonObject object = splice.getAsJsonObject();
+                String file = object.has("file") ? object.get("file").getAsString() : null;
+                assertTrue(Objects.equals(file, expected), () -> label + ": a splice names the file '" + file + "', where the step writes "
+                        + (expected == null ? "the input" : "'" + expected + "'") + ".");
+            }
+        }
+
+        /** The bytes of each file expectFiles names after a step: the body a registration opens is the file beside it this runner keeps. */
+        void assertFiles(JsonObject files, String label) {
+            for (Map.Entry<String, JsonElement> file : files.entrySet()) {
+                Path path = folder.resolve(file.getKey()).toAbsolutePath().normalize();
+                byte[] actual = bodyName != null && path.equals(folder.resolve(bodyName).toAbsolutePath().normalize()) ? body.bytes() : null;
+                assertTrue(actual != null, () -> label + ": expectFiles names '" + file.getKey() + "', which is no file beside the input that it opens.");
+                String expected = file.getValue().getAsString();
+                assertTrue(Arrays.equals(expected.getBytes(UTF_8), actual),
+                        () -> label + ": '" + file.getKey() + "' differs from expectFiles.\nExpected:\n" + expected + "\nActual:\n" + new String(actual, UTF_8));
+            }
+        }
+
+        /** The input's bytes: the body, or the registration. */
         byte[] bytes() {
-            return body != null ? body.bytes() : registration.bytes();
+            return registration != null ? registration.bytes() : body.bytes();
         }
 
-        /** The body's model; null for a registration, which has none. */
+        /** The body's model, with a registration's findings beside its own; null for a registration that opens no body. */
         FblModel model() {
-            return body != null ? body.model() : null;
+            if (body == null) {
+                return null;
+            }
+            if (registration == null) {
+                return body.model();
+            }
+            FblModel model = body.model();
+            List<Finding> findings = new ArrayList<>(model.findings());
+            findings.addAll(registrationFindings);
+            return new FblModel(model.elements(), findings, model.unreadable(), model.views(), model.resources());
         }
 
         PlanResult change(ModelChange change) {
-            if (body != null && change instanceof ModelChange.Remove remove) {
-                List<ModelChange.Set> unsets = unsets(remove.id());
-                if (!unsets.isEmpty()) {
-                    return removeWith(remove, unsets);
+            Written written = registration == null ? Written.INPUT : target(change);
+            PlanResult result;
+            if (written == Written.BODY || registration == null) {
+                if (change instanceof ModelChange.Remove remove && !unsets(remove.id()).isEmpty()) {
+                    result = removeWith(remove, unsets(remove.id()));
+                } else {
+                    result = body.change(change);
                 }
+            } else {
+                result = registration.change(change);
             }
-            return body != null ? body.change(change) : registration.change(change);
+            if (result instanceof PlanResult.Planned) {
+                done.push(written);
+                undone.clear();
+            }
+            return result;
         }
 
         /**
@@ -404,12 +520,17 @@ class ConformanceFixturesTest {
             return new PlanResult.Planned(edit);
         }
 
+
         List<Splice> undo(String label) {
-            return done(body != null ? body.undo(null) : registration.undo(null), label);
+            Written written = done.isEmpty() ? Written.INPUT : done.pop();
+            undone.push(written);
+            return done(written == Written.BODY || registration == null ? body.undo(null) : registration.undo(null), label);
         }
 
         List<Splice> redo(String label) {
-            return done(body != null ? body.redo(null) : registration.redo(null), label);
+            Written written = undone.isEmpty() ? Written.INPUT : undone.pop();
+            done.push(written);
+            return done(written == Written.BODY || registration == null ? body.redo(null) : registration.redo(null), label);
         }
 
         private static List<Splice> done(UndoResult result, String label) {

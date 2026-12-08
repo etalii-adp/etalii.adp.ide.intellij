@@ -415,6 +415,11 @@ public final class YamlFamily extends TreeFamily {
             return;
         }
         TreeValue value = container.value();
+        boolean emptyFlow = value.style() == ValueStyle.FLOW_SEQUENCE && value.flow() instanceof List<?> none && none.isEmpty() && container.keySpan() != null;
+        if ((value.style() == ValueStyle.FLOW_SEQUENCE || value.style() == ValueStyle.FLOW_MAPPING) && !emptyFlow) {
+            insertIntoFlow(plan, request, container, selector);
+            return;
+        }
         if (value.kind() == ValueKind.SEQUENCE) {
             List<TreeEntry> siblings = value.entries();
             TreeEntry previous = siblings.isEmpty() ? null : siblings.get(siblings.size() - 1);
@@ -459,6 +464,59 @@ public final class YamlFamily extends TreeFamily {
             return;
         }
         Plan.refuse("The " + selector + " of this file is not a list a " + nothingForNull(rule.type()) + " can be added to.");
+    }
+
+    /**
+     * A new item of a one-line flow sequence, written in flow form after {@code , } before its {@code ]} (FBL 0.10
+     * §6.2, Flow sequences). A flow mapping, a flow sequence written over several lines, and an item with a skeleton
+     * take no insert.
+     */
+    private void insertIntoFlow(Plan plan, InsertRequest request, TreeEntry container, String selector) {
+        TreeValue value = container.value();
+        String trimmed = trim(selector, false, true);
+        String name = trimmed.substring(trimmed.lastIndexOf('/') + 1);
+        if (value.style() == ValueStyle.FLOW_MAPPING) {
+            Plan.refuse("The " + name + " are written as a flow mapping, which takes no insert.");
+        }
+        if (text().lineIndexAt(value.span().start()) != text().lineIndexAt(value.span().end() - 1)) {
+            Plan.refuse("The " + name + " list is written over several lines, so nothing can be added inside it.");
+        }
+        if (request.rule().insert().skeleton() != null) {
+            Plan.refuse("A new " + nothingForNull(request.rule().type()) + " has a skeleton, which cannot be written inside the one-line " + name + " list.");
+        }
+        String item = "{" + String.join(", ", insertValues(request).stream().map(this::flowMember).toList()) + "}";
+        List<TreeEntry> items = value.entries();
+        int offset = items.isEmpty() ? value.span().end() - 1 : items.get(items.size() - 1).own().end();
+        plan.add(SpliceOperation.INSERT_ENTRY, offset, offset, (items.isEmpty() ? "" : ", ") + item);
+    }
+
+    /**
+     * An item taken out of a flow sequence (FBL 0.10 §6.2): with the separator after it, or for the last item the one
+     * before it and the white space between; the only item alone, or its whole line when the container goes with it.
+     */
+    private void removeFromFlow(Plan plan, ReadElement element, TreeEntry entry) {
+        if (!(entry.parent() instanceof TreeEntry container) || container.value().style() != ValueStyle.FLOW_SEQUENCE) {
+            Plan.refuse("This " + nothingForNull(element.rule().type()) + " is written inside a flow collection it cannot be taken out of.");
+            return;
+        }
+        List<TreeEntry> siblings = container.value().entries();
+        int index = siblings.indexOf(entry);
+        if (siblings.size() == 1) {
+            RemoveSettings remove = element.rule().remove();
+            if (remove != null && remove.removeContainerWhenEmpty() && container.lineSpan() != null) {
+                Span line = container.lineSpan();
+                plan.add(SpliceOperation.REMOVE_CONTAINER, line.start(), entry.own().start(), "");
+                plan.add(SpliceOperation.REMOVE_ENTRY, entry.own(), "");
+                plan.add(SpliceOperation.REMOVE_CONTAINER, entry.own().end(), line.end(), "");
+                return;
+            }
+            plan.add(SpliceOperation.REMOVE_ENTRY, entry.own(), "");
+            return;
+        }
+        Span span = index == siblings.size() - 1
+                ? new Span(siblings.get(index - 1).separator(), entry.own().end())
+                : new Span(entry.own().start(), siblings.get(index + 1).own().start());
+        plan.add(SpliceOperation.REMOVE_ENTRY, span, "");
     }
 
     /** @param at a rule's selector, or null */
@@ -651,27 +709,9 @@ public final class YamlFamily extends TreeFamily {
     private List<String> itemLines(InsertRequest request) {
         Rule rule = request.rule();
         InsertSettings insert = rule.insert();
-        Map<String, Object> constant = insert.constant() == null ? Map.of() : insert.constant();
         List<String> lines = new ArrayList<>();
-        for (String key : keyOrder(rule, null)) {
-            if (insert.keys().size() > 0 && !insert.keys().contains(key)) {
-                continue;
-            }
-            if (constant.containsKey(key)) {
-                if (insert.keys().contains(key)) {
-                    lines.add(key + ": " + scalar(constant.get(key), null, null, 0));
-                }
-                continue;
-            }
-            String value = wireValue(request, key);
-            if (value != null) {
-                lines.add(key + ": " + value);
-            }
-        }
-        for (Map.Entry<String, Object> member : constant.entrySet()) {
-            if (!insert.keys().contains(member.getKey())) {
-                lines.add(member.getKey() + ": " + scalar(member.getValue(), null, null, 0));
-            }
+        for (ChildLevel value : insertValues(request)) {
+            addLines(lines, value, 0);
         }
         String skeleton = insert.skeleton();
         if (skeleton != null) {
@@ -684,17 +724,91 @@ public final class YamlFamily extends TreeFamily {
         return lines;
     }
 
-    /** The value a new item's key is written with, or null when the request holds none for it. */
-    private String wireValue(InsertRequest request, String key) {
+    /**
+     * The keys of a new item and their values, in {@code insert.keys} order: the id, the source, the target or an
+     * attribute; then the levels of child that keys names in their order there, every other after the item's other
+     * keys (FBL 0.10 §6.2); then a constant that keys does not name, in the constant's member order (FBL 0.8 §6.2).
+     */
+    private List<ChildLevel> insertValues(InsertRequest request) {
+        Rule rule = request.rule();
+        InsertSettings insert = rule.insert();
+        Map<String, Object> constant = insert.constant() == null ? Map.of() : insert.constant();
+        List<ChildLevel> values = new ArrayList<>();
+        for (String key : keyOrder(rule, null)) {
+            if (insert.keys().size() > 0 && !insert.keys().contains(key)) {
+                continue;
+            }
+            if (constant.containsKey(key)) {
+                if (insert.keys().contains(key)) {
+                    values.add(new ChildLevel(key, constant.get(key), null, null));
+                }
+                continue;
+            }
+            ChildLevel value = insertValue(request, key);
+            if (value != null) {
+                values.add(value);
+            }
+        }
+        List<ChildLevel> levels = childLevels(request);
+        for (String key : insert.keys()) {
+            for (ChildLevel level : levels) {
+                if (level.key().equals(key)) {
+                    values.add(level);
+                }
+            }
+        }
+        for (ChildLevel level : levels) {
+            if (!insert.keys().contains(level.key())) {
+                values.add(level);
+            }
+        }
+        for (Map.Entry<String, Object> member : constant.entrySet()) {
+            if (!insert.keys().contains(member.getKey())) {
+                values.add(new ChildLevel(member.getKey(), member.getValue(), null, null));
+            }
+        }
+        return values;
+    }
+
+    /** A key of a new item of a flow sequence and its value in flow form: a level of child as a flow mapping of its members (FBL 0.10 §6.2). */
+    private String flowMember(ChildLevel value) {
+        if (value.members() != null) {
+            return flowItem(value.key()) + ": {" + String.join(", ", value.members().stream().map(this::flowMember).toList()) + "}";
+        }
+        String wire = value.binding() == null ? null : NewText.wire(value.binding(), value.value(), null);
+        Object written = wire != null ? wire : value.value();
+        return flowItem(value.key()) + ": " + (written instanceof String text ? flowItem(text) : scalar(written, null, value.binding(), 0));
+    }
+
+    private static String flowItem(String value) {
+        return YamlScalars.isPlainSafe(value, false) && value.chars().noneMatch(c -> ",[]{}:".indexOf(c) >= 0) ? value : YamlScalars.doubleQuoted(value);
+    }
+
+    /** The lines of a level of child, {@code depth} steps under the entry's keys: its key, then what its mapping holds one step deeper (FBL 0.10 §6.2). */
+    private void addLines(List<String> lines, ChildLevel level, int depth) {
+        String indent = indentation(depth * step());
+        if (level.members() != null) {
+            lines.add(indent + level.key() + ":");
+            for (ChildLevel member : level.members()) {
+                addLines(lines, member, depth + 1);
+            }
+            return;
+        }
+        String wire = level.binding() == null ? null : NewText.wire(level.binding(), level.value(), null);
+        lines.add(indent + level.key() + ": " + scalar(wire != null ? wire : level.value(), null, level.binding(), depth * step()));
+    }
+
+    /** The value a new item's key is written with, with the binding it comes from; null when the request holds none for it. */
+    private static ChildLevel insertValue(InsertRequest request, String key) {
         Rule rule = request.rule();
         if (rule.id() != null && rule.id().from() != null && key.equals(rule.id().from().key()) && request.id() != null) {
-            return scalar(request.id(), null, null, 0);
+            return new ChildLevel(key, request.id(), null, null);
         }
         if (rule.source() != null && key.equals(rule.source().key()) && request.source() != null) {
-            return scalar(request.source().key(), null, null, 0);
+            return new ChildLevel(key, request.source().key(), null, null);
         }
         if (rule.target() != null && key.equals(rule.target().key()) && request.target() != null) {
-            return scalar(request.target().key(), null, null, 0);
+            return new ChildLevel(key, request.target().key(), null, null);
         }
         for (Map.Entry<String, AttributeBinding> attribute : rule.attributes().entrySet()) {
             AttributeBinding binding = attribute.getValue();
@@ -706,8 +820,7 @@ public final class YamlFamily extends TreeFamily {
             if (value == null || (NewText.isEmpty(value) && "remove".equals(binding.empty()))) {
                 continue;
             }
-            String wire = NewText.wire(binding, value, null);
-            return scalar(wire != null ? wire : value, null, binding, 0);
+            return new ChildLevel(key, value, binding, null);
         }
         return null;
     }
@@ -717,6 +830,10 @@ public final class YamlFamily extends TreeFamily {
         TreeEntry entry = (TreeEntry) element.entry();
         if (entry.isRoot()) {
             Plan.refuse("The whole " + binding().name() + " file cannot be removed.");
+            return;
+        }
+        if (entry.inFlow()) {
+            removeFromFlow(plan, element, entry);
             return;
         }
         Span span = entry.lineSpan() != null ? entry.lineSpan() : entry.own();

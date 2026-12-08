@@ -355,12 +355,34 @@ public final class JsonFamily extends TreeFamily {
                 members.add(quote(key) + ": " + value);
             }
         }
+        // FBL 0.10 §6.2: the levels of child that keys names in their order there, every other after the entry's
+        // other keys, and both before its constants.
+        List<ChildLevel> levels = childLevels(request);
+        for (String key : insert.keys()) {
+            for (ChildLevel level : levels) {
+                if (level.key().equals(key)) {
+                    members.add(member(level));
+                }
+            }
+        }
+        for (ChildLevel level : levels) {
+            if (!insert.keys().contains(level.key())) {
+                members.add(member(level));
+            }
+        }
         for (Map.Entry<String, Object> member : constant.entrySet()) {
             if (!insert.keys().contains(member.getKey())) {
                 members.add(quote(member.getKey()) + ": " + write(member.getValue(), null));
             }
         }
         return members;
+    }
+
+    /** A level of child of a new entry as a member: its key and an object of what it holds, on one line (FBL 0.10 §6.2). */
+    private static String member(ChildLevel level) {
+        return level.members() != null
+                ? quote(level.key()) + ": { " + String.join(", ", level.members().stream().map(JsonFamily::member).toList()) + " }"
+                : quote(level.key()) + ": " + write(level.value(), level.binding());
     }
 
     /**

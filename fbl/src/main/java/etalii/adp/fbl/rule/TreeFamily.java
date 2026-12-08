@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import etalii.adp.fbl.FblOptions;
+import etalii.adp.fbl.document.AttributeBinding;
 import etalii.adp.fbl.document.BindingReader;
 import etalii.adp.fbl.document.FblBinding;
 import etalii.adp.fbl.document.HeaderSettings;
@@ -288,6 +289,53 @@ public abstract class TreeFamily extends FamilyReader {
         }
     }
 
+    /**
+     * A level of {@code child} a new entry gets (FBL 0.10 §6.2): its key and what its mapping holds, in order; or, in
+     * {@code members} of a level, a key with the value an attribute bound under it gives.
+     */
+    public record ChildLevel(String key, Object value, AttributeBinding binding, List<ChildLevel> members) {
+    }
+
+    /**
+     * The levels of {@code child} a new entry gets for the attributes bound under them that the add gives a value
+     * (FBL 0.10 §6.2), outermost first, in the order of the attributes' bindings. An empty value under
+     * {@code empty: "remove"} gives none, as at the top level, and a level a {@code *} or a capture names cannot be
+     * written, so the add is refused.
+     */
+    protected static List<ChildLevel> childLevels(InsertRequest request) {
+        Rule rule = request.rule();
+        List<ChildLevel> levels = new ArrayList<>();
+        for (Map.Entry<String, AttributeBinding> attribute : rule.attributes().entrySet()) {
+            AttributeBinding binding = attribute.getValue();
+            if (binding.child() == null || binding.key() == null || binding.isComputed()) {
+                continue;
+            }
+            Object value = request.values().get(attribute.getKey());
+            if (value == null || (NewText.isEmpty(value) && "remove".equals(binding.empty()))) {
+                continue;
+            }
+            List<ChildLevel> members = levels;
+            for (String segment : binding.child().replaceAll("^/+|/+$", "").split("/", -1)) {
+                if (segment.isEmpty() || segment.contains("*") || segment.startsWith("{")) {
+                    Plan.refuse("A new " + rule.type() + " cannot write its " + attribute.getKey() + " under " + binding.child() + ".");
+                }
+                ChildLevel level = null;
+                for (ChildLevel existing : members) {
+                    if (existing.key().equals(segment) && existing.members() != null) {
+                        level = existing;
+                    }
+                }
+                if (level == null) {
+                    level = new ChildLevel(segment, null, null, new ArrayList<>());
+                    members.add(level);
+                }
+                members = level.members();
+            }
+            members.add(new ChildLevel(binding.key(), value, binding, null));
+        }
+        return levels;
+    }
+
     /** The captures the binding's existing entries bound, so {@code {capture}} segments of a container resolve (FBL §6.2). */
     protected static Map<String, String> capturesOf(Plan plan) {
         for (ReadElement element : plan.reading().elements()) {
@@ -296,7 +344,11 @@ public abstract class TreeFamily extends FamilyReader {
                 return captures;
             }
         }
-        return Map.of();
+        // A reading opened empty for a resource the body does not hold still resolves its capture to that resource,
+        // so an insert under it finds no container rather than another resource's (FBL 0.10 §8.2).
+        String capture = plan.reading().binding().registration().resourceCapture();
+        String resource = plan.reading().resource();
+        return capture != null && resource != null ? Map.of(capture, resource) : Map.of();
     }
 
     /** Adds {@code entry} and every entry under it to the entries, in document order, each with its parent and children set. */
