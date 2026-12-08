@@ -16,6 +16,7 @@ import etalii.adp.fbl.SourceLocation;
 import etalii.adp.fbl.SpliceOperation;
 import etalii.adp.fbl.document.AttributeBinding;
 import etalii.adp.fbl.document.BlockRule;
+import etalii.adp.fbl.document.DocumentIdSlot;
 import etalii.adp.fbl.document.FblBinding;
 import etalii.adp.fbl.document.HeaderSettings;
 import etalii.adp.fbl.document.Rule;
@@ -179,6 +180,19 @@ public abstract class FamilyReader {
 
     /** The header check (FBL §5.6): whether the mark is there with the right value. */
     public abstract boolean headerHolds(HeaderSettings header);
+
+    /** (FBL 0.23) The document id the body's root holds in {@code slot} (FBL §17.2); null for none, an empty value included. */
+    public String documentId(DocumentIdSlot slot) {
+        return null;
+    }
+
+    /** (FBL 0.23) Writes the document id into the body's root (FBL §17.2), or refuses where the family cannot. */
+    public void writeDocumentId(Plan plan, DocumentIdSlot slot, String id) {
+        Plan.refuse(KEEPS_NO_DOCUMENT_ID);
+    }
+
+    /** The refusal of a document id a binding gives no place. */
+    public static final String KEEPS_NO_DOCUMENT_ID = "This file keeps no document id.";
 
     /**
      * Findings about entries no rule claimed, once reading is done.

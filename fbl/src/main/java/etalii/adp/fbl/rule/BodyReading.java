@@ -885,8 +885,10 @@ public final class BodyReading {
                     e.sourceElement() != null ? e.sourceElement().id() : null,
                     e.targetElement() != null ? e.targetElement().id() : null,
                     e.entry().own(),
-                    e.line()));
+                    e.line(),
+                    e.rule().id() != null && e.rule().id().from() != null && e.idRead() != null && e.idRead().present() ? e.idRead().written() : null));
         }
-        return new FblModel(model, findings, unreadable != null, views, resources);
+        String documentId = binding.documentId() != null && unreadable == null ? family.documentId(binding.documentId()) : null;
+        return new FblModel(model, findings, unreadable != null, views, resources, documentId);
     }
 }

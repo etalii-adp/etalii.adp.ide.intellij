@@ -22,6 +22,7 @@ import etalii.adp.fbl.document.Rule;
 import etalii.adp.fbl.document.Slot;
 import etalii.adp.fbl.family.lines.LinesFamily;
 import etalii.adp.fbl.rule.BodyReading;
+import etalii.adp.fbl.rule.FamilyReader;
 import etalii.adp.fbl.rule.InsertRequest;
 import etalii.adp.fbl.rule.ReadElement;
 import etalii.adp.fbl.rule.RefusedException;
@@ -142,9 +143,22 @@ public final class EditPlanner {
             case ModelChange.Remove remove -> planRemove(plan, remove);
             case ModelChange.Move move -> planMove(plan, move);
             case ModelChange.Retype retype -> planRetype(plan, retype);
+            case ModelChange.SetDocumentId set -> planDocumentId(plan, set);
             case ModelChange.Place _, ModelChange.Identify _, ModelChange.Setting _ ->
                 throw new IllegalArgumentException("Placements, stored ids and settings are edits of the registration, not of the body.");
         }
+    }
+
+    /** The document id written where the binding's {@code document.id} names (FBL 0.23 §17.2). */
+    private static void planDocumentId(Plan plan, ModelChange.SetDocumentId set) {
+        BodyReading reading = plan.reading();
+        if (reading.binding().documentId() == null) {
+            Plan.refuse(FamilyReader.KEEPS_NO_DOCUMENT_ID);
+        }
+        if (set.id().isEmpty()) {
+            Plan.refuse("A document id is not empty.");
+        }
+        reading.family().writeDocumentId(plan, reading.binding().documentId(), set.id());
     }
 
     private static ReadElement element(BodyReading reading, String id) {

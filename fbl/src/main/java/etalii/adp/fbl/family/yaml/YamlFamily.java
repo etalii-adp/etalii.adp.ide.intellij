@@ -16,6 +16,7 @@ import etalii.adp.fbl.FindingSeverity;
 import etalii.adp.fbl.SpliceOperation;
 import etalii.adp.fbl.document.AttributeBinding;
 import etalii.adp.fbl.document.CreateContainer;
+import etalii.adp.fbl.document.DocumentIdSlot;
 import etalii.adp.fbl.document.FblBinding;
 import etalii.adp.fbl.document.InsertSettings;
 import etalii.adp.fbl.document.RemoveSettings;
@@ -351,6 +352,32 @@ public final class YamlFamily extends TreeFamily {
             }
             insertKey(plan, mapping, key, change);
         }
+    }
+
+    /**
+     * (FBL 0.23) The document id written into the root mapping (FBL §17.2), which no rule need bind: its value replaced
+     * where the key is present, else a new line after the root's first key when that holds a scalar, as a schema marker
+     * such as {@code <type>: 1} does, and before the first key otherwise.
+     */
+    @Override
+    public void writeDocumentId(Plan plan, DocumentIdSlot slot, String id) {
+        String key = slot.key();
+        TreeValue mapping = root() == null ? null : root().value();
+        if (key == null || mapping == null || mapping.kind() != ValueKind.MAPPING || mapping.entries().isEmpty() || mapping.style() == ValueStyle.FLOW_MAPPING) {
+            Plan.refuse("The " + binding().name() + " file has no mapping to write '" + (key == null ? "" : key) + "' in.");
+            return;
+        }
+        TreeEntry member = mapping.member(key);
+        if (member != null) {
+            String written = scalar(id, member.value(), null, member.indent());
+            if (!written.equals(text().text(member.value().span()))) {
+                plan.add(SpliceOperation.REPLACE_VALUE, member.value().span(), written);
+            }
+            return;
+        }
+        TreeEntry first = mapping.entries().get(0);
+        int offset = first.value().kind() == ValueKind.SCALAR ? lineEndAfter(first) : first.lineSpan() != null ? first.lineSpan().start() : first.own().start();
+        plan.add(SpliceOperation.INSERT_KEY, offset, offset, newLine(offset, List.of(indentation(first.indent()) + key + ": " + scalar(id, null, null, first.indent()))));
     }
 
     /** A key the entry lacks goes at its place in the rule's key order: after the nearest present key before it, else before the nearest after it. */
