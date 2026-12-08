@@ -33,6 +33,7 @@ import etalii.adp.fbl.text.Span;
 public final class OpenRegistration extends SplicedFile {
 
     private final List<RegistrationBlockDeclaration> declarations;
+    private final String newline;
     private RegistrationDocument document;
     private Set<String> knownIds;
     private Predicate<String> isEphemeral;
@@ -41,6 +42,7 @@ public final class OpenRegistration extends SplicedFile {
     private OpenRegistration(byte[] bytes, RegistrationSettings settings) {
         super(bytes);
         declarations = settings.blocks();
+        newline = settings.newline();
         document = RegistrationDocument.read(bytes, declared());
     }
 
@@ -113,16 +115,17 @@ public final class OpenRegistration extends SplicedFile {
                     return new PlanResult.Refused(
                             "The position of '" + place.id() + "' is kept for this session only, because its id changes whenever the file is edited.");
                 }
-                return new PlanResult.Planned(new Edit(planPlace(place)));
+                return new PlanResult.Planned(new Edit(BlockEndings.apply(planPlace(place), document.text(), document.layout(), newline)));
             case ModelChange.Identify identify:
-                return new PlanResult.Planned(new Edit(planIdentify(identify)));
+                return new PlanResult.Planned(new Edit(BlockEndings.apply(planIdentify(identify), document.text(), document.identities(), newline)));
             case ModelChange.Setting setting:
                 RegistrationBlockDeclaration declaration = declaration(setting.block());
                 if (declaration == null) {
                     return new PlanResult.Refused("The binding declares no block '" + setting.block() + "'.");
                 }
                 try {
-                    return new PlanResult.Planned(new Edit(DeclaredBlockWriter.plan(document, declarations, declaration, setting, knownIds)));
+                    return new PlanResult.Planned(new Edit(BlockEndings.apply(DeclaredBlockWriter.plan(document, declarations, declaration, setting, knownIds),
+                            document.text(), document.block(setting.block()), newline)));
                 } catch (RefusedException refused) {
                     return new PlanResult.Refused(refused.getMessage());
                 }

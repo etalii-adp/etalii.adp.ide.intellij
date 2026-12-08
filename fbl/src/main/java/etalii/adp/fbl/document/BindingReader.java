@@ -335,7 +335,9 @@ public final class BindingReader {
                 r.string("legacyLayout"),
                 r.string("legacyIdentities"),
                 resource != null ? byOrigin(resource.get("byOrigin")) : null,
-                blocks(r.get("blocks")));
+                blocks(r.get("blocks")),
+                "anchor".equals(r.string("layoutPoint")),
+                "crlf".equals(r.string("newline")) ? "\r\n" : "lf".equals(r.string("newline")) ? "\n" : null);
     }
 
     /**

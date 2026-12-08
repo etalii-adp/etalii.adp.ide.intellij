@@ -54,7 +54,6 @@ public final class Constructs {
         add("sequences", "0.15", "5.2");
         add("requote", "0.15", "5.2");
         add("holds", "0.18", "5.2");
-        add("layoutPoint", "0.20", "8.3");
         add("document", "0.23", "17.2");
         add("newKeys", "0.24", "6.2");
         add("keepStyle", "0.25", "6.3");
