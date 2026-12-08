@@ -154,6 +154,16 @@ public abstract class FamilyReader {
     /** The variable a rule's CEL has besides {@code entry}, {@code parent}, {@code line} and {@code registration}: {@code path} or {@code groups}. */
     public abstract CelExtra celExtra(Candidate candidate);
 
+    /** CEL's {@code text} for the entry (FBL 0.5 §2.4): every scalar as its written text; null for a family that has none. */
+    public Object celText(Candidate candidate) {
+        return null;
+    }
+
+    /** CEL's {@code style} for the entry (FBL 0.5 §2.4): every scalar as the name of its style; null for a family that has none. */
+    public Object celStyle(Candidate candidate) {
+        return null;
+    }
+
     /** Reads a slot that is the family's own: a key, an attribute, text, a group, a capture. */
     public abstract SlotRead read(Candidate candidate, Slot slot);
 

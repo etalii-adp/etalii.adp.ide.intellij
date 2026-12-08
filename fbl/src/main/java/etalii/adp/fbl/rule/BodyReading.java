@@ -284,12 +284,21 @@ public final class BodyReading {
                             continue;
                         }
                     }
-                    claims.put(entry, rule.name());
                     ReadElement element = new ReadElement(rule, candidate);
                     element.setLine(text.position(entry.own().start()).line());
+                    readSlots(element);
+                    if (element.mistyped() != null) {
+                        // The entry is this rule's and no other's: it is not offered to a later
+                        // candidate, which would read as an element what the rule could not.
+                        error = element.mistyped();
+                        break;
+                    }
+                    claims.put(entry, rule.name());
                     byEntry.put(entry, element);
                     elements.add(element);
-                    readSlots(element);
+                    for (ReadElement.Unconverted unconverted : element.unconverted()) {
+                        family.report(FindingCodes.UNCONVERTED_VALUE, FindingSeverity.WARNING, unconverted.message(), unconverted.span());
+                    }
                 } else {
                     BlockRule block = candidate.block();
                     claims.put(entry, block.name());
@@ -355,7 +364,7 @@ public final class BodyReading {
     }
 
     private CelContext ruleContext() {
-        return family instanceof LinesFamily ? CelContext.LINES : CelContext.TREE;
+        return family instanceof LinesFamily ? CelContext.LINES : family instanceof TreeFamily ? CelContext.SCALARS : CelContext.TREE;
     }
 
     /** Evaluates a rule's expression for {@code candidate}: the value, or the problem that kept it from being computed. */
@@ -408,6 +417,10 @@ public final class BodyReading {
         variables.put("registration", registration);
         CelExtra extra = family.celExtra(candidate);
         variables.put(extra.name(), extra.value());
+        if (family instanceof TreeFamily) {
+            variables.put("text", family.celText(candidate));
+            variables.put("style", family.celStyle(candidate));
+        }
         Object parent = null;
         // Only the nearest enclosing entry is the parent: as its element when a rule claimed it, else as the bare entry.
         List<Entry> enclosing = family.enclosing(candidate.entry());
@@ -430,8 +443,15 @@ public final class BodyReading {
             SlotRead read = readSlot(element.candidate(), binding, element);
             element.slots().put(name, read);
             Object value = read.present() ? read.value() : null;
+            ReadMode mode = ReadMode.of(rule, name, binding, options);
+            boolean scalar = read.present() && read.writtenScalar() && !binding.flag() && family instanceof TreeFamily;
+            // A slot read as text takes what the author wrote (FBL 0.5 §5.2), which a map then translates.
+            if (scalar && mode == ReadMode.TEXT) {
+                value = read.written();
+            }
             if (read.present() && binding.map() != null && value instanceof String wire && binding.map().containsKey(wire)) {
                 value = binding.map().get(wire);
+                scalar = false;
             }
             ReferenceBinding reference = binding.reference();
             if (binding.flag()) {
@@ -442,6 +462,18 @@ public final class BodyReading {
                     words.add(word.text());
                 }
                 value = words;
+            }
+            String type = read.present() && !binding.flag() && mode == ReadMode.TYPED && options.attributeType() != null
+                    ? options.attributeType().apply(rule.type(), name) : null;
+            if (type != null) {
+                if (scalar && read.value() == null && "plain".equals(read.style()) && read.written().isEmpty()) {
+                    // Nothing written (key:) is absent, so the default applies (FBL 0.5 §5.2).
+                    if (binding.defaultValue() != null) {
+                        element.attributes().put(name, fromJson(binding.defaultValue()));
+                    }
+                    continue;
+                }
+                value = convert(element, name, binding, read, type, value, scalar);
             }
             if (!read.present() && !binding.flag() && binding.defaultValue() != null) {
                 value = fromJson(binding.defaultValue());
@@ -459,6 +491,30 @@ public final class BodyReading {
         if (rule.id() != null && rule.id().from() != null) {
             element.setIdRead(readSlot(element.candidate(), rule.id().from(), element));
         }
+    }
+
+    /**
+     * A typed slot's value converted to its attribute's type (FBL 0.5 §5.2): the converted value, else
+     * the fallback, reported once the entry is claimed, else the value with the element marked mistyped.
+     */
+    private Object convert(ReadElement element, String name, AttributeBinding binding, SlotRead read, String type, Object value, boolean scalar) {
+        boolean quoted = binding.scalar().quoted() && family instanceof etalii.adp.fbl.family.yaml.YamlFamily;
+        ScalarConversion.Converted converted = ScalarConversion.convert(type, value, read.written(), scalar ? read.style() : null, quoted);
+        if (converted.ok()) {
+            return converted.value();
+        }
+        if (!binding.scalar().hasFallback()) {
+            element.setMistypedIfAbsent("'" + name + "' is not a " + type + ".");
+            return value;
+        }
+        Object replacement = binding.scalar().fallback() == null ? null : fromJson(binding.scalar().fallback());
+        if (binding.scalar().report()) {
+            String kind = ScalarConversion.describe(type);
+            String message = "'" + read.written() + "' is not " + kind + ", so " + Character.toUpperCase(name.charAt(0)) + name.substring(1) + " is read as "
+                    + NewText.plain(replacement, null) + ". Write " + kind + " to change it.";
+            element.unconverted().add(new ReadElement.Unconverted(message, read.span(), name, read.written()));
+        }
+        return replacement;
     }
 
     /** Reads {@code slot} of the candidate's entry for {@code element}, read-only where the attribute, the rule or the binding says so. */
@@ -591,8 +647,9 @@ public final class BodyReading {
         Rule rule = element.rule();
         if (rule.id() != null && rule.id().from() != null) {
             SlotRead read = element.idRead();
-            if (read != null && read.present() && read.value() != null) {
-                String id = NewText.plain(read.value(), null);
+            // The id is the slot's written text (FBL 0.5 §5.3): `id: 007` is 007, `id: ~` is ~, and `id:` has none.
+            if (read != null && read.present()) {
+                String id = read.written();
                 if (id != null && !id.isEmpty()) {
                     element.setId(id);
                     element.setIdStored(true);
@@ -639,25 +696,25 @@ public final class BodyReading {
             ReferenceBinding reference = attribute.getValue().reference();
             if (reference != null && reference.to().contains(element.rule().name()) && reference.by().equals(name)) {
                 element.setKeyAttribute(name);
-                return NewText.plain(element.attributes().get(name), null);
+                return element.textOf(name);
             }
         }
         for (Rule rule : binding.allRules()) {
             for (AttributeBinding attribute : rule.attributes().values()) {
                 ReferenceBinding reference = attribute.reference();
-                if (reference == null || reference.by() == null || reference.by().equals("id") || !reference.to().contains(element.rule().name())) {
+                if (reference == null || reference.by() == null || reference.by().isEmpty() || reference.by().equals("id") || !reference.to().contains(element.rule().name())) {
                     continue;
                 }
                 if (element.rule().attribute(reference.by()) == null) {
                     continue;
                 }
                 element.setKeyAttribute(reference.by());
-                return NewText.plain(element.attributes().get(reference.by()), null);
+                return element.textOf(reference.by());
             }
         }
         SlotRead read = element.idRead();
         if (element.rule().id() != null && element.rule().id().from() != null && read != null && read.present()) {
-            return NewText.plain(read.value(), null);
+            return read.written();
         }
         return element.id();
     }
@@ -668,7 +725,7 @@ public final class BodyReading {
                     "This " + relation.rule().type() + " has no " + end + ", so it is not read as a relation.", relation.entry().own());
             return null;
         }
-        String key = NewText.plain(read.value(), null);
+        String key = read.written();
         ReadElement found = null;
         for (ReadElement element : elements) {
             if (!element.isRelation() && element.key().equals(key)) {
@@ -679,7 +736,7 @@ public final class BodyReading {
         if (found == null) {
             family.report(FindingCodes.DANGLING_REFERENCE, FindingSeverity.WARNING,
                     "The " + end + " '" + key + "' of this " + relation.rule().type() + " names no element, so it is not read as a relation.",
-                    read.span() != null ? read.span() : relation.entry().own());
+                    relation.entry().own());
         }
         return found;
     }

@@ -3,10 +3,12 @@ package etalii.adp.fbl.family.yaml;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import etalii.adp.fbl.FblOptions;
 import etalii.adp.fbl.FindingCodes;
@@ -16,6 +18,7 @@ import etalii.adp.fbl.document.AttributeBinding;
 import etalii.adp.fbl.document.CreateContainer;
 import etalii.adp.fbl.document.FblBinding;
 import etalii.adp.fbl.document.InsertSettings;
+import etalii.adp.fbl.document.RemoveSettings;
 import etalii.adp.fbl.document.Rule;
 import etalii.adp.fbl.document.Slot;
 import etalii.adp.fbl.plan.NewText;
@@ -44,8 +47,18 @@ public final class YamlFamily extends TreeFamily {
 
     private List<Span> leaves = new ArrayList<>();
 
+    // The attribute bindings the host says hold a date or a date-time, found once by reference.
+    private final Set<AttributeBinding> timeTypedBindings = Collections.newSetFromMap(new IdentityHashMap<>());
+
     public YamlFamily(BodyText text, FblBinding binding, FblOptions options) {
         super(text, binding, options);
+        for (Rule rule : binding.allRules()) {
+            for (Map.Entry<String, AttributeBinding> attribute : rule.attributes().entrySet()) {
+                if (options.timeAttributes().contains(rule.name() + "." + attribute.getKey())) {
+                    timeTypedBindings.add(attribute.getValue());
+                }
+            }
+        }
     }
 
     @Override
@@ -154,7 +167,13 @@ public final class YamlFamily extends TreeFamily {
         TreeEntry node = read.node() instanceof TreeEntry tree ? tree : null;
         TreeValue old = node == null ? null : node.value();
         String wire = binding == null ? null : NewText.wire(binding, value, read.wire());
-        String written = scalar(wire != null ? wire : value, old, binding, node == null ? 0 : node.indent());
+        Object writes = wire != null ? wire : value;
+        String written = scalar(writes, old, binding, node == null ? 0 : node.indent());
+        // A number or a bool read from a quoted scalar (FBL 0.5 quoted: convert) keeps its quotes.
+        if (binding != null && binding.scalar().quoted() && old != null && (old.style() == ValueStyle.SINGLE || old.style() == ValueStyle.DOUBLE)
+                && (writes instanceof Boolean || writes instanceof Number)) {
+            written = old.style() == ValueStyle.SINGLE ? YamlScalars.singleQuoted(written) : YamlScalars.doubleQuoted(written);
+        }
         return old != null && old.style() == ValueStyle.EMPTY ? " " + written : written;
     }
 
@@ -180,8 +199,8 @@ public final class YamlFamily extends TreeFamily {
     }
 
     private String string(String value, TreeValue old, AttributeBinding binding, int keyIndent) {
-        boolean timeTyped = binding != null && binding.keepTimePrecision();
-        if (timeTyped && old != null && old.kind() == ValueKind.SCALAR && old.text().length() > 0) {
+        boolean timeTyped = binding != null && (binding.keepTimePrecision() || timeTypedBindings.contains(binding));
+        if (binding != null && binding.keepTimePrecision() && old != null && old.kind() == ValueKind.SCALAR && old.text().length() > 0) {
             String kept = NewText.keepPrecision(old.text(), value);
             if (kept != null) {
                 value = kept;
@@ -244,6 +263,10 @@ public final class YamlFamily extends TreeFamily {
             TreeEntry member = read.node() instanceof TreeEntry tree ? tree : null;
             if (change.isEmpty() && "remove".equals(change.binding().empty())) {
                 if (member != null) {
+                    // FBL 0.4, section 5.2: the levels the key leaves empty go with it, up to the entry itself.
+                    if (change.binding().create() != null && change.binding().create().atEnd() && change.binding().child() != null) {
+                        removeEmptiedLevels(plan, member, trim(change.binding().child(), true, true).split("/", -1).length, entry -> entry == member);
+                    }
                     plan.add(SpliceOperation.REMOVE_KEY, member.lineSpan() != null ? member.lineSpan() : member.own(), "");
                 }
                 continue;
@@ -257,6 +280,20 @@ public final class YamlFamily extends TreeFamily {
             }
             TreeValue mapping = read.node() instanceof TreeValue tree ? tree : mapping((TreeEntry) element.entry(), change.binding().child());
             String key = change.binding().key();
+            if (mapping == null && change.binding().create() != null && change.binding().create().atEnd() && change.binding().child() != null && key != null) {
+                // FBL 0.4, section 5.2: every missing level of the child mapping, then the key, at one offset.
+                MissingLevels missing = missingLevels((TreeEntry) element.entry(), trim(change.binding().child(), true, true).split("/", -1));
+                if (missing == null) {
+                    Plan.refuse("The " + binding().name() + " file has no place to create " + change.binding().child() + " in.");
+                    return;
+                }
+                for (String level : missing.lines()) {
+                    plan.add(SpliceOperation.ENSURE_CONTAINER, missing.offset(), missing.offset(), newLine(missing.offset(), List.of(level)));
+                }
+                plan.add(SpliceOperation.INSERT_KEY, missing.offset(), missing.offset(), newLine(missing.offset(),
+                        List.of(indentation(missing.inside()) + key + ": " + scalar(change.value(), null, change.binding(), missing.inside()))));
+                continue;
+            }
             if (mapping == null || mapping.kind() != ValueKind.MAPPING || key == null) {
                 Plan.refuse("The " + binding().name() + " file has no mapping to write '" + (key == null ? "" : key) + "' in.");
                 return;
@@ -277,6 +314,9 @@ public final class YamlFamily extends TreeFamily {
         List<TreeEntry> members = mapping.entries();
         if (before != null) {
             offset = lineEndAfter(before);
+        } else if (change.binding().create() != null && change.binding().create().atEnd()) {
+            // FBL 0.4, section 5.2: with no key of the rule before it, the mapping's first key.
+            offset = members.get(0).lineSpan() != null ? members.get(0).lineSpan().start() : members.get(0).own().start();
         } else {
             TreeEntry after = null;
             for (int i = index + 1; i < order.size() && after == null; i++) {
@@ -450,6 +490,25 @@ public final class YamlFamily extends TreeFamily {
         }
         TreeValue mapping = owner == null ? null : owner.value();
         String at = create.at() == null ? "" : create.at();
+        if (at.equals("end")) {
+            // FBL 0.4, section 6.2, Missing levels: outermost first, then the entry, all at one offset.
+            TreeEntry from = selector.startsWith("/") ? root() : parent instanceof TreeEntry tree ? tree : null;
+            MissingLevels missing = from == null ? null : missingLevels(from, trim(selector, true, true).split("/", -1));
+            if (missing == null) {
+                Plan.refuse("The file has no place to create " + name + " in.");
+                return;
+            }
+            List<String> levels = new ArrayList<>(missing.lines());
+            if (create.text() != null && !levels.isEmpty()) {
+                levels.set(levels.size() - 1, create.text());
+            }
+            for (String level : levels) {
+                plan.add(SpliceOperation.ENSURE_CONTAINER, missing.offset(), missing.offset(), newLine(missing.offset(), List.of(level)));
+            }
+            int first = missing.inside() - step() + sequenceOffset();
+            plan.add(SpliceOperation.INSERT_ENTRY, missing.offset(), missing.offset(), newLine(missing.offset(), item(keys, first, first + 2)));
+            return;
+        }
         String argument = create.argument();
         TreeEntry named = mapping == null || argument == null ? null : mapping.member(argument);
         int offset;
@@ -477,6 +536,45 @@ public final class YamlFamily extends TreeFamily {
         plan.add(SpliceOperation.ENSURE_CONTAINER, offset, offset, newLine(offset, List.of(containerText)));
         int dash = indent + sequenceOffset();
         plan.add(SpliceOperation.INSERT_ENTRY, offset, offset, newLine(offset, item(keys, dash, dash + 2)));
+    }
+
+    /** The key lines that create the missing levels, outermost first; where they go; and the indentation inside the innermost. */
+    private record MissingLevels(int offset, List<String> lines, int inside) {
+    }
+
+    /**
+     * The levels of {@code segments} that {@code from} does not reach (FBL 0.4, section 6.2), or null when a missing
+     * level is named by {@code *} or a capture, which gives no key to write, or when the level to write in is not a
+     * block mapping.
+     */
+    private MissingLevels missingLevels(TreeEntry from, String[] segments) {
+        TreeEntry level = from;
+        int reached = 0;
+        while (reached < segments.length && level.value().kind() == ValueKind.MAPPING && level.value().member(segments[reached]) != null) {
+            level = level.value().member(segments[reached]);
+            reached++;
+        }
+        int offset;
+        int indent;
+        if (level.value().kind() == ValueKind.MAPPING && !level.value().entries().isEmpty()) {
+            List<TreeEntry> entries = level.value().entries();
+            offset = level.isRoot() ? text().length() : lineEndAfter(entries.get(entries.size() - 1));
+            indent = entries.get(0).indent();
+        } else if (level.value().style() == ValueStyle.EMPTY) {
+            offset = level.isRoot() ? text().length() : lineEndAfter(level);
+            indent = level.isRoot() ? 0 : level.indent() + step();
+        } else {
+            return null;
+        }
+        List<String> lines = new ArrayList<>();
+        for (int i = reached; i < segments.length; i++) {
+            if (segments[i].equals("*") || segments[i].startsWith("{")) {
+                return null;
+            }
+            lines.add(indentation(indent) + segments[i] + ":");
+            indent += step();
+        }
+        return new MissingLevels(offset, lines, indent);
     }
 
     private List<String> item(List<String> lines, int dash, int keyIndent) {
@@ -546,7 +644,8 @@ public final class YamlFamily extends TreeFamily {
                 continue;
             }
             Object value = request.values().get(attribute.getKey());
-            if (NewText.isEmpty(value)) {
+            // Left out when the add gives no value, or gives an empty one the empty rule removes (FBL 0.6).
+            if (value == null || (NewText.isEmpty(value) && "remove".equals(binding.empty()))) {
                 continue;
             }
             String wire = NewText.wire(binding, value, null);
@@ -563,22 +662,55 @@ public final class YamlFamily extends TreeFamily {
             return;
         }
         Span span = entry.lineSpan() != null ? entry.lineSpan() : entry.own();
-        if (element.rule().remove() != null && element.rule().remove().removeContainerWhenEmpty() && entry.parent() instanceof TreeEntry container && !container.isRoot()
-                && container.lineSpan() != null) {
-            Set<Entry> gone = new HashSet<>();
-            for (ReadElement r : removed) {
-                gone.add(r.entry());
-            }
-            if (gone.containsAll(container.value().entries())) {
-                TreeEntry first = container.value().entries().get(0);
-                int firstStart = (first.lineSpan() != null ? first.lineSpan() : first.own()).start();
-                Span head = new Span(container.lineSpan().start(), firstStart);
-                if (!plan.touches(head)) {
-                    plan.add(SpliceOperation.REMOVE_CONTAINER, head, "");
+        RemoveSettings remove = element.rule().remove();
+        if (remove != null && remove.removeContainerWhenEmpty()) {
+            // The container alone, or with remove-empty-levels every level of its selector that a key
+            // names, counted from the container up to the first level a * or a capture names (FBL 0.4).
+            int levels = 1;
+            if (remove.removeEmptyLevels()) {
+                String selector = element.rule().insert() != null && element.rule().insert().container() != null
+                        ? element.rule().insert().container() : containerOf(element.rule().at());
+                String[] segments = trim(selector, true, true).split("/", -1);
+                levels = 0;
+                for (int i = segments.length - 1; i >= 0 && !segments[i].isEmpty() && !segments[i].equals("*") && !segments[i].startsWith("{"); i--) {
+                    levels++;
                 }
             }
+            Set<Entry> gone = Collections.newSetFromMap(new IdentityHashMap<>());
+            Set<Entry> removedEntries = Collections.newSetFromMap(new IdentityHashMap<>());
+            for (ReadElement r : removed) {
+                removedEntries.add(r.entry());
+                if (r.rule().remove() != null && r.rule().remove().removeContainerWhenEmpty()) {
+                    gone.add(r.entry());
+                }
+            }
+            // A sibling container goes too when this edit removes everything in it.
+            removeEmptiedLevels(plan, entry, levels, other -> removedEntries.contains(other)
+                    || (!other.value().entries().isEmpty() && gone.containsAll(other.value().entries())));
         }
         plan.add(SpliceOperation.REMOVE_ENTRY, span, "");
+    }
+
+    /** Removes the head line of each level above {@code start}, up to {@code most}, that the removal empties. */
+    private static void removeEmptiedLevels(Plan plan, TreeEntry start, int most, Predicate<TreeEntry> going) {
+        List<Span> heads = new ArrayList<>();
+        TreeEntry emptied = null;
+        TreeEntry level = start.parent() instanceof TreeEntry parent ? parent : null;
+        while (heads.size() < most && level != null && !level.isRoot() && level.lineSpan() != null) {
+            TreeEntry skipped = emptied;
+            if (!level.value().entries().stream().allMatch(e -> e == skipped || going.test(e))) {
+                break;
+            }
+            TreeEntry first = level.value().entries().get(0);
+            heads.add(0, new Span(level.lineSpan().start(), (first.lineSpan() != null ? first.lineSpan() : first.own()).start()));
+            emptied = level;
+            level = level.parent() instanceof TreeEntry parent ? parent : null;
+        }
+        for (Span head : heads) {
+            if (!plan.touches(head)) {
+                plan.add(SpliceOperation.REMOVE_CONTAINER, head, "");
+            }
+        }
     }
 
     private static String nothingForNull(String value) {

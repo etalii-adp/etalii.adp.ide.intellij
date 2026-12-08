@@ -79,22 +79,36 @@ public abstract class TreeFamily extends FamilyReader {
         return new CelExtra("path", path);
     }
 
+    @Override
+    public Object celText(Candidate candidate) {
+        return walk(((TreeEntry) candidate.entry()).value(), scalar -> scalar.flow() != null ? scalar.flow() : scalar.text());
+    }
+
+    @Override
+    public Object celStyle(Candidate candidate) {
+        return walk(((TreeEntry) candidate.entry()).value(), scalar -> scalar.flow() != null ? scalar.flow() : styleName(scalar.style()));
+    }
+
     /**
      * The value as CEL sees it (FBL §4.1.4): a {@link CelMap} for a mapping, a list for a sequence,
      * and for a scalar a String, a Long, a Double, a Boolean or null.
      */
     public static Object cel(TreeValue value) {
+        return walk(value, scalar -> scalar.flow() != null ? scalar.flow() : scalar.typed());
+    }
+
+    private static Object walk(TreeValue value, java.util.function.Function<TreeValue, Object> scalar) {
         switch (value.kind()) {
             case MAPPING -> {
                 CelMap map = new CelMap();
                 for (TreeValue merged : value.merged()) {
-                    if (cel(merged) instanceof CelMap inherited) {
+                    if (walk(merged, scalar) instanceof CelMap inherited) {
                         map.putAll(inherited);
                     }
                 }
                 for (TreeEntry member : value.entries()) {
                     if (member.name() != null && !member.name().equals("<<")) {
-                        map.put(member.name(), cel(member.value()));
+                        map.put(member.name(), walk(member.value(), scalar));
                     }
                 }
                 return map;
@@ -102,14 +116,33 @@ public abstract class TreeFamily extends FamilyReader {
             case SEQUENCE -> {
                 List<Object> list = new ArrayList<>();
                 for (TreeEntry item : value.entries()) {
-                    list.add(cel(item.value()));
+                    list.add(walk(item.value(), scalar));
                 }
                 return list;
             }
             default -> {
-                return value.flow() != null ? value.flow() : value.typed();
+                return scalar.apply(value);
             }
         }
+    }
+
+    /**
+     * FBL 0.5 §2.4's names: a yaml scalar's style, a json string {@code double} and every other json
+     * scalar {@code plain}. A key with no value is written as nothing, which reads as plain.
+     */
+    static String styleName(ValueStyle style) {
+        return switch (style) {
+            case SINGLE -> "single";
+            case DOUBLE, JSON_STRING -> "double";
+            case LITERAL -> "literal";
+            case FOLDED -> "folded";
+            default -> "plain";
+        };
+    }
+
+    /** A scalar whose text is what was written: not a flow collection, nor an alias of a collection. */
+    private static boolean isWrittenScalar(TreeValue value) {
+        return value.kind() == ValueKind.SCALAR && value.flow() == null && value.style() != ValueStyle.FLOW_SEQUENCE && value.style() != ValueStyle.FLOW_MAPPING;
     }
 
     @Override
@@ -178,13 +211,15 @@ public abstract class TreeFamily extends FamilyReader {
             boolean writable = !value.viaAlias() && value.kind() == ValueKind.SCALAR;
             String reason = value.viaAlias() ? "The value is reached through an alias, so it is read-only."
                     : writable ? null : "The value is a block collection, which a slot does not write.";
-            return new SlotRead(cel(value), value.span(), true, writable, reason, member, null, null, value.kind() == ValueKind.SCALAR ? value.text() : null);
+            return new SlotRead(cel(value), value.span(), true, writable, reason, member, null, null, value.kind() == ValueKind.SCALAR ? value.text() : null,
+                    isWrittenScalar(value), styleName(value.style()));
         }
         for (TreeValue merged : mapping.merged()) {
             TreeEntry inherited = merged.member(name);
             if (inherited != null) {
                 return new SlotRead(cel(inherited.value()), inherited.value().span(), true, false, "The value is reached through a merge key, so it is read-only.")
-                        .withNode(inherited);
+                        .withNode(inherited).withWire(inherited.value().kind() == ValueKind.SCALAR ? inherited.value().text() : null)
+                        .withWritten(isWrittenScalar(inherited.value()), styleName(inherited.value().style()));
             }
         }
         return SlotRead.ABSENT.withNode(mapping);

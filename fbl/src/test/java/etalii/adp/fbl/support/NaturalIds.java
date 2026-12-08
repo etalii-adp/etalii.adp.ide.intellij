@@ -1,5 +1,6 @@
 package etalii.adp.fbl.support;
 
+import java.util.Set;
 import java.util.function.Function;
 
 import etalii.adp.fbl.IdRequest;
@@ -44,12 +45,36 @@ public final class NaturalIds {
                 case "branch" -> "branch:" + text(request.source()) + "->" + text(request.target());
                 default -> null;
             };
+            // The agent activity diagram (DISL 0.4, persistence.view.bind): the root is the diagram, and a
+            // locked position and a group state are view data, keyed by the element they name.
+            case "aad" -> switch (request.rule()) {
+                case "diagram" -> "diagram";
+                case "placement" -> "pinned:" + attribute(request, "element");
+                case "group" -> "groups:" + attribute(request, "element") + "#" + attribute(request, "group");
+                default -> null;
+            };
             case "workspace" -> switch (request.rule()) {
                 case "relationship" -> text(request.source()) + "->" + text(request.target());
                 default -> null;
             };
             default -> null;
         };
+    }
+
+    /**
+     * The attributes a binding's tool type gives a date or date-time type, as {@code rule.attribute}, which FBL section 6.3
+     * asks of the host: read here, as the ids are, from the specifications in etalii.adp.
+     */
+    public static Set<String> timeAttributes(String binding) {
+        return switch (binding) {
+            case "aad" -> Set.of("task.updated", "pullRequest.updated");
+            default -> Set.of();
+        };
+    }
+
+    /** Whether a binding's tool type keeps DISL's default deletion policy, which clears the references to a removed element. */
+    public static boolean unsetsReferences(String binding) {
+        return binding.equals("aad");
     }
 
     /** An attribute's value as text, empty when the request has none or it is null. */

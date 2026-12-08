@@ -23,6 +23,40 @@ public final class ReadElement {
     private ReadElement sourceElement;
     private ReadElement targetElement;
     private int line;
+    private String mistyped;
+    private final java.util.List<Unconverted> unconverted = new java.util.ArrayList<>();
+
+    /** A value read as its attribute's fallback (FBL 0.5 §5.2), reported once the entry is claimed. */
+    public record Unconverted(String message, etalii.adp.fbl.text.Span span, String attribute, String text) {
+    }
+
+    /**
+     * An attribute as a key or a reference compares it (FBL 0.5 §5.7): the written text of its slot,
+     * or the value as text where the slot is absent, holds a list or has a map to translate it.
+     */
+    public String textOf(String attribute) {
+        SlotRead read = slots.get(attribute);
+        etalii.adp.fbl.document.AttributeBinding binding = rule.attribute(attribute);
+        return read != null && read.present() && !(attributes.get(attribute) instanceof java.util.List<?>) && binding != null && binding.map() == null
+                ? read.written()
+                : etalii.adp.fbl.plan.NewText.plain(attributes.get(attribute), null);
+    }
+
+    /** Why a value does not convert to its attribute's type and the binding gives no fallback; null when every value converts. */
+    public String mistyped() {
+        return mistyped;
+    }
+
+    void setMistypedIfAbsent(String value) {
+        if (mistyped == null) {
+            mistyped = value;
+        }
+    }
+
+    /** The values read as their fallbacks. */
+    public java.util.List<Unconverted> unconverted() {
+        return unconverted;
+    }
 
     public ReadElement(Rule rule, Candidate candidate) {
         this.rule = rule;

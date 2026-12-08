@@ -286,6 +286,15 @@ public final class EditPlanner {
             }
             values.put(name, attribute.getValue());
         }
+        if (rule.insert().emit() == null) {
+            // An empty value for an attribute whose empty rule is refuse is refused (FBL 0.6 §5.3).
+            for (Map.Entry<String, Object> value : values.entrySet()) {
+                AttributeBinding refused = rule.attribute(value.getKey());
+                if (refused != null && !refused.flag() && "refuse".equals(refused.empty()) && NewText.isEmpty(value.getValue())) {
+                    Plan.refuse("The " + value.getKey() + " of a " + add.type() + " cannot be empty.");
+                }
+            }
+        }
         String when = rule.insert().when();
         if (when != null && !reading.insertAllowed(when, values)) {
             Plan.refuse("This " + add.type() + " cannot be added to the file.");

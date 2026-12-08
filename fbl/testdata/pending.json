@@ -419,6 +419,16 @@
     "fbl": "0.9",
     "section": "5.2"
   },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/openslo-slo-edits)": {
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/openslo-slo-folder)": {
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
+  },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/post-incident-review-edits)": {
     "construct": "bullets",
     "fbl": "0.7",
@@ -518,6 +528,21 @@
     "construct": "grammar",
     "fbl": "0.9",
     "section": "4.9"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/value-stream-map-edits)": {
+    "construct": "registration.newline",
+    "fbl": "0.21",
+    "section": "8.4"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/value-stream-map-future)": {
+    "construct": "registration.newline",
+    "fbl": "0.21",
+    "section": "8.4"
+  },
+  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/value-stream-map-read)": {
+    "construct": "registration.newline",
+    "fbl": "0.21",
+    "section": "8.4"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/w3c-turtle-grammar)": {
     "construct": "grammar",

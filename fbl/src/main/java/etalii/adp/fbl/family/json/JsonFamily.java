@@ -366,7 +366,8 @@ public final class JsonFamily extends TreeFamily {
             AttributeBinding binding = each.getValue();
             if (key.equals(binding.key()) && binding.child() == null) {
                 Object value = request.values().get(each.getKey());
-                if (value != null) {
+                // An empty value the empty rule removes is left out (FBL 0.6).
+                if (value != null && !(NewText.isEmpty(value) && "remove".equals(binding.empty()))) {
                     return write(value, binding);
                 }
             }

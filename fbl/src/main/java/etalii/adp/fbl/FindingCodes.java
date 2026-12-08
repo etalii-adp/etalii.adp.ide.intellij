@@ -4,6 +4,7 @@ package etalii.adp.fbl;
 public final class FindingCodes {
 
     public static final String UNBOUND_STATEMENT = "fbl.unbound-statement";
+    public static final String UNCONVERTED_VALUE = "fbl.unconverted-value";
     public static final String DANGLING_REFERENCE = "fbl.dangling-reference";
     public static final String HEADER_MISMATCH = "fbl.header-mismatch";
     public static final String DUPLICATE_KEY = "fbl.duplicate-key";
