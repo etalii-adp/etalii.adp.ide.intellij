@@ -1,0 +1,186 @@
+{
+  "$schema": "https://akmeon.net/fbl/schema/0.1/fbl.schema.json#/$defs/Document",
+  "fbl": "0.7",
+  "doc": {
+    "summary": "The Markdown binding of the prompt queue designer (prompt-queue.des), in the bullets family (FBL section 4.8).",
+    "description": "A queue is one Markdown file (prompt-queue.md, The file). Line 1 is DED's envelope, the binding's required header and its claim's marker (DED section 2); the file's name ends in `.prompts.md`. The fields are the items `Description:`, `Target:` and `Preamble:` under the title, the first heading; the entries are the task list items under the heading Prompts. Everything else (the title, the legend comment, other lines) is unbound and kept byte for byte. A prompt's own list items are items nested in its entry, which no rule reads: the binding reads a prompt up to its first own list item and keeps the rest unbound (prompt-queue.md, What FBL reads of a prompt).",
+    "seeAlso": [
+      {
+        "title": "The companion: the file form in full",
+        "href": "prompt-queue.md"
+      },
+      {
+        "title": "The designer type's specification",
+        "href": "prompt-queue.des"
+      }
+    ]
+  },
+  "bindings": {
+    "markdown": {
+      "title": "Prompt queue, Markdown",
+      "claims": {
+        "extensions": [
+          ".prompts.md"
+        ],
+        "shared": true,
+        "marker": {
+          "pattern": "^<!--[ \\t]+ded:[ \\t]+[^ \\t]+[ \\t]+designer:[ \\t]+etalii/prompt-queue[ \\t]+-->[ \\t]*$",
+          "lines": 1
+        },
+        "origins": [
+          "etalii/prompt-queue"
+        ]
+      },
+      "body": {
+        "kind": "file",
+        "family": "bullets"
+      },
+      "reader": "declared",
+      "text": {
+        "newline": "lf",
+        "indent": 2,
+        "finalNewline": true
+      },
+      "header": {
+        "line": "^<!--[ \\t]+ded:[ \\t]+[^ \\t]+[ \\t]+designer:[ \\t]+[^ \\t]+[ \\t]+-->[ \\t]*$",
+        "required": true
+      },
+      "sections": [
+        {
+          "name": "prompts",
+          "doc": "The entries: the lines after the first heading whose text is Prompts, in any case, to the next heading with as many # or fewer.",
+          "heading": "^Prompts$",
+          "caseInsensitive": true
+        },
+        {
+          "name": "header",
+          "doc": "The fields: the lines after the first heading, the title, whatever its text. Prompts is a deeper heading inside it; the entry rules come first, so an entry is never read as a field.",
+          "heading": "^.*$"
+        }
+      ],
+      "elements": [
+        {
+          "name": "entry",
+          "type": "Entry",
+          "doc": "An entry, a task list item: `[ ]` or `[x]`, its type in bold when it has one (with `\\*`, `\\\\` and `\\_` escaped), then `(processing)` when it is being processed. Lines indented under it are its prompt.",
+          "within": [
+            "prompts"
+          ],
+          "line": "^\\[(?<done>[ xX])\\](?:[ \\t]+\\*\\*(?<type>(?:[^*\\\\]|\\\\.)*)\\*\\*)?(?:[ \\t]+(?<processing>\\(processing\\)))?[ \\t]*$",
+          "attributes": {
+            "done": {
+              "group": "done",
+              "map": {
+                " ": "false",
+                "x": "true",
+                "X": "true"
+              },
+              "default": false
+            },
+            "type": {
+              "group": "type",
+              "empty": "remove"
+            },
+            "processing": {
+              "group": "processing",
+              "map": {
+                "(processing)": "true"
+              },
+              "default": false
+            },
+            "prompt": {
+              "continuation": true,
+              "empty": "keep"
+            }
+          },
+          "insert": {
+            "place": "end",
+            "container": "prompts",
+            "create": {
+              "at": "end-of-document",
+              "text": "## Prompts"
+            },
+            "emit": "\\[{done}\\][ **{type}**][ {processing}]"
+          },
+          "remove": {}
+        },
+        {
+          "name": "unreadable-entry",
+          "type": "Unreadable",
+          "doc": "An item under Prompts that starts as an entry, with a box, and is in no known form: an unknown box, or text after the type other than `(processing)`. It is kept as written, with everything nested in it, and reported by std.unreadableEntry. An item without a box, such as a prompt's own list item, is matched by no rule and kept as written.",
+          "within": [
+            "prompts"
+          ],
+          "line": "^\\[[^\\]]*\\].*$"
+        },
+        {
+          "name": "description",
+          "type": "Header",
+          "doc": "`Description: <text>` under the title.",
+          "within": [
+            "header"
+          ],
+          "line": "^Description:[ \\t]*(?<description>.*?)[ \\t]*$",
+          "caseInsensitive": true,
+          "attributes": {
+            "description": {
+              "group": "description",
+              "empty": "keep"
+            }
+          },
+          "insert": {
+            "place": "end",
+            "container": "header",
+            "emit": "Description: {description}"
+          }
+        },
+        {
+          "name": "target",
+          "type": "Header",
+          "doc": "`Target: <the AI or agent>` under the title.",
+          "within": [
+            "header"
+          ],
+          "line": "^Target:[ \\t]*(?<target>.*?)[ \\t]*$",
+          "caseInsensitive": true,
+          "attributes": {
+            "target": {
+              "group": "target",
+              "empty": "keep"
+            }
+          },
+          "insert": {
+            "place": "end",
+            "container": "header",
+            "emit": "Target: {target}"
+          }
+        },
+        {
+          "name": "preamble",
+          "type": "Header",
+          "doc": "`Preamble: <first line>` under the title, its further lines indented under it.",
+          "within": [
+            "header"
+          ],
+          "line": "^Preamble:[ \\t]*(?<first>.*?)[ \\t]*$",
+          "caseInsensitive": true,
+          "attributes": {
+            "preamble": {
+              "group": "first",
+              "empty": "keep"
+            }
+          },
+          "insert": {
+            "place": "end",
+            "container": "header",
+            "emit": "Preamble: {preamble}"
+          }
+        }
+      ],
+      "template": {
+        "text": "<!-- ded: 0.2 designer: etalii/prompt-queue -->\n# {base}\n\n<!-- Each item under Prompts is one prompt to give an AI: [ ] prepared, [ ] with (processing) after its type being processed, [x] processed. Its type is the bold text after the box, its prompt the lines indented under it. Leave line 1 as it is. -->\n\n## Prompts\n",
+        "doc": "A new queue, with LF: the envelope, the title, the legend for agents and people who read the file elsewhere, and the empty Prompts."
+      }
+    }
+  }
+}

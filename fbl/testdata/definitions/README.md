@@ -4,7 +4,7 @@ Every binding a tool definition under etalii.adp's `definitions/` names, with th
 
 | | |
 | --- | --- |
-| etalii.adp | [`definitions/`](https://github.com/etalii-adp/etalii.adp/tree/4b3e4c32df13b00867dc995fe94de78c496b68d7/definitions), commit `4b3e4c32df13b00867dc995fe94de78c496b68d7` |
+| etalii.adp | [`definitions/`](https://github.com/etalii-adp/etalii.adp/tree/93afc64ad5a02074308fea1d1126a02651f857fe/definitions), commit `93afc64ad5a02074308fea1d1126a02651f857fe` |
 | etalii.adp.ide.standalone | [`src/diagrams/`](https://github.com/etalii-adp/etalii.adp.ide.standalone/tree/967a6866644bfedf93b6a81bae27697e67f05579/src/diagrams), commit `967a6866644bfedf93b6a81bae27697e67f05579` |
 | Licence | Apache License 2.0 (`Apache-2.0`), Copyright © Peter Vrenken 2026. Third-party example data keeps the licence file vendored beside it in its source. |
 
@@ -19,6 +19,7 @@ These files are never edited here; `CorpusUnchangedTest` compares each with its 
 | etalii.adp | `definitions/designers/knowledge.fbl` | `xml` | `definitions/designers/knowledge.des` |
 | etalii.adp | `definitions/designers/knowledge.fbl` | `yaml` | `definitions/designers/knowledge.des` |
 | etalii.adp | `definitions/designers/post-incident-review.fbl` | `markdown` | `definitions/designers/post-incident-review.des` |
+| etalii.adp | `definitions/designers/prompt-queue.fbl` | `markdown` | `definitions/designers/prompt-queue.des` |
 | etalii.adp | `definitions/diagrams/agent-activity-diagram.fbl` | `aad` | `definitions/diagrams/agent-activity-diagram.dis` |
 | etalii.adp | `definitions/diagrams/openslo-slo.fbl` | `openslo` | `definitions/diagrams/openslo-slo.dis` |
 | etalii.adp | `definitions/diagrams/value-stream-map.fbl` | `vsm` | `definitions/diagrams/value-stream-map.dis` |
