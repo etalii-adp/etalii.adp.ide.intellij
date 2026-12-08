@@ -120,12 +120,12 @@ public final class BodyReading {
         return views;
     }
 
-    /** The values of the binding's resource capture (FBL §8.2) in document order: the resources the body holds. The list is the reading's own. */
     /** The resource the reading is of: the registration's header, else the first the body holds (FBL §8.2); null without a resource capture. */
     public String resource() {
         return resource != null ? resource : binding.registration().resourceCapture() != null ? options.resource() : null;
     }
 
+    /** The values of the binding's resource capture (FBL §8.2) in document order: the resources the body holds. The list is the reading's own. */
     public List<String> resources() {
         return resources;
     }
