@@ -21,9 +21,16 @@ import etalii.adp.fbl.text.Span;
  *     null for any other slot
  * @param wireFoldsCase (FBL 0.7 §5.2, map) whether {@code wire} matched its map's key ignoring the case of ASCII letters, as in a rule
  *     with {@code caseInsensitive}, so that a write keeps the case as written
+ * @param by (FBL 0.15 §4.9) the further slot of an attribute's {@code or} the value was read by, as an attribute binding of
+ *     its own, which writes it; null when the attribute's own slot read it
  */
 public record SlotRead(Object value, Span span, boolean present, boolean writable, String reason, Object node, List<Word> words, String quote, String wire,
-        boolean writtenScalar, String style, List<WordItem> items, boolean wireFoldsCase) {
+        boolean writtenScalar, String style, List<WordItem> items, boolean wireFoldsCase, etalii.adp.fbl.document.AttributeBinding by) {
+
+    public SlotRead(Object value, Span span, boolean present, boolean writable, String reason, Object node, List<Word> words, String quote, String wire,
+            boolean writtenScalar, String style, List<WordItem> items, boolean wireFoldsCase) {
+        this(value, span, present, writable, reason, node, words, quote, wire, writtenScalar, style, items, wireFoldsCase, null);
+    }
 
     public SlotRead(Object value, Span span, boolean present, boolean writable, String reason, Object node, List<Word> words, String quote, String wire,
             boolean writtenScalar, String style, List<WordItem> items) {
@@ -50,27 +57,27 @@ public record SlotRead(Object value, Span span, boolean present, boolean writabl
     }
 
     public SlotRead withWritable(boolean value) {
-        return new SlotRead(this.value, span, present, value, reason, node, words, quote, wire, writtenScalar, style, items, wireFoldsCase);
+        return new SlotRead(this.value, span, present, value, reason, node, words, quote, wire, writtenScalar, style, items, wireFoldsCase, by);
     }
 
     public SlotRead withReason(String value) {
-        return new SlotRead(this.value, span, present, writable, value, node, words, quote, wire, writtenScalar, style, items, wireFoldsCase);
+        return new SlotRead(this.value, span, present, writable, value, node, words, quote, wire, writtenScalar, style, items, wireFoldsCase, by);
     }
 
     public SlotRead withNode(Object value) {
-        return new SlotRead(this.value, span, present, writable, reason, value, words, quote, wire, writtenScalar, style, items, wireFoldsCase);
+        return new SlotRead(this.value, span, present, writable, reason, value, words, quote, wire, writtenScalar, style, items, wireFoldsCase, by);
     }
 
     public SlotRead withWords(List<Word> value) {
-        return new SlotRead(this.value, span, present, writable, reason, node, value, quote, wire, writtenScalar, style, items, wireFoldsCase);
+        return new SlotRead(this.value, span, present, writable, reason, node, value, quote, wire, writtenScalar, style, items, wireFoldsCase, by);
     }
 
     public SlotRead withQuote(String value) {
-        return new SlotRead(this.value, span, present, writable, reason, node, words, value, wire, writtenScalar, style, items, wireFoldsCase);
+        return new SlotRead(this.value, span, present, writable, reason, node, words, value, wire, writtenScalar, style, items, wireFoldsCase, by);
     }
 
     public SlotRead withWritten(boolean scalar, String styleName) {
-        return new SlotRead(this.value, span, present, writable, reason, node, words, quote, wire, scalar, styleName, items, wireFoldsCase);
+        return new SlotRead(this.value, span, present, writable, reason, node, words, quote, wire, scalar, styleName, items, wireFoldsCase, by);
     }
 
     /** The value as its author wrote it (FBL 0.5 §4.1.5): a written scalar's text, else the value as text. */
@@ -79,14 +86,18 @@ public record SlotRead(Object value, Span span, boolean present, boolean writabl
     }
 
     public SlotRead withWire(String value) {
-        return new SlotRead(this.value, span, present, writable, reason, node, words, quote, value, writtenScalar, style, items, wireFoldsCase);
+        return new SlotRead(this.value, span, present, writable, reason, node, words, quote, value, writtenScalar, style, items, wireFoldsCase, by);
     }
 
     public SlotRead withItems(List<WordItem> value) {
-        return new SlotRead(this.value, span, present, writable, reason, node, words, quote, wire, writtenScalar, style, value, wireFoldsCase);
+        return new SlotRead(this.value, span, present, writable, reason, node, words, quote, wire, writtenScalar, style, value, wireFoldsCase, by);
+    }
+
+    public SlotRead withBy(etalii.adp.fbl.document.AttributeBinding value) {
+        return new SlotRead(this.value, span, present, writable, reason, node, words, quote, wire, writtenScalar, style, items, wireFoldsCase, value);
     }
 
     public SlotRead withWireFoldsCase(boolean value) {
-        return new SlotRead(this.value, span, present, writable, reason, node, words, quote, wire, writtenScalar, style, items, value);
+        return new SlotRead(this.value, span, present, writable, reason, node, words, quote, wire, writtenScalar, style, items, value, by);
     }
 }

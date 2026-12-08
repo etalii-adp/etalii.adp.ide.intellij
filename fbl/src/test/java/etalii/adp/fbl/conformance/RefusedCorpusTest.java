@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -13,8 +14,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import etalii.adp.fbl.document.AttributeTypeChecks;
+import etalii.adp.fbl.document.FblBinding;
 import etalii.adp.fbl.document.FblDocumentLoader;
+import etalii.adp.fbl.document.Problem;
 import etalii.adp.fbl.document.ProblemSeverity;
+import etalii.adp.fbl.support.CausalLoopTypes;
 import etalii.adp.fbl.support.Corpus;
 
 /**
@@ -43,7 +48,17 @@ class RefusedCorpusTest {
     @MethodSource("refused")
     void theBindingIsRefusedWhenItIsLoaded(String name) {
         FblDocumentLoader.Loaded loaded = FblDocumentLoader.load(Corpus.conformance().resolve("refused").resolve(name));
+        List<Problem> problems = new ArrayList<>(loaded.problems());
+        // FBL 0.11 to 0.18 section 14.1, step 6: what the tool type declares of an attribute is the host's to tell.
+        if (loaded.document() != null) {
+            for (FblBinding binding : loaded.document().bindings().values()) {
+                if (binding.claims().origins().contains(CausalLoopTypes.ORIGIN)) {
+                    problems.addAll(AttributeTypeChecks.checkManyAttributes(binding, CausalLoopTypes::many));
+                    problems.addAll(AttributeTypeChecks.checkFlagAttributes(binding, CausalLoopTypes::flag));
+                }
+            }
+        }
 
-        assertTrue(loaded.problems().stream().anyMatch(p -> p.severity() == ProblemSeverity.ERROR), () -> name + " loads without an error: " + loaded.problems());
+        assertTrue(problems.stream().anyMatch(p -> p.severity() == ProblemSeverity.ERROR), () -> name + " loads without an error: " + problems);
     }
 }

@@ -47,6 +47,7 @@ import etalii.adp.fbl.document.FblBinding;
 import etalii.adp.fbl.document.FblDocumentLoader;
 import etalii.adp.fbl.document.ProblemSeverity;
 import etalii.adp.fbl.document.Rule;
+import etalii.adp.fbl.history.IdentifiedBody;
 import etalii.adp.fbl.history.OpenBody;
 import etalii.adp.fbl.history.UndoResult;
 import etalii.adp.fbl.plan.ChangePosition;
@@ -55,6 +56,7 @@ import etalii.adp.fbl.plan.PlanResult;
 import etalii.adp.fbl.plan.SettingPosition;
 import etalii.adp.fbl.registration.BodyLocation;
 import etalii.adp.fbl.registration.BodyLocator;
+import etalii.adp.fbl.registration.LegacySidecar;
 import etalii.adp.fbl.registration.OpenRegistration;
 import etalii.adp.fbl.registration.RegistrationDocument;
 import etalii.adp.fbl.routing.FolderReading;
@@ -415,7 +417,7 @@ class ConformanceFixturesTest {
         return values;
     }
 
-    /** A fixture's value as the model holds it: text, a whole number, a number, a boolean, a list of these, or null. */
+    /** A fixture's value as the model holds it: text, a whole number, a number, a boolean, a list of these, a structured value (FBL 0.12 §5.2) of these by name, or null. */
     private static Object value(JsonElement value) {
         if (value.isJsonPrimitive()) {
             JsonPrimitive primitive = value.getAsJsonPrimitive();
@@ -438,6 +440,13 @@ class ConformanceFixturesTest {
                 items.add(value(item));
             }
             return items;
+        }
+        if (value.isJsonObject()) {
+            Map<String, Object> record = new LinkedHashMap<>();
+            for (Map.Entry<String, JsonElement> member : value.getAsJsonObject().entrySet()) {
+                record.put(member.getKey(), value(member.getValue()));
+            }
+            return record;
         }
         return null;
     }
@@ -557,11 +566,20 @@ class ConformanceFixturesTest {
      */
     private static final class Subject {
 
-        /** Which file a step wrote: the input, or the body a registration opens. */
-        private enum Written { INPUT, BODY }
+        /** Which file a step wrote: the input, the body a registration opens, or the legacy layout it keeps positions in. */
+        private enum Written { INPUT, BODY, SIDECAR }
 
         /** The body read: the input, or the one a registration opens; null for a registration that opens none. */
         private final OpenBody body;
+
+        /**
+         * The body with the legacy identities its ids are read from (FBL 0.12 §8.6, §8.7), when there are any: a model edit
+         * of the body writes the entries it changes there in the same edit, and its undo takes both back.
+         */
+        private IdentifiedBody identified;
+
+        /** The path of the legacy identities, relative to the folder, as expectFiles and a step's splices name it. */
+        private String identitiesName;
 
         /** Null for a body. */
         private final OpenRegistration registration;
@@ -582,6 +600,15 @@ class ConformanceFixturesTest {
 
         /** The reading of a folder subject, which opens no body (FBL §10.3); null otherwise. */
         private FblModel folderReading;
+
+        /**
+         * The legacy layout the registration's positions are kept in (FBL §8.7): the binding's {@code legacyLayout} beside
+         * the body, when the registration has no {@code layout:} block and the file exists; null otherwise.
+         */
+        private LegacySidecar sidecar;
+
+        /** The path of the legacy layout, relative to the folder, as a step's splices name it in {@code file}. */
+        private String sidecarName;
 
         private Subject(OpenBody body, OpenRegistration registration, String bodyName, Path folder, List<Finding> registrationFindings) {
             this.body = body;
@@ -626,16 +653,45 @@ class ConformanceFixturesTest {
                 return new Subject(null, registration, null, folder, List.of());
             }
             String origin = binding.claims().origins().contains(document.origin()) ? document.origin() : null;
-            FblOptions options = options(binding, bodyName, knowledge).withOrigin(origin).withResource(document.resource()).withIdentities(document.identityMap());
-            OpenBody body = OpenBody.open(Corpus.bytes(folder.resolve(bodyName)), binding, options);
+            FblOptions options = options(binding, bodyName, knowledge).withOrigin(origin).withResource(document.resource()).withIdentities(document.identityMap())
+                    .withView(document.view());
+            // Without the registration's identities block, the legacy identities file beside the body (FBL 0.12 §8.7).
+            LegacySidecar identities = null;
+            String identitiesName = null;
+            String legacy = binding.forOrigin(origin).registration().legacyIdentities();
+            if (legacy != null && document.identities() == null) {
+                Path identitiesPath = LegacySidecar.pathFor(legacy, folder.resolve(bodyName));
+                if (Files.isRegularFile(identitiesPath)) {
+                    identities = LegacySidecar.open(Corpus.bytes(identitiesPath));
+                    identitiesName = folder.toAbsolutePath().normalize().relativize(identitiesPath).toString().replace('\\', '/');
+                }
+            }
+            IdentifiedBody identified = identities == null ? null : IdentifiedBody.open(Corpus.bytes(folder.resolve(bodyName)), binding, options, identities);
+            OpenBody body = identified != null ? identified.body() : OpenBody.open(Corpus.bytes(folder.resolve(bodyName)), binding, options);
             Set<String> ids = body.model().elements().stream().map(FblElement::id).collect(Collectors.toSet());
             registration.setKnownIds(ids);
+            registration.setShowsNoView(body.model().showsNoView(document.view()));
             List<Finding> findings = new ArrayList<>(document.unknownHeaders(binding.registration().headers(), name));
             findings.addAll(registration.findings(name));
             if (binding.forOrigin(origin).registration().resourceCapture() != null) {
                 findings.addAll(document.missingResource(body.model().resources(), name));
             }
-            return new Subject(body, registration, bodyName, folder, findings);
+            Subject subject = new Subject(body, registration, bodyName, folder, findings);
+            subject.identified = identified;
+            subject.identitiesName = identitiesName;
+            if (identities != null) {
+                findings.addAll(identities.identityFindings(IdentifiedBody.kinds(binding), identitiesName));
+            }
+            String pattern = binding.forOrigin(origin).registration().legacyLayout();
+            if (pattern != null && document.layout() == null) {
+                Path sidecarPath = LegacySidecar.pathFor(pattern, folder.resolve(bodyName));
+                if (Files.isRegularFile(sidecarPath)) {
+                    subject.sidecar = LegacySidecar.open(Corpus.bytes(sidecarPath));
+                    subject.sidecarName = folder.toAbsolutePath().normalize().relativize(sidecarPath).toString().replace('\\', '/');
+                    findings.addAll(subject.sidecar.findings(body.model().selectedView(), ids, subject.sidecarName));
+                }
+            }
+            return subject;
         }
 
         /** Whether the input is a registration that opened its body, whose model edits go to that body. */
@@ -643,9 +699,17 @@ class ConformanceFixturesTest {
             return registration != null && body != null;
         }
 
-        /** The file a change writes: the body a registration opens for a model change, else the input. */
+        /** The file a change writes: the body a registration opens for a model change, the legacy layout for a placement while it is kept there, else the input. */
         private Written target(ModelChange change) {
-            return opensItsBody() && !(change instanceof ModelChange.Place || change instanceof ModelChange.Identify || change instanceof ModelChange.Setting) ? Written.BODY : Written.INPUT;
+            if (opensItsBody() && !(change instanceof ModelChange.Place || change instanceof ModelChange.Identify || change instanceof ModelChange.Setting)) {
+                return Written.BODY;
+            }
+            return sidecar != null && change instanceof ModelChange.Place && !registration.showsNoView() ? Written.SIDECAR : Written.INPUT;
+        }
+
+        /** The ids of the body's reading, which a legacy layout's keys are matched with (FBL 0.11 §8.7). */
+        private Set<String> ids() {
+            return body.model().elements().stream().map(FblElement::id).collect(Collectors.toSet());
         }
 
         /** That every splice a step lists names the file the step writes (FBL 0.10 §15.3): the body a registration opens by its file, the input by none. */
@@ -654,11 +718,13 @@ class ConformanceFixturesTest {
                     : step.has("redo") && step.get("redo").getAsBoolean() ? (undone.isEmpty() ? Written.INPUT : undone.peek())
                     : step.has("edit") && step.get("edit").isJsonArray() ? (opensItsBody() ? Written.BODY : Written.INPUT)
                     : step.has("edit") ? target(readChange(step.getAsJsonObject("edit"), model())) : Written.INPUT;
-            String expected = writes == Written.BODY ? bodyName : null;
+            String expected = writes == Written.BODY ? bodyName : writes == Written.SIDECAR ? sidecarName : null;
+            // A model edit of a body with legacy identities writes the entries it changes there too, after the body's splices (FBL 0.12 §8.6).
+            String alongside = writes == Written.BODY && identified != null ? identitiesName : null;
             for (JsonElement splice : property(step, "splices").getAsJsonArray()) {
                 JsonObject object = splice.getAsJsonObject();
                 String file = object.has("file") ? object.get("file").getAsString() : null;
-                assertTrue(Objects.equals(file, expected), () -> label + ": a splice names the file '" + file + "', where the step writes "
+                assertTrue(Objects.equals(file, expected) || (alongside != null && alongside.equals(file)), () -> label + ": a splice names the file '" + file + "', where the step writes "
                         + (expected == null ? "the input" : "'" + expected + "'") + ".");
             }
         }
@@ -667,7 +733,9 @@ class ConformanceFixturesTest {
         void assertFiles(JsonObject files, String label) {
             for (Map.Entry<String, JsonElement> file : files.entrySet()) {
                 Path path = folder.resolve(file.getKey()).toAbsolutePath().normalize();
-                byte[] actual = bodyName != null && path.equals(folder.resolve(bodyName).toAbsolutePath().normalize()) ? body.bytes() : null;
+                byte[] actual = bodyName != null && path.equals(folder.resolve(bodyName).toAbsolutePath().normalize()) ? body.bytes()
+                        : sidecarName != null && path.equals(folder.resolve(sidecarName).toAbsolutePath().normalize()) ? sidecar.bytes()
+                        : identitiesName != null && path.equals(folder.resolve(identitiesName).toAbsolutePath().normalize()) ? identified.identities().bytes() : null;
                 assertTrue(actual != null, () -> label + ": expectFiles names '" + file.getKey() + "', which is no file beside the input that it opens.");
                 String expected = file.getValue().getAsString();
                 assertTrue(Arrays.equals(expected.getBytes(UTF_8), actual),
@@ -735,12 +803,17 @@ class ConformanceFixturesTest {
             ModelChange change = withDefaults(original);
             Written written = registration == null ? Written.INPUT : target(change);
             PlanResult result;
-            if (written == Written.BODY || registration == null) {
+            if (written == Written.BODY && identified != null) {
+                result = both(identified.change(change));
+            } else if (written == Written.BODY || registration == null) {
                 if (change instanceof ModelChange.Remove remove && !unsets(remove.id()).isEmpty()) {
                     result = removeWith(remove, unsets(remove.id()));
                 } else {
                     result = body.change(change);
                 }
+            } else if (written == Written.SIDECAR) {
+                ModelChange.Place place = (ModelChange.Place) change;
+                result = sidecar.change(file -> file.planPlace(body.model().selectedView(), place.id(), place.x(), place.y(), ids()));
             } else {
                 result = registration.change(change);
             }
@@ -806,16 +879,38 @@ class ConformanceFixturesTest {
         }
 
 
+        /** An edit of a body with legacy identities as one list: the body's splices, then those of the identities file. */
+        private static PlanResult both(IdentifiedBody.IdentifiedEdit edit) {
+            if (!(edit.body() instanceof PlanResult.Planned planned)) {
+                return edit.body();
+            }
+            List<Splice> splices = new ArrayList<>(planned.edit().splices());
+            splices.addAll(edit.identities().splices());
+            return new PlanResult.Planned(new Edit(splices));
+        }
+
         List<Splice> undo(String label) {
             Written written = done.isEmpty() ? Written.INPUT : done.pop();
             undone.push(written);
-            return done(written == Written.BODY || registration == null ? body.undo(null) : registration.undo(null), label);
+            if (written == Written.BODY && identified != null) {
+                IdentifiedBody.IdentifiedUndo result = identified.undo();
+                List<Splice> splices = new ArrayList<>(done(result.body(), label));
+                splices.addAll(result.identities());
+                return splices;
+            }
+            return done(written == Written.BODY || registration == null ? body.undo(null) : written == Written.SIDECAR ? sidecar.undo() : registration.undo(null), label);
         }
 
         List<Splice> redo(String label) {
             Written written = undone.isEmpty() ? Written.INPUT : undone.pop();
             done.push(written);
-            return done(written == Written.BODY || registration == null ? body.redo(null) : registration.redo(null), label);
+            if (written == Written.BODY && identified != null) {
+                IdentifiedBody.IdentifiedUndo result = identified.redo();
+                List<Splice> splices = new ArrayList<>(done(result.body(), label));
+                splices.addAll(result.identities());
+                return splices;
+            }
+            return done(written == Written.BODY || registration == null ? body.redo(null) : written == Written.SIDECAR ? sidecar.redo() : registration.redo(null), label);
         }
 
         static List<Splice> done(UndoResult result, String label) {

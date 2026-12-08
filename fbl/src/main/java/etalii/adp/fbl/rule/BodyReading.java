@@ -23,6 +23,7 @@ import etalii.adp.fbl.SourceLocation;
 import etalii.adp.fbl.document.AttributeBinding;
 import etalii.adp.fbl.document.BlockRule;
 import etalii.adp.fbl.document.Family;
+import etalii.adp.fbl.document.IdBinding;
 import etalii.adp.fbl.document.FblBinding;
 import etalii.adp.fbl.document.HeaderSettings;
 import etalii.adp.fbl.document.ParentBinding;
@@ -36,6 +37,7 @@ import etalii.adp.fbl.expression.CelException;
 import etalii.adp.fbl.expression.CelMap;
 import etalii.adp.fbl.expression.CelProgram;
 import etalii.adp.fbl.family.bullets.BulletsFamily;
+import etalii.adp.fbl.family.grammar.GrammarFamily;
 import etalii.adp.fbl.family.json.JsonFamily;
 import etalii.adp.fbl.family.json.JsonValue;
 import etalii.adp.fbl.family.lines.LinesFamily;
@@ -62,6 +64,9 @@ public final class BodyReading {
     private final FamilyReader family;
     private final List<ReadElement> elements = new ArrayList<>();
     private final List<FblView> views = new ArrayList<>();
+    // The entry of the view the reading shows (FBL 0.11 §4.9), and its name; null when it shows none.
+    private Entry selectedView;
+    private String selectedViewName;
     private final List<String> resources = new ArrayList<>();
     private Unreadable unreadable;
 
@@ -174,6 +179,7 @@ public final class BodyReading {
             case JSON -> new JsonFamily(text, binding, options);
             case XML -> new XmlFamily(text, binding, options);
             case BULLETS -> new BulletsFamily(text, binding, options);
+            case GRAMMAR -> new GrammarFamily(text, binding, options);
         };
     }
 
@@ -254,6 +260,81 @@ public final class BodyReading {
 
     // ---- claiming entries (FBL §5.1) ----
 
+    private record ViewEntry(FblView view, Entry entry, BlockRule block) {
+    }
+
+    /**
+     * The views of a grammar body (FBL 0.11 §4.9, §9.3): each entry of a block rule with a {@code view} slot, named by the
+     * slot's value, and the one the reading shows: the one the registration's {@code view} header names, ignoring the case of
+     * ASCII letters, else the first in document order of the blocks whose {@code origins} admit the reading's origin, or of
+     * every view block when none has {@code origins}. A header that names no view selects none.
+     */
+    private void readViews() {
+        List<ViewEntry> found = new ArrayList<>();
+        for (BlockRule block : binding.blocks()) {
+            if (block.viewSlot() == null) {
+                continue;
+            }
+            for (Candidate candidate : family.blockCandidates(block)) {
+                String name = viewName(candidate, block.viewSlot());
+                if (name != null) {
+                    Entry entry = candidate.entry();
+                    found.add(new ViewEntry(new FblView(name, block.name(), entry.own(), text.position(entry.own().start()).line()), entry, block));
+                }
+            }
+        }
+        if (found.isEmpty()) {
+            return;
+        }
+        found.sort(java.util.Comparator.comparingInt(view -> view.entry().own().start()));
+        for (ViewEntry view : found) {
+            views.add(view.view());
+        }
+        boolean anyOrigins = found.stream().anyMatch(view -> view.block().origins() != null);
+        List<ViewEntry> ofOrigin = anyOrigins
+                ? found.stream().filter(view -> view.block().origins() != null && options.origin() != null && view.block().origins().contains(options.origin())).toList()
+                : found;
+        String header = options.view();
+        ViewEntry selected = null;
+        if (header != null) {
+            for (ViewEntry view : found) {
+                if (NewText.lowerAscii(view.view().name()).equals(NewText.lowerAscii(header))) {
+                    selected = view;
+                    break;
+                }
+            }
+        } else if (!ofOrigin.isEmpty()) {
+            selected = ofOrigin.get(0);
+        }
+        selectedView = selected == null ? null : selected.entry();
+        selectedViewName = selected == null ? null : selected.view().name();
+    }
+
+    /** The name a view's slot gives it: the value of its {@code {node}} slot, or of its {@code {value}} expression; null when it gives none. */
+    private String viewName(Candidate candidate, Slot slot) {
+        if (slot.value() != null) {
+            Evaluation evaluation = evaluate(slot.value(), candidate);
+            return evaluation.problem() == null && evaluation.value() != null ? NewText.plain(evaluation.value(), null) : null;
+        }
+        SlotRead read = family.read(candidate, slot);
+        return read.present() && read.value() != null ? NewText.plain(read.value(), null) : null;
+    }
+
+    /** Whether {@code entry} is the entry of the view the reading shows, or inside it (FBL 0.11 §4.9). */
+    private boolean inSelectedView(Entry entry) {
+        for (Entry at = entry; at != null; at = at.parent()) {
+            if (at == selectedView) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The name of the view the reading shows (FBL 0.11 §4.9), or null when it shows none. */
+    public String selectedViewName() {
+        return selectedViewName;
+    }
+
     private void claim() {
         Map<Entry, List<Candidate>> offered = new HashMap<>();
         for (BlockRule block : binding.blocks()) {
@@ -266,6 +347,7 @@ public final class BodyReading {
                 offer(offered, candidate);
             }
         }
+        readViews();
         for (Entry entry : family.entries()) {
             List<Candidate> candidates = offered.get(entry);
             if (candidates == null) {
@@ -283,6 +365,9 @@ public final class BodyReading {
                 Rule rule = candidate.rule();
                 if (rule != null) {
                     if (!selectedResource(candidate)) {
+                        continue;
+                    }
+                    if (rule.selectedView() && !inSelectedView(entry)) {
                         continue;
                     }
                     if (rule.when() != null) {
@@ -636,7 +721,19 @@ public final class BodyReading {
             }
             return own;
         }
-        return family.read(candidate, slot);
+        SlotRead first = family.read(candidate, slot);
+        if (first.present() || !(slot instanceof AttributeBinding binding) || binding.grammar() == null || binding.grammar().or().isEmpty()) {
+            return first;
+        }
+        for (Slot further : binding.grammar().or()) {
+            // FBL 0.15 §4.9 (Further slots): the first slot present is the value, written as that slot writes.
+            AttributeBinding by = binding.further(further);
+            SlotRead other = readSlotUnchecked(candidate, by, element);
+            if (other.present()) {
+                return other.withBy(by);
+            }
+        }
+        return first;
     }
 
     /** The attribute's own slot, never its secondary: where a write of the attribute goes (FBL 0.10 §5.2). */
@@ -680,6 +777,12 @@ public final class BodyReading {
             element.setPositionInSlot(position);
             slots.put(slot, position + 1);
         }
+        Map<String, Integer> holders = new HashMap<>();
+        for (ReadElement element : elements) {
+            if (!element.isRelation()) {
+                identityKeyOf(element, holders);
+            }
+        }
         for (ReadElement element : elements) {
             if (!element.isRelation()) {
                 assignId(element);
@@ -704,6 +807,11 @@ public final class BodyReading {
         for (ReadElement relation : dangling) {
             elements.remove(relation);
             byEntry.remove(relation.entry());
+        }
+        for (ReadElement relation : elements) {
+            if (relation.isRelation()) {
+                identityKeyOf(relation, holders);
+            }
         }
         for (ReadElement relation : elements) {
             if (!relation.isRelation()) {
@@ -746,15 +854,13 @@ public final class BodyReading {
             element.setId(placeId(element));
             return;
         }
-        if (rule.id() != null && rule.id().sidecarKey() != null) {
-            Object key = evaluate(rule.id().sidecarKey(), element.candidate()).value();
-            if (key != null) {
-                String stored = options.identities().get(NewText.plain(key, null));
-                if (stored != null) {
-                    element.setId(stored);
-                    element.setIdStored(true);
-                    return;
-                }
+        if (element.identityKey() != null) {
+            String kind = rule.id().sidecarKind();
+            String stored = options.identities().get(kind != null ? kind + ":" + element.identityKey() : element.identityKey());
+            if (stored != null) {
+                element.setId(stored);
+                element.setIdStored(true);
+                return;
             }
         }
         IdRequest request = new IdRequest(rule.name(), rule.type(), element.attributes(),
@@ -766,6 +872,29 @@ public final class BodyReading {
                 element.positionInSlot());
         String derived = options.deriveId() != null ? options.deriveId().apply(request) : null;
         element.setId(derived != null ? derived : placeId(element));
+    }
+
+    /**
+     * The key the element's id is kept under (FBL §5.3, 0.12 §8.6): its rule's {@code sidecar.key}; with {@code ordinal},
+     * each later holder of one key in the rule's kind, or in the binding without one, counted in document order, followed
+     * by the ordinal with {@code {n}} replaced by its place, 2 for the second. The relations follow the elements, as they
+     * are read.
+     */
+    private void identityKeyOf(ReadElement element, Map<String, Integer> holders) {
+        IdBinding id = element.rule().id();
+        if (id == null || id.sidecarKey() == null) {
+            return;
+        }
+        Object value = evaluate(id.sidecarKey(), element.candidate()).value();
+        if (value == null) {
+            return;
+        }
+        String key = NewText.plain(value, null);
+        // The kind and the key, apart: U+0000 is in no kind.
+        String counted = (id.sidecarKind() == null ? "" : id.sidecarKind()) + "\u0000" + key;
+        int holder = holders.getOrDefault(counted, 0) + 1;
+        holders.put(counted, holder);
+        element.setIdentityKey(holder > 1 && id.sidecarOrdinal() != null ? key + id.sidecarOrdinal().replace("{n}", Integer.toString(holder)) : key);
     }
 
     private static String placeId(ReadElement element) {
@@ -861,7 +990,14 @@ public final class BodyReading {
     /** The element a reference names by {@code key}, or null. */
     public ReadElement referencedBy(ReferenceBinding reference, String key) {
         for (ReadElement element : elements) {
-            if (reference.to().contains(element.rule().name()) && NewText.plain(element.attributes().get(reference.by()), null).equals(key)) {
+            if (!reference.to().contains(element.rule().name())) {
+                continue;
+            }
+            // `by: "id"` names an entry by the id its rule stores with `id.from` (FBL 5.2): `id` is never an attribute's
+            // name, since DISL reserves it, so there is no attribute to read.
+            String named = "id".equals(reference.by()) && !element.attributes().containsKey("id") ? (element.idStored() ? element.id() : null)
+                    : NewText.plain(element.attributes().get(reference.by()), null);
+            if (key.equals(named)) {
                 return element;
             }
         }
@@ -886,9 +1022,11 @@ public final class BodyReading {
                     e.targetElement() != null ? e.targetElement().id() : null,
                     e.entry().own(),
                     e.line(),
-                    e.rule().id() != null && e.rule().id().from() != null && e.idRead() != null && e.idRead().present() ? e.idRead().written() : null));
+                    e.rule().id() != null && e.rule().id().from() != null && e.idRead() != null && e.idRead().present() ? e.idRead().written() : null,
+                    e.identityKey() != null ? e.rule().id().sidecarKind() : null,
+                    e.identityKey()));
         }
         String documentId = binding.documentId() != null && unreadable == null ? family.documentId(binding.documentId()) : null;
-        return new FblModel(model, findings, unreadable != null, views, resources, documentId);
+        return new FblModel(model, findings, unreadable != null, views, resources, documentId, selectedViewName);
     }
 }

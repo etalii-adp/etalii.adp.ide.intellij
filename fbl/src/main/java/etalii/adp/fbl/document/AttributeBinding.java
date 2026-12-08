@@ -61,7 +61,7 @@ public final class AttributeBinding extends Slot {
             String style, ReferenceBinding reference, Map<String, String> map, Slot override, boolean htmlParagraphs, CreateChild create, String readOnly,
             ScalarReading scalar, Refusals refusals, Slot secondary) {
         super(slot.key(), slot.xmlAttribute(), slot.text(), slot.child(), slot.group(), slot.parent(), slot.capture(), slot.value(), slot.word(), slot.flag(),
-                slot.continuation());
+                slot.continuation(), slot.grammar());
         this.empty = empty;
         this.absent = Collections.unmodifiableMap(new LinkedHashMap<>(absent));
         this.defaultValue = defaultValue;
@@ -77,6 +77,21 @@ public final class AttributeBinding extends Slot {
         this.scalar = scalar;
         this.refusals = refusals == null ? Refusals.NONE : refusals;
         this.secondary = secondary;
+    }
+
+    /**
+     * A further slot of this binding (FBL 0.15 §4.9) as an attribute binding of its own: the place, its {@code match},
+     * {@code escape}, {@code split} and {@code items} the further slot's, every other option this binding's.
+     */
+    public AttributeBinding further(Slot further) {
+        GrammarSlot own = grammar();
+        GrammarSlot by = further.grammar();
+        GrammarSlot grammar = new GrammarSlot(further.node(), by == null ? null : by.match(), by == null ? null : by.escape(), own == null ? null : own.holds(),
+                by == null ? null : by.split(), own == null ? null : own.separator(), by == null ? null : by.items(), null, null);
+        Slot slot = new Slot(further.key(), further.xmlAttribute(), further.text(), further.child(), further.group(), further.parent(), further.capture(),
+                further.value(), further.word(), further.flag(), further.continuation(), grammar);
+        return new AttributeBinding(slot, empty, absent, defaultValue, decimals, keepTimePrecision, style, reference, map, null, htmlParagraphs, create, readOnly,
+                scalar, refusals, null);
     }
 
     /** A binding that is only its slot, every option at its default. */

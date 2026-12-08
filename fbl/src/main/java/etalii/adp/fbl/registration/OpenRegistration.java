@@ -37,6 +37,7 @@ public final class OpenRegistration extends SplicedFile {
     private RegistrationDocument document;
     private Set<String> knownIds;
     private Predicate<String> isEphemeral;
+    private boolean showsNoView;
     private Set<String> knownKeys;
     private Function<String, List<BlockMember>> absentMembers = block -> null;
 
@@ -91,6 +92,15 @@ public final class OpenRegistration extends SplicedFile {
         isEphemeral = value;
     }
 
+    /** Whether the reading of the body shows no view, its registration's {@code view} header naming none (FBL 0.11 §9.3): a placement is then refused. */
+    public boolean showsNoView() {
+        return showsNoView;
+    }
+
+    public void setShowsNoView(boolean value) {
+        showsNoView = value;
+    }
+
     /** The natural keys the reading has, when known; else null: an {@code identities} entry for any other key is stale (FBL §8.6). */
     public Set<String> knownKeys() {
         return knownKeys;
@@ -125,6 +135,8 @@ public final class OpenRegistration extends SplicedFile {
         switch (change) {
             case ModelChange.Save _:
                 return new PlanResult.Planned(Edit.EMPTY);
+            case ModelChange.Place _ when showsNoView:
+                return new PlanResult.Refused("This view is not in the document, so its positions cannot be stored.");
             case ModelChange.Place place:
                 if (isEphemeral != null && isEphemeral.test(place.id())) {
                     return new PlanResult.Refused(

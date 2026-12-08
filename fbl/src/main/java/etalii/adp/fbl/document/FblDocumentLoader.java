@@ -9,6 +9,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import etalii.adp.fbl.family.grammar.BesideFiles;
+import etalii.adp.fbl.family.grammar.GrammarBuild;
 import etalii.adp.fbl.family.json.JsonMember;
 import etalii.adp.fbl.family.json.JsonParser;
 import etalii.adp.fbl.family.json.JsonSyntaxException;
@@ -102,6 +104,14 @@ public final class FblDocumentLoader {
             FblBinding binding = BindingReader.read(property.name(), property.value(), pointer, problems);
             if (binding != null) {
                 BindingChecker.check(binding, pointer, problems);
+                GrammarBody grammar = binding.body().grammar();
+                if (binding.body().family() == Family.GRAMMAR && grammar != null) {
+                    GrammarBuild built = GrammarBuild.build(grammar, BesideFiles.inFolder(folderOf(path)), pointer + "/body", problems);
+                    grammar.setBuilt(built);
+                    if (built != null) {
+                        GrammarChecks.checkSelectors(binding, built, pointer, problems);
+                    }
+                }
                 result.put(property.name(), binding);
             }
         }
@@ -110,6 +120,15 @@ public final class FblDocumentLoader {
             return new Loaded(problems, null);
         }
         return new Loaded(problems, new FblDocument(version, path, result));
+    }
+
+    /** The folder a document read from {@code path} sits in, where the files beside it are; null when it came from no file. */
+    private static Path folderOf(String path) {
+        if (path == null) {
+            return null;
+        }
+        Path parent = Path.of(path).toAbsolutePath().getParent();
+        return parent;
     }
 
     /** Resolves a binding reference, {@code doc.fbl#name} or {@code #name}, against {@code referrer} (FBL §2.3). */

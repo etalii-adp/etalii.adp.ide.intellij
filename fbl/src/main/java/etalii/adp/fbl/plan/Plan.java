@@ -62,6 +62,21 @@ public final class Plan {
         add(operation, span.start(), span.end(), text);
     }
 
+    /** A mark of the splices planned so far, for {@link #since} and {@link #discard}. */
+    public int mark() {
+        return splices.size();
+    }
+
+    /** The splices planned after {@code mark}, in planning order. */
+    public List<Splice> since(int mark) {
+        return List.copyOf(splices.subList(mark, splices.size()));
+    }
+
+    /** Forgets the splices planned after {@code mark}. */
+    public void discard(int mark) {
+        splices.subList(mark, splices.size()).clear();
+    }
+
     /** Whether a splice already replaces bytes overlapping {@code span}. */
     public boolean touches(Span span) {
         return splices.stream().anyMatch(s -> s.start() < span.end() && span.start() < s.end());

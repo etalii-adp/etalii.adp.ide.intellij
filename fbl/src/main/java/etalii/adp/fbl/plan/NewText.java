@@ -382,6 +382,11 @@ public final class NewText {
         return -1;
     }
 
+    /** A template's placeholders filled, its brackets literal: a {@code create.emit} (FBL 0.11 §6.3) has no optional segment. */
+    public static String fill(String template, Function<String, String> value) {
+        return renderPart(template, value);
+    }
+
     private static String renderPart(String part, Function<String, String> value) {
         StringBuilder output = new StringBuilder();
         int i = 0;

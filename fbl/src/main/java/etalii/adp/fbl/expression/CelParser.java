@@ -245,6 +245,68 @@ final class CelParser {
         return tokens.get(position++).text();
     }
 
+    /** The character a one-letter escape stands for (cel-spec, langdef); any other character stands for itself, as {@code \\} and the quotes do. */
+    private static char unescaped(char letter) {
+        return switch (letter) {
+            case 'a' -> '\u0007';
+            case 'b' -> '\b';
+            case 'f' -> '\f';
+            case 'n' -> '\n';
+            case 'r' -> '\r';
+            case 't' -> '\t';
+            case 'v' -> '\u000B';
+            default -> letter;
+        };
+    }
+
+    /**
+     * The code point of a numeric escape whose letter or first digit is at {@code at[0]} (cel-spec, langdef): x or X after a
+     * backslash and two hex digits, u and four, U and eight, or three octal digits; {@code at[0]} is left on
+     * its last character. Null for any other escape.
+     */
+    private static Integer escaped(String source, int[] at) {
+        int i = at[0];
+        char c = source.charAt(i);
+        int digits;
+        int radix;
+        int from;
+        if (c == 'x' || c == 'X') {
+            digits = 2;
+            radix = 16;
+            from = i + 1;
+        } else if (c == 'u') {
+            digits = 4;
+            radix = 16;
+            from = i + 1;
+        } else if (c == 'U') {
+            digits = 8;
+            radix = 16;
+            from = i + 1;
+        } else if (c >= '0' && c <= '3') {
+            digits = 3;
+            radix = 8;
+            from = i;
+        } else {
+            return null;
+        }
+        if (from + digits > source.length()) {
+            return null;
+        }
+        int code = 0;
+        for (int k = from; k < from + digits; k++) {
+            int digit = Character.digit(source.charAt(k), radix);
+            if (digit < 0 || source.charAt(k) > 0x7F) {
+                throw new CelException("The escape at " + (i - 1) + " of '" + source + "' is not complete.");
+            }
+            code = code * radix + digit;
+        }
+        if (code > 0x10FFFF || (code >= 0xD800 && code <= 0xDFFF)) {
+            throw new CelException("The escape at " + (i - 1) + " of '" + source + "' names no code point.");
+        }
+        at[0] = from + digits - 1;
+        return code;
+    }
+
     private static List<Token> tokenize(String source) {
         List<Token> tokens = new ArrayList<>();
         int i = 0;
@@ -289,12 +351,14 @@ final class CelParser {
                 while (i < source.length() && source.charAt(i) != c) {
                     if (source.charAt(i) == '\\' && i + 1 < source.length()) {
                         i++;
-                        builder.append(switch (source.charAt(i)) {
-                            case 'n' -> '\n';
-                            case 't' -> '\t';
-                            case 'r' -> '\r';
-                            default -> source.charAt(i);
-                        });
+                        int[] at = {i};
+                        Integer code = escaped(source, at);
+                        if (code != null) {
+                            builder.appendCodePoint(code);
+                            i = at[0];
+                        } else {
+                            builder.append(unescaped(source.charAt(i)));
+                        }
                     } else {
                         builder.append(source.charAt(i));
                     }

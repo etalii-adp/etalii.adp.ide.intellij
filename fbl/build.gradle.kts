@@ -16,6 +16,8 @@ tasks.withType<JavaCompile>().configureEach {
 
 // The FBL library imports nothing from the platform (HostFreeTest); the platform is here for the one test that runs on it.
 dependencies {
+    // The grammar family (FBL 0.9 §4.9) builds a binding's grammar into an LALR(1) parser with EtAlii.Lark's Java port.
+    implementation("net.etalii:etalii-lark:0.4.0")
     intellijPlatform {
         intellijIdea(providers.gradleProperty("platformVersion"))
         testFramework(TestFrameworkType.Platform)
