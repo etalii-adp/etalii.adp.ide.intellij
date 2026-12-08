@@ -28,9 +28,6 @@ import etalii.adp.fbl.support.FakePlugin;
 /** Templates (FBL §13). The counterparts of standalone's {@code Routing/Templates.Tests.cs}. */
 class TemplatesTest {
 
-    /** The templates the copied bindings declare for a declared reader, one for each origin: 11 when the corpus was copied. */
-    private static final int DECLARED_TEMPLATES = 11;
-
     static Stream<Arguments> declaredTemplates() {
         List<Arguments> data = new ArrayList<>();
         for (CorpusBindings.Named named : CorpusBindings.all()) {
@@ -42,8 +39,9 @@ class TemplatesTest {
                 data.add(Arguments.of(named.document(), binding.name() + "|" + origin));
             }
         }
-        // A broken enumeration fails here rather than passing on no template at all.
-        assertEquals(DECLARED_TEMPLATES, data.size(), "The templates the copied bindings declare");
+        // A broken enumeration fails here rather than passing on no template at all. The number grows as the library
+        // comes to load more of the corpus's bindings (etalii.adp spec 108), so only its absence is a failure.
+        assertFalse(data.isEmpty(), "The copied bindings declare no template");
         return data.stream();
     }
 
@@ -72,7 +70,9 @@ class TemplatesTest {
 
         assertTrue(skos.contains("ex:Animals_2 a skos:ConceptScheme ;\r\n"), skos);
         assertTrue(skos.contains("skos:prefLabel \"Animals 2\"@en"), skos);
-        assertTrue(rdf.contains("ex:Animals_2 rdfs:label \"Animals 2\" .\r\n"), rdf);
+        // RDF has no template of its own (since etalii.adp's w3c-turtle.fbl of FBL 0.10), so it gets the binding's text.
+        assertTrue(rdf.contains("ex:Animals_2 a ex:Resource ;\r\n"), rdf);
+        assertTrue(rdf.contains("rdfs:label \"Animals 2\" .\r\n"), rdf);
     }
 
     @ParameterizedTest

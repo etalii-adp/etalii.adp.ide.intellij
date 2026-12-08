@@ -22,7 +22,7 @@ import etalii.adp.fbl.support.Corpus;
  * The conformance corpus is the copy it was made as (spec 010, FR-015): every file has the digest
  * {@code SHA256SUMS} lists for it. A fixture states byte offsets, so a copy whose line endings
  * were converted, or that was edited here, no longer means what FBL published. The same holds of the
- * files of FBL 0.8 copied on their own, with a list of their own (etalii.adp spec 033).
+ * bindings and examples of ADP's tool definitions, copied beside it with a list of their own (etalii.adp spec 108).
  */
 class CorpusUnchangedTest {
 

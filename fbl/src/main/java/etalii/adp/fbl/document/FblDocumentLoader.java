@@ -82,8 +82,9 @@ public final class FblDocumentLoader {
             problems.add(new Problem("/fbl", ProblemSeverity.ERROR, "FBL " + version + " is not supported; this library reads FBL " + SUPPORTED_MAJOR + ".x."));
             return new Loaded(problems, null);
         }
-        if (minor > 1) {
-            problems.add(new Problem("/fbl", ProblemSeverity.WARNING, "FBL " + version + " is newer than 0.1; what this library does not know is ignored."));
+        if (newer(major, minor, Constructs.SUPPORTED)) {
+            problems.add(new Problem("/fbl", ProblemSeverity.WARNING, "This binding declares FBL " + version + "; this library reads FBL "
+                    + Constructs.SUPPORTED + ". What it does not read is reported and its text kept.", Constructs.NEWER_VERSION));
         }
         JsonValue bindings = root.get("bindings");
         if (bindings == null || !bindings.isObject() || bindings.members().isEmpty()) {
@@ -97,6 +98,7 @@ public final class FblDocumentLoader {
             if (!Names.isName(property.name())) {
                 problems.add(new Problem(pointer, ProblemSeverity.ERROR, "'" + property.name() + "' is not a valid binding name."));
             }
+            Constructs.report(property.value(), pointer, problems);
             FblBinding binding = BindingReader.read(property.name(), property.value(), pointer, problems);
             if (binding != null) {
                 BindingChecker.check(binding, pointer, problems);
@@ -135,6 +137,14 @@ public final class FblDocumentLoader {
     /** A reference token of a JSON Pointer (RFC 6901). */
     static String escape(String token) {
         return token.replace("~", "~0").replace("/", "~1");
+    }
+
+    /** Whether {@code major.minor} is newer than {@code supported}, a version written {@code 0.n}. */
+    private static boolean newer(int major, int minor, String supported) {
+        String[] parts = supported.split("\\.");
+        int supportedMajor = Integer.parseInt(parts[0]);
+        int supportedMinor = Integer.parseInt(parts[1]);
+        return major > supportedMajor || major == supportedMajor && minor > supportedMinor;
     }
 
     private static Integer parseInt(String text) {

@@ -19,19 +19,40 @@ public final class Corpus {
         return Path.of(System.getProperty("adp.fbl.testdata", "testdata"));
     }
 
-    /** The bindings, fixtures and registrations copied from {@code specifications/fbl/} in etalii.adp. */
+    /** The bindings, grammars, fixtures, refused bindings and registrations copied from {@code specifications/fbl/} in etalii.adp at one commit. */
     public static Path conformance() {
         return root().resolve("conformance");
     }
 
-    /** The fixtures and the refused binding of FBL 0.8's insert constant, copied on their own (etalii.adp spec 033). */
-    public static Path conformance08() {
-        return root().resolve("conformance-0.8");
+    /** The bindings, grammars and example documents that ADP's tool definitions name, copied at the corpus's commit (etalii.adp spec 108). */
+    public static Path definitions() {
+        return root().resolve("definitions");
     }
 
-    /** Every copied corpus of {@code specifications/fbl/}: the whole one of FBL 0.1, and the files of 0.8 taken up since. */
+    /** Every copy under {@code fbl/testdata} that a {@code SHA256SUMS} records: the corpus and the definitions' bindings. */
     public static List<Path> conformanceCorpora() {
-        return List.of(conformance(), conformance08());
+        return List.of(conformance(), definitions());
+    }
+
+    /**
+     * A binding reference written in a file of the corpus, made to name the copy. The corpus stands at
+     * {@code specifications/fbl/} of etalii.adp, so a reference that leaves it, such as a fixture's
+     * {@code ../../../../definitions/designers/knowledge.fbl#yaml}, names a file of etalii.adp that this repository keeps
+     * under {@code definitions/etalii.adp/}; any other reference is returned as written.
+     */
+    public static String reference(String reference, Path referrer) {
+        int hash = reference.lastIndexOf('#');
+        String file = hash < 0 ? reference : reference.substring(0, hash);
+        if (file.isEmpty()) {
+            return reference;
+        }
+        Path corpus = conformance().toAbsolutePath().normalize();
+        Path from = referrer.toAbsolutePath().normalize().getParent();
+        Path inAdp = Path.of("specifications", "fbl").resolve(corpus.relativize(from)).resolve(file).normalize();
+        if (inAdp.startsWith(Path.of("specifications", "fbl")) || inAdp.startsWith("..")) {
+            return reference;
+        }
+        return definitions().resolve("etalii.adp").resolve(inAdp).toAbsolutePath().normalize() + (hash < 0 ? "" : reference.substring(hash));
     }
 
     /** The bytes of a file, by its path under {@code fbl/testdata} with {@code /} between the segments. */

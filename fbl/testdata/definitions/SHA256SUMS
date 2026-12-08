@@ -1,0 +1,430 @@
+ee3807b353d7afd17997e065c5653e03a9ff0307c5cf4e5ad7ddf56136acd796  README.md
+5c9a5e3a4235abb46aae87c3259187f41178a2b5599b03ba8e030b2292cfca68  etalii.adp.ide.standalone/src/diagrams/agent-behavior-modelling/backend/EtAlii.Adp.Diagram.AgentBehaviorModelling/agent-behavior-modelling.fbl
+f16e75233478a63330b0013ddac8e7b3739696b0c095799dc785fd228e12b498  etalii.adp.ide.standalone/src/diagrams/agent-behavior-modelling/examples/bug-fixer/bug-fixer.adp
+aadf9a0ce1100025b2bca8e3a3515a04dafb05b49ff0a703992ca254886331bd  etalii.adp.ide.standalone/src/diagrams/agent-behavior-modelling/examples/bug-fixer/bug-fixer.md
+f16e75233478a63330b0013ddac8e7b3739696b0c095799dc785fd228e12b498  etalii.adp.ide.standalone/src/diagrams/agent-behavior-modelling/examples/customer-support/customer-support.adp
+aa8a3c88305361ade696fd5cf1e615df69f1fc5f2861a76882e951e7d73d134e  etalii.adp.ide.standalone/src/diagrams/agent-behavior-modelling/examples/customer-support/customer-support.md
+f16e75233478a63330b0013ddac8e7b3739696b0c095799dc785fd228e12b498  etalii.adp.ide.standalone/src/diagrams/agent-behavior-modelling/examples/pull-request-reviewer/pull-request-reviewer.adp
+a369b75bb5a499e5b11e5650769e3c6777e4e99f3ce580231328e67661711675  etalii.adp.ide.standalone/src/diagrams/agent-behavior-modelling/examples/pull-request-reviewer/pull-request-reviewer.md
+050107701f0235da9e445c68c1f4d88b85a598b342238a8ef00373bc400704d2  etalii.adp.ide.standalone/src/diagrams/agent-behavior-modelling/examples/readme.md
+4d8b772bb0ba832bed79c4a2d87682876cfb219ea8eed16b17ffaa462f4f9322  etalii.adp.ide.standalone/src/diagrams/agent-behavior-modelling/examples/research-assistant/research-assistant.adp
+8ca6875a9d450c177af985beb80e47916d94034bb67b24d515b0f51681abbd25  etalii.adp.ide.standalone/src/diagrams/agent-behavior-modelling/examples/research-assistant/research-assistant.md
+18fd720f4e42370aa57bb5f4eb99d359c5bdb7835775bfeaf295ea375a322576  etalii.adp.ide.standalone/src/diagrams/ansible-structure/backend/EtAlii.Adp.Diagram.AnsibleStructure/ansible-structure.fbl
+a2c06b0e2195fb91145a4e61802c2499a874b932f8ee9afb067609874d790fdd  etalii.adp.ide.standalone/src/diagrams/ansible-structure/examples/example 1/infrastructure/.adp
+8ce4d05a08f57b0ca03053378bd83727716b5312b0efa0a05fb6aa3bf5f2f4dc  etalii.adp.ide.standalone/src/diagrams/ansible-structure/examples/example 1/infrastructure/Makefile
+1126df38e67cfc76c6ca8b988bd800b34b66de9bf69d3ddf6e40a8eeb8f0595d  etalii.adp.ide.standalone/src/diagrams/ansible-structure/examples/example 1/infrastructure/ansible.cfg
+de2c5a29da15f217f71009daf78acb2930ac1907ee0b9b40a96ea49978b1f2df  etalii.adp.ide.standalone/src/diagrams/ansible-structure/examples/example 1/infrastructure/collections/requirements.yml
+64b5511db599508e143780e98684be28e8deaedc00e6ae4a750c9a150e3c54be  etalii.adp.ide.standalone/src/diagrams/ansible-structure/examples/example 1/infrastructure/dbservers.yml
+e843ac947079a5a9b843bfbdd32b49c30687f59a549c91b9f1c81b2d3103e7a5  etalii.adp.ide.standalone/src/diagrams/ansible-structure/examples/example 1/infrastructure/docs/runbook.md
+0354475bfb5e638a3d0c89e451bf16fda56c4c549084cd760dec27056c407061  etalii.adp.ide.standalone/src/diagrams/ansible-structure/examples/example 1/infrastructure/docs/topology.yml
+0739ee7dd69874ec632f6bc71087df5408118dd2c45fb70870a9d63aba8f60ff  etalii.adp.ide.standalone/src/diagrams/ansible-structure/examples/example 1/infrastructure/inventories/production/group_vars/all.yml
+a70d47f37aca54527fb9c1983a64714717c0456471223475c9c30c70928b56ea  etalii.adp.ide.standalone/src/diagrams/ansible-structure/examples/example 1/infrastructure/inventories/production/group_vars/web.yml
+6caf3bdc7db50fbf45c4573a4c36cd1b4b0645a44c81183e163573f16a6af56c  etalii.adp.ide.standalone/src/diagrams/ansible-structure/examples/example 1/infrastructure/inventories/production/host_vars/web-01.prod.example.com.yml
+8922d6a0dd9614645cb661ddf817d1e64fc52a883d010edb27fe8f7e77efa6ae  etalii.adp.ide.standalone/src/diagrams/ansible-structure/examples/example 1/infrastructure/inventories/production/hosts.yml
+5d9393f22aba3689cd33d6b33d6e62f0c6b88e400990c0784f4e708e9d88a183  etalii.adp.ide.standalone/src/diagrams/ansible-structure/examples/example 1/infrastructure/inventories/staging/group_vars/all.yml
+41a7f8b836645dd2ded8f539e9b55716d71148dd4e1f4ecbbf649ab09dd34d64  etalii.adp.ide.standalone/src/diagrams/ansible-structure/examples/example 1/infrastructure/inventories/staging/hosts.yml
+d573645090ffd862e981f688dc0e5aeb32ea9bf372c34c6d0395f865b803b80c  etalii.adp.ide.standalone/src/diagrams/ansible-structure/examples/example 1/infrastructure/roles/common/defaults/main.yml
+a96484d6d93cc559dcda5a46f7ae939355b8ba27e9b934f64510881a6962c959  etalii.adp.ide.standalone/src/diagrams/ansible-structure/examples/example 1/infrastructure/roles/common/tasks/main.yml
+f704338477a91ee43ea5cadcf2c38fa25eb3e4cb3535407eda65ad061d466a4a  etalii.adp.ide.standalone/src/diagrams/ansible-structure/examples/example 1/infrastructure/roles/nginx/handlers/main.yml
+55d310d6225784d9b695174ecc746fc4838097a570911a6f15b53bc0de183578  etalii.adp.ide.standalone/src/diagrams/ansible-structure/examples/example 1/infrastructure/roles/nginx/meta/main.yml
+af8f73b33e425b2a4df9a1e92f4ff81206df317c7a27ca8271caf56fc4199aad  etalii.adp.ide.standalone/src/diagrams/ansible-structure/examples/example 1/infrastructure/roles/nginx/tasks/main.yml
+03faa43108287a23d5236ac349c8396a818bb362544e65c07f1eafef173b4d07  etalii.adp.ide.standalone/src/diagrams/ansible-structure/examples/example 1/infrastructure/roles/nginx/tasks/tls.yml
+85ba50d9da3fcd56ccf72dd466d953912d7d698a1c058e67a9429c5d2558cd29  etalii.adp.ide.standalone/src/diagrams/ansible-structure/examples/example 1/infrastructure/roles/nginx/templates/nginx.conf.j2
+7aee6dae2489c7d18d811df40cc946c71653be1880e300cd8d2a5e708bd4414c  etalii.adp.ide.standalone/src/diagrams/ansible-structure/examples/example 1/infrastructure/roles/postgres/meta/main.yml
+90096a6ee82d27ebeb4baef51fa98be9eb57d126c5478b228ed4886d42489f7e  etalii.adp.ide.standalone/src/diagrams/ansible-structure/examples/example 1/infrastructure/roles/postgres/tasks/main.yml
+f32baafc93d31b840164e04adb310149a94fd4a78b05f2e9e8dc81fefa3221c1  etalii.adp.ide.standalone/src/diagrams/ansible-structure/examples/example 1/infrastructure/scripts/rotate-certs.sh
+fc444a02848e04da86e1121199ad940d3799b0ea39799434526fac7a10bf12c0  etalii.adp.ide.standalone/src/diagrams/ansible-structure/examples/example 1/infrastructure/site.yml
+897a8cdbaef46ad6197af643c8e6bf88022d372aa05cddcb73796ceefd93d95f  etalii.adp.ide.standalone/src/diagrams/ansible-structure/examples/example 1/infrastructure/webservers.yml
+6480ebfb48ae6e11a0fa4c84acf67b26f8277a1611098a4a57addc786eb344b4  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/backend/EtAlii.Adp.Diagram.AzureDevOpsPipeline/azure-devops-pipeline.fbl
+67a3e61ff7b1c4c6af9e89b8328459e661614e855e67a10f3e77b8741aeae7e8  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/examples/example 1/edge-anchors.adp
+c16f2e6511723524a049cc3f36bb1802f877ef8027bac34c5b58acce107fecda  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/examples/example 1/edge-anchors.yml
+67a3e61ff7b1c4c6af9e89b8328459e661614e855e67a10f3e77b8741aeae7e8  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/examples/example 1/edge-broken-graph.adp
+67417acfcb7435067e2e9500dbc6a78bbbeda275f6336670cc9524b87b8512ba  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/examples/example 1/edge-broken-graph.yml
+9729db1471c08c75947750bae80972c33ef3000ace20aad641f7b90c71c05225  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/examples/example 1/edge-comments.yml
+03f814893ab48615bd4b7403ae0dc0913a54dd745bb3d1faa10244a75f009b49  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/examples/example 1/edge-crlf.yml
+67a3e61ff7b1c4c6af9e89b8328459e661614e855e67a10f3e77b8741aeae7e8  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/examples/example 1/edge-expressions.adp
+73e0ba65ec54a7db4dd89df529727e26a93cb8c3ef39d4b06890b49f44c28ae3  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/examples/example 1/edge-expressions.yml
+67a3e61ff7b1c4c6af9e89b8328459e661614e855e67a10f3e77b8741aeae7e8  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/examples/example 1/edge-indentation.adp
+b9029c4eb4548c55902166645b8d047095c9a2239bddf7ebb710042df7f53541  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/examples/example 1/edge-indentation.yml
+e073ce126542d869582433ea7b31cb0883ae41d33829313a0c89fa9bde79b172  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/examples/example 1/extends.yml
+67a3e61ff7b1c4c6af9e89b8328459e661614e855e67a10f3e77b8741aeae7e8  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/examples/example 1/jobs-only.adp
+fe9e55d3222821e5981b611b3c663b01f5da37983072ba3f3b8e7d3e51eecb8a  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/examples/example 1/jobs-only.yml
+67a3e61ff7b1c4c6af9e89b8328459e661614e855e67a10f3e77b8741aeae7e8  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/examples/example 1/multi-stage.adp
+92dc6f74d362684ae3db326ff388228fb169ecc9fa1f8e83cd23a6228dafcdd2  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/examples/example 1/multi-stage.yml
+fa72b3fabc9f64fbf3904f38c4878bdb718ab4017ad2f76e267b4c311b6b6738  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/examples/example 1/readme.md
+67a3e61ff7b1c4c6af9e89b8328459e661614e855e67a10f3e77b8741aeae7e8  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/examples/example 1/steps-only.adp
+7611333e84c3484fe7af22a5a259bc59138ba5c6c671dbd5ef0e5e51adcfd564  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/examples/example 1/steps-only.yml
+67a3e61ff7b1c4c6af9e89b8328459e661614e855e67a10f3e77b8741aeae7e8  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/examples/example 1/templates.adp
+df7525bcdb92de747928ab203a84bc59fc5cdac4cf2c9016f0838a767d0babb1  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/examples/example 1/templates.yml
+67a3e61ff7b1c4c6af9e89b8328459e661614e855e67a10f3e77b8741aeae7e8  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/examples/example 1/templates/build-jobs.adp
+5bb7b8f6616adadfe5e7e5caf5adb05c7b9fb23e3da17ae067cf4d674ac556d8  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/examples/example 1/templates/build-jobs.yml
+67a3e61ff7b1c4c6af9e89b8328459e661614e855e67a10f3e77b8741aeae7e8  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/examples/example 1/templates/pipeline.adp
+ff875d36dcecd59fe30303164ffe25920749cd6a76ac2e34912497c6b6cbbc1a  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/examples/example 1/templates/pipeline.yml
+67a3e61ff7b1c4c6af9e89b8328459e661614e855e67a10f3e77b8741aeae7e8  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/examples/example 1/templates/test-steps.adp
+92d1299af53443eed2d3cd560c1ab6be9e238d70806cdb0d3590fd7c635a2b68  etalii.adp.ide.standalone/src/diagrams/azure-devops-pipeline/examples/example 1/templates/test-steps.yml
+de4d2cb13bd98cb2a8342a02b586750285130e91023b166ae805405e878645a0  etalii.adp.ide.standalone/src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4/structurizr.fbl
+d5e888baab5305f7fbb87c11714445a0752785aaa8b5367a72bb7e674600214e  etalii.adp.ide.standalone/src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4/structurizr.lark
+07082920d36e1e0af6e413dfab2229a04a989326bc0b74680f9446a254e4e3cd  etalii.adp.ide.standalone/src/diagrams/c4/examples/industrial-plant/architecture/bottling-mes.adp
+35d189ea18d19c92a87d724ac9717467f598370ade857be295f23091d8363eba  etalii.adp.ide.standalone/src/diagrams/c4/examples/industrial-plant/architecture/bottling-mes.batch-release.adp
+12596937a3e1d14312a8fa39e98d94d754615366b16b984455752a58d67dbd90  etalii.adp.ide.standalone/src/diagrams/c4/examples/industrial-plant/architecture/bottling-mes.dsl
+4a95d60edd3c18d71aae595eb3c6604862fb0bc1616c46e299041813447f2eaf  etalii.adp.ide.standalone/src/diagrams/c4/examples/industrial-plant/architecture/bottling-mes.layout.json
+e2cab149c22312ac928808ec91ecbd793f7797582aeb90688a4005d000c085a8  etalii.adp.ide.standalone/src/diagrams/c4/examples/industrial-plant/architecture/bottling-mes.mes-containers.adp
+ef0395170e7adfcbe83177fa1adbc887bb8fb09309b48effbfa29d3cb774917c  etalii.adp.ide.standalone/src/diagrams/c4/examples/industrial-plant/architecture/bottling-mes.order-service-components.adp
+5d264712720baec63d8f59e4908c0616d00b7b465bc2e93cc126b625f7cea305  etalii.adp.ide.standalone/src/diagrams/c4/examples/industrial-plant/architecture/bottling-mes.plant-deployment.adp
+77f05517b1cf09a2c261f8151541b1c5f51e716dfea84a5690bc8720c7e955ae  etalii.adp.ide.standalone/src/diagrams/c4/examples/industrial-plant/architecture/bottling-mes.plant-landscape.adp
+c5d7e97f0d0fabed52581fbcd177258cf6b577b9f0c530bbde80792aabae33c4  etalii.adp.ide.standalone/src/diagrams/c4/examples/industrial-plant/architecture/decisions/0001-one-way-out-of-the-control-network.md
+3efbb5b94981025399fb1f1f50016235575a854be28be3b627fd068902321108  etalii.adp.ide.standalone/src/diagrams/c4/examples/industrial-plant/architecture/decisions/0002-keep-the-plant-running-without-the-corporate-network.md
+d359f7cf2082c1084b47d9b587bf0e3265aec95e66cc88d3269d0842d199af7e  etalii.adp.ide.standalone/src/diagrams/c4/examples/industrial-plant/architecture/docs/index.md
+242a8975bbcc55a60efdc7cdcf9fe84d26b4e3db391c2e38619cd3624724e325  etalii.adp.ide.standalone/src/diagrams/c4/examples/industrial-plant/readme.md
+71f5316786349a3f964eb9e25ef7efbeb6bb380f507bcf163b9913849e916e4c  etalii.adp.ide.standalone/src/diagrams/c4/examples/readme.md
+4f79667bb84d2534462583ac63b9d73a4ddc06688ca7eb7d72b8cf111cd02992  etalii.adp.ide.standalone/src/diagrams/c4/examples/reference/architecture/code-level.adp
+07082920d36e1e0af6e413dfab2229a04a989326bc0b74680f9446a254e4e3cd  etalii.adp.ide.standalone/src/diagrams/c4/examples/reference/architecture/courier.adp
+33eab57a5b5759fcb8951e31c46428de9ad61f86808168df17ec9e352e66733d  etalii.adp.ide.standalone/src/diagrams/c4/examples/reference/architecture/courier.api-components.adp
+ce868c7bb82e6808cfb38322cd87b1615664bffd555a1883d0fe2c6c2e7cee22  etalii.adp.ide.standalone/src/diagrams/c4/examples/reference/architecture/courier.containers.adp
+caf578ad5bb5d8c00d0b347d2a2cbf3bb2e937d076536b600abeb930b6c2fbf3  etalii.adp.ide.standalone/src/diagrams/c4/examples/reference/architecture/courier.dsl
+c250b5e68c0b3371ec8e9dfaa86dbefe2bf1c8cdd67454a27219552841291ac5  etalii.adp.ide.standalone/src/diagrams/c4/examples/reference/architecture/courier.landscape.adp
+dc7f8f3ed9c30e3c99825b27e0c480c2b7fc36d81d965fce6c90433f4e3a4974  etalii.adp.ide.standalone/src/diagrams/c4/examples/reference/architecture/courier.layout.json
+3a121649e7cf110299dc7fe891c82a31a68ede76030fef84ee4b367d3edab488  etalii.adp.ide.standalone/src/diagrams/c4/examples/reference/architecture/courier.parcel-scanned.adp
+92fa26612d05587e5ea3a398672353a0f2de3187fff2decdf3eadff6b6c83959  etalii.adp.ide.standalone/src/diagrams/c4/examples/reference/architecture/courier.production.adp
+0c463db279d4d1b6b1fe8a85df3174d4e3c47e8b56da533483468cf211b65ded  etalii.adp.ide.standalone/src/diagrams/c4/examples/reference/architecture/decisions/0001-record-architecture-decisions.md
+29235965209d96256037c6b4e913e656581dd4ade575cfb5fdeadce4391d9752  etalii.adp.ide.standalone/src/diagrams/c4/examples/reference/architecture/decisions/0002-decouple-scans-from-notifications.md
+c9d114d367c9bb459b1a16aa6a1f25ce9d956c58f9ae1e87925f3f3dea61fd7b  etalii.adp.ide.standalone/src/diagrams/c4/examples/reference/architecture/docs/index.md
+ac487bf899e75c3ab643fafe80a1da317aa1fcc98d09a4073ac0cb8145ad743f  etalii.adp.ide.standalone/src/diagrams/c4/examples/reference/readme.md
+eec2b62a0a17b556092c8b1f35da69bd6f2cbe53d639b1101295b165219d9243  etalii.adp.ide.standalone/src/diagrams/causal-loop-diagram/backend/EtAlii.Adp.Diagram.CausalLoopDiagram/causal-loop-diagram.fbl
+9a9a1ad9b06233e4aadd7a35a78953a555a8056218b48fe41be7ee57119d0c14  etalii.adp.ide.standalone/src/diagrams/causal-loop-diagram/examples/business-philosophy/business-philosophy.adp
+a2a51fbf021b0ff50413d1ab9a120ff3846fd3fdb718924d2b7110f07b551a03  etalii.adp.ide.standalone/src/diagrams/causal-loop-diagram/examples/business-philosophy/business-philosophy.cld
+16ddc579822869fbea36a0a5e9116bb94e54b5bc44cb3558b7c0db8968590646  etalii.adp.ide.standalone/src/diagrams/causal-loop-diagram/examples/life-insurance/LICENSE.md
+c7d377364a5331d66e96ec285bdec89747d03d9fa652a0ba912b18c6443d0a9b  etalii.adp.ide.standalone/src/diagrams/causal-loop-diagram/examples/life-insurance/life-insurance.adp
+c857a7c4e2b6d09073a9168c92a3587c36cee883ac0ec9eba7437ec4ad9143cd  etalii.adp.ide.standalone/src/diagrams/causal-loop-diagram/examples/life-insurance/life-insurance.cld
+f81e73e2f7f2ac55b7a77142bd8fc0f144645ba583d1674baa4f1fe51611248d  etalii.adp.ide.standalone/src/diagrams/causal-loop-diagram/examples/mental-health/mental-health.adp
+fd54167f0b64260fe1fad239c7cf62005c2b3ae7f6a79249125419acc53b30a7  etalii.adp.ide.standalone/src/diagrams/causal-loop-diagram/examples/mental-health/mental-health.cld
+eb556b3009aa41888b5f955d15a933c5a10d916ff9151ef609b90304e2185d65  etalii.adp.ide.standalone/src/diagrams/causal-loop-diagram/examples/on-call/on-call.adp
+01b66ed437c4478823f74a87c0768fa15b30a5fed233adcb8ca39d0b5a09d2f0  etalii.adp.ide.standalone/src/diagrams/causal-loop-diagram/examples/on-call/on-call.cld
+08a7a4b19556d085036b5799a875ccf4f919604f424fe72c0de218361bd7532b  etalii.adp.ide.standalone/src/diagrams/causal-loop-diagram/examples/readme.md
+eb556b3009aa41888b5f955d15a933c5a10d916ff9151ef609b90304e2185d65  etalii.adp.ide.standalone/src/diagrams/causal-loop-diagram/examples/reference/reference.adp
+2108deeeae0e9a581bd03a56becbffe8469d462c5c2dda47a2c86d715d5198e8  etalii.adp.ide.standalone/src/diagrams/causal-loop-diagram/examples/reference/reference.cld
+3f1eb170b251b962175dddd1e222139ac5a5efe62e5b80be11b3ece5a4f3e72f  etalii.adp.ide.standalone/src/diagrams/causal-loop-diagram/examples/uk-cod-population/SOURCE.md
+172d37444653fcccacf4a9e2d4ecc225866e497e94f76709f9400ab2dd131be9  etalii.adp.ide.standalone/src/diagrams/causal-loop-diagram/examples/uk-cod-population/uk-cod-population.adp
+85f5fef8ee49552220f0587608a6fe5c9576a16369bf78906c100271f750fd36  etalii.adp.ide.standalone/src/diagrams/causal-loop-diagram/examples/uk-cod-population/uk-cod-population.cld
+f8e5d4f23f64706be4956b5ba627f62e13e99afb2c6d897dc613ad07a46c62aa  etalii.adp.ide.standalone/src/diagrams/databricks/backend/EtAlii.Adp.Diagram.Databricks/databricks.fbl
+672738b944c8a5080a2cc31d1e2c3e3201ff071c6c069f1faa1c84ce2af3d61b  etalii.adp.ide.standalone/src/diagrams/databricks/examples/lakehouse/databricks.adp
+4f741f4bbd3ab85bb82f254f35fea5cc09c30860e42255614289fb38fe416277  etalii.adp.ide.standalone/src/diagrams/databricks/examples/lakehouse/databricks.pipeline.adp
+a1a7319a7c05d203419268c75aa353b086445adee01707c6713b4f1ba9c9766e  etalii.adp.ide.standalone/src/diagrams/databricks/examples/lakehouse/databricks.yml
+ac313b2da3af7c8b8e0a338ed1c9eda5ed844c2c5abcf14b8a5b7e72bf937522  etalii.adp.ide.standalone/src/diagrams/databricks/examples/lakehouse/readme.md
+68bd2f2542948abba1fcaa586d81e159f7d3e6d8a4c181e2a5412a6bfa562e83  etalii.adp.ide.standalone/src/diagrams/databricks/examples/lakehouse/resources/nightly-ingest.adp
+de96419d9da78aecac57f151db65bb8e59134b3c43cd796c28c66fbbb0c3bcbc  etalii.adp.ide.standalone/src/diagrams/databricks/examples/lakehouse/resources/nightly-ingest.yml
+49ba94dcbd4c19a5d61c9bff31b21b3fdcc9b2786fe0c211d2894dc0672f79bb  etalii.adp.ide.standalone/src/diagrams/dependency-graph/backend/EtAlii.Adp.Diagram.DependencyGraph/dependency-graph.fbl
+e79bd4100ba3a6a0750b4a3a9586e8889fe06738cb34ee58c790b2f2c4718012  etalii.adp.ide.standalone/src/diagrams/dependency-graph/examples/example-1/services.adp
+717f359b466dd4103b6c973223e9d03a8d6aba367b9496e805b2ed997fa3f434  etalii.adp.ide.standalone/src/diagrams/dependency-graph/examples/example-1/services.dgr
+556f5b81d712883fdf76196dcee6f6f94fc197f4c81b057e9c6048996f647fee  etalii.adp.ide.standalone/src/diagrams/dotnet-dependency-graph/backend/EtAlii.Adp.Diagram.DotNetDependencyGraph/dotnet-dependency-graph.fbl
+559e86b26e43d2d487a8d054d99652fea360b90570c1cca54aceec49815208ee  etalii.adp.ide.standalone/src/diagrams/dotnet-dependency-graph/examples/example 1/pipeline-toolkit/Directory.Packages.props
+c60755eb963bac98f8df8ab67f5f499e495906c91b4602347a79cc0e262fcbbf  etalii.adp.ide.standalone/src/diagrams/dotnet-dependency-graph/examples/example 1/pipeline-toolkit/PipelineToolkit.adp
+fad7591510dea6a2b0efe145b389549578d54d84e0514de3aa2098747a4c4e7a  etalii.adp.ide.standalone/src/diagrams/dotnet-dependency-graph/examples/example 1/pipeline-toolkit/PipelineToolkit.slnx
+e4ef7802893957a3e826d7765ea699bdb0a1329104847998d01105cacc5a10ca  etalii.adp.ide.standalone/src/diagrams/dotnet-dependency-graph/examples/example 1/pipeline-toolkit/src/Pipeline.Cli/Pipeline.Cli.csproj
+89b8a97d488cf7243451c6c04cfe211daf0aabd4e58c8c1974466649248a1faa  etalii.adp.ide.standalone/src/diagrams/dotnet-dependency-graph/examples/example 1/pipeline-toolkit/src/Pipeline.Core/Pipeline.Core.csproj
+bc82758b7afed2e41e3400dee1647dff6f0ba1d42bd441bcac13a5850fe56b4c  etalii.adp.ide.standalone/src/diagrams/dotnet-dependency-graph/examples/example 1/pipeline-toolkit/src/Pipeline.Storage/Pipeline.Storage.csproj
+4adecf229d3f3ff13ecc06056c0984dace99a7d4de0e7c8feeebc3cfabef28c2  etalii.adp.ide.standalone/src/diagrams/dotnet-dependency-graph/examples/example 1/pipeline-toolkit/tests/Pipeline.Core.Tests/Pipeline.Core.Tests.csproj
+f779d5adc0f04c7a99b42923588843086ecbff173faf5d512c1900e3f0397436  etalii.adp.ide.standalone/src/diagrams/dotnet-dependency-graph/examples/readme.md
+2e5757f01312947b7145d9a06cd8a758eb6a2fdbfedb4bc1038846b1a55407d9  etalii.adp.ide.standalone/src/diagrams/functional-decomposition-graph/backend/EtAlii.Adp.Diagram.FunctionalDecompositionGraph/functional-decomposition-graph.fbl
+6dd6ace1faabd06715fcdad116d8ff765dd003a615dbf0a726d080e7aae7f1da  etalii.adp.ide.standalone/src/diagrams/functional-decomposition-graph/examples/field-service/field-service.adp
+465e093c8896a24f678dc5d5eb35986c8c19b5d70447cd9d67083e4cc3bcece2  etalii.adp.ide.standalone/src/diagrams/functional-decomposition-graph/examples/field-service/field-service.fdg
+ffcb4fd7f1147665dc647d197ba78aa415bc5397dd8ea9286aa1ff0b94de8ac8  etalii.adp.ide.standalone/src/diagrams/functional-decomposition-graph/examples/field-service/readme.md
+0f6bf2d179ff5093f5bd20a71bbfcd2de170fc4d4358c1a9a780bb722a4a3b04  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/backend/EtAlii.Adp.Diagram.GartnerHypeCycleGraph/gartner-hype-cycle-graph.fbl
+99d672e1d92056a4de59844b1e90668ae42821bd0142fe90b9ba600db2bb0e5a  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/coal-technologies/coal-technologies.adp
+92b12d797713d3e5104960861474b8092757d164df6fccace0691baa50bcafb3  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/coal-technologies/coal-technologies.ghg
+a5e4d84ab30354cb5ea8c11a9657dbce62c15dc8b2f2b03b86b3f66e1d57eff6  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/coal-technologies/readme.md
+7cda4e257e5f4b2bb9528381733f2647bdc63f140ccb9f64c0f044ded5d1e18d  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/digital-trends/digital-trends.adp
+4b78dbc66402e22888ceebcce10aca0abed90eaff914c43a5db6812014aa4333  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/digital-trends/digital-trends.ghg
+51a061fd5118480ede5ff86f447b957eadc69c2b47ac53a440741a10ac6d8f3d  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/digital-trends/readme.md
+f09e0bdeaaa734f4ce541b656aadc6eab55be3c6a9713c088f8445e64ecb1889  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/electric-vehicles/electric-vehicles.adp
+6772d7bc843837b9e7db57b017da6154418671966d5aac6501aebf42d7d84071  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/electric-vehicles/electric-vehicles.ghg
+4b28eb74d3627941d6baaaaca737aa2e5b1821f86a19721296b1903a31255a59  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/electric-vehicles/readme.md
+7cbc3d8582457f22203b3bc58206169e66dde3b25e652b1e4329ddd603f8296d  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/energy-breakthroughs/energy-breakthroughs.adp
+6d03f01c389e75549fcafacee370b44ea13a9e75b8e9831e358459be233dab49  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/energy-breakthroughs/energy-breakthroughs.ghg
+67eee8d2dd8bb9adb68f949c742248f20334d950dfeb1e7423a79a48a316a63d  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/energy-breakthroughs/readme.md
+ca2a0ca1f0ede2e504892330300ce6d5e84e1fabb078606f02549db166a2b89b  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/eras-of-innovation/eras-of-innovation.adp
+b0b87c56298f2b0513dcb848071ef168b1b4320048f6f86164072268f9c91815  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/eras-of-innovation/eras-of-innovation.ghg
+337d8df0987ede64f4ac0485c9008aaab734bfb933ff35cf6d6fa7cdde43d278  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/eras-of-innovation/readme.md
+1b8b5beaa5185355d94c457b167f59968bb3c88fbfe7a03c4566384f73a7a711  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/internet-evolution/internet-evolution.adp
+309d75b484c2e51d5b273045ad7b91281dab884e2224b376457f371d09eb397d  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/internet-evolution/internet-evolution.ghg
+75fb62de28ce0d71afb733b5de68e00a39e44e69ab929b59fdee0afc6083ed54  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/internet-evolution/readme.md
+fd30b949566054a3e0e649b296a2c3cdd799ba12f739349204441ccb2033dd4f  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/llms-and-agents/llms-and-agents.adp
+e452723ee221178312f54a13ed37a990614cefa58f046d8aeedd879dea898d42  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/llms-and-agents/llms-and-agents.ghg
+ecf9e7c7a03ddf1c58192ef0ae0bebcd7fa2de4fac5fdba159c2b3ec12cba2d0  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/llms-and-agents/readme.md
+550a39587f3252b1f6e4eae727076dd28610855f34a47d0beb0a9f46dce902dd  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/spread-anchors.py
+74ddf8021da5f97abb3a1f1bb20c13f74ef0c59ba0529b061cd2d4efa5ab85d1  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/technology-trends/readme.md
+a97bd5298252a7bd4675253344d86bddd95a7307a30898053c9a693edfd3f52c  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/technology-trends/technology-trends.adp
+2b365f9576ce489c1fe47ba48e9a73490ce4e861eb592ea6012a5905e9511d51  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/technology-trends/technology-trends.ghg
+8be11b6a3643a0187e3021cd4482812e92acab9333ceaec1d75aab83f14422aa  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/warfare-in-ukraine/readme.md
+84b75453a551e3e864f6dad3acee9fb11f50558392f25dcada4dd8cdf662c64c  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/warfare-in-ukraine/warfare-in-ukraine.adp
+98eea4e208fb6d88454df1cb7ab33d90d422d6567fa0887c2767cdac1569752c  etalii.adp.ide.standalone/src/diagrams/gartner-hype-cycle-graph/examples/warfare-in-ukraine/warfare-in-ukraine.ghg
+477f6e0e60753e8255567b4422fcb33ab75d9a253023ccc9b02181e84818449e  etalii.adp.ide.standalone/src/diagrams/helm-chart/backend/EtAlii.Adp.Diagram.HelmChart/helm-chart.fbl
+e19c824bcb19e8b71734af62b5c37fd999a1d8d9d55b02e7cf2c54a4015f0282  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/hello-world/.adp
+bb987e6a8ef45a99255d1d632812482d5f0f3255ea841520b4d90342df5fe2b3  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/hello-world/.helmignore
+8eaedd1c25b81691506d622ab462b164b79a6354a0dc1d208cab35aacaca404e  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/hello-world/Chart.yaml
+881467e52efeb1807406134b0ec04b1c6f52dc9dc49382713ef9ac4e0cae42f8  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/hello-world/LICENSE
+3193a37e30746364372ddb1604d91052647d835206efaaeb2f77ab5e2100bcba  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/hello-world/README.md
+cb89daf0fafc5296918395f4f53a0dd56aa101b447870a988bda95d6918e3bce  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/hello-world/provenance.md
+d5fe6f1976e0efaf3272fd1a15ff5aacb84d51768e23784b239ca4bed438b825  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/hello-world/templates/NOTES.txt
+c4517d1bb286a20b24cc86e37409afacdf78a6c4e311a164093ce7aaba049703  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/hello-world/templates/_helpers.tpl
+71b04aee8f995c0b8bdf2d8d8e3f98908cf71d519fd0612408b506161149987e  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/hello-world/templates/deployment.yaml
+b786a5b24e2e6ac4356dccafb4b102f5859c12937ac42cdd39b0a26c359b5758  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/hello-world/templates/service.yaml
+43564e03f8e5133e20492c49a81425637dff49066c452b9b70aef460ae8323ce  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/hello-world/templates/serviceaccount.yaml
+48325b814bcd80a08e5b62c230b0c3f5edb1be6ba85922d51b9d1d79ccd70090  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/hello-world/values.yaml
+f6f3ececb7e735484ce1475c09b6a5b1a4db71d2ca825386ff52ddba9b28abda  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/.adp
+4d43988dd092f35cde48e9bef46c9044a1e93408c2610f16dbe8ad37be1d5277  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/.helmignore
+d35c11fc07faf9de3ebe8f824a04ff1d629afb6153539acd81284fc57e38f913  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/CHANGELOG.md
+bd7444a5261ae53dbfc86bcfda022fcd3672f0bf68adc0c9a9f9176024212df5  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/Chart.lock
+4968bcb046a1d298cc1ab91f7248723f3daf54b61c036b3197ad9415b8f6fd10  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/Chart.yaml
+e455871ddb1a8b185a03bc65094a4fc917238174e101b3ed07079255ea988415  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/LICENSE.md
+3fc468db79bb08d87c912ad279eabfa7fba59c6002e791dce7f7b09e0d81b6dd  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/README.md
+8046d75b8a245818ac0f37097d9c6529d827f34f222544c15a857334aea866f1  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/.helmignore
+d792a6c144ca2e80938698f65cb5a47d312388a31ae5c33543ac925aabe5e2a7  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/CHANGELOG.md
+cebf24536bafb97713ae1250fc3717eeee787b7dbbfab1884bfe7158361de4ab  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/Chart.yaml
+e455871ddb1a8b185a03bc65094a4fc917238174e101b3ed07079255ea988415  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/LICENSE.md
+66b1bfca4ac4930e8eb607cccd95dcfe6e4c72edea7d6d2de8c251955ea96ef5  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/README.md
+58a111f496c961bc480ff0826cb646a7a161ef5ed7c2aaded45180b2d6277571  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/templates/_affinities.tpl
+526854bd54df2a8d6e0a734aa19bf1cd3deaa52db5232af5103a7d38befdcf33  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/templates/_capabilities.tpl
+677f7ec253dd004f603a70328b785f8f678e141bcf0d272729cc9975b2b368cb  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/templates/_compatibility.tpl
+178540f08ee74e3ce2b5636f11e1901afb6a396556cbcef52dfb19456e1ebbe1  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/templates/_errors.tpl
+689fe29203a6f0030ce61671eacec0a3f2086078cead92ae1f45a3e60785fa3c  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/templates/_images.tpl
+3ca40820e70670383a2f1e1100fbeaad02ca38248c575d930e2bfa4ef764f825  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/templates/_ingress.tpl
+475c718f03cb3c42f40774d6aca66e011118eacd8f65476e76effee5d353f8a4  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/templates/_labels.tpl
+f91e2fc59ebdee9e2e0463028b47419ea231980eb617f7f0f3fe6f72ea93a462  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/templates/_names.tpl
+0f74fa1122f6337bd234f67211a48f496dadb25afbb52b04cd196a3313e8c5c8  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/templates/_resources.tpl
+0ba766355dc35a501ab8f7f1911266cb9ebc93921dd1dad08a26ff8df36d30d0  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/templates/_secrets.tpl
+6e3487c79ca8c309774fe0561253ce95f340a99094e5b2fb2881305e89aeb0c1  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/templates/_storage.tpl
+4f199940c7c53f8fd25fd40d877cce56f4dbdff2f80bb73074359c7b95095fb7  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/templates/_tplvalues.tpl
+7254ab38f262696806e5be6da05db73cadd4e01bf3d5aea49eced7e420ba2113  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/templates/_utils.tpl
+07509d18af645e6592ee9fcf28d4b4a26fc8792a97db4a66f3ad734a5c5c7cfd  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/templates/_warnings.tpl
+f7f4c30e55b049d9d81ec893f5574f96af21c0dae93ca371faf9271ee2d56456  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/templates/validations/_cassandra.tpl
+e5bd0879064eb39f2704916b018b5242c1893f665a2b014b2646af805dbc0c34  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/templates/validations/_mariadb.tpl
+6cbf645cabeba0202223b5ac7e539fc46acc481914bdd443e5c0bada70a52f0b  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/templates/validations/_mongodb.tpl
+309180d981328fcec5afdad6066236222e110f98ebbe3f9b00a9361a37a69388  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/templates/validations/_mysql.tpl
+1523971536c8400f95f3a74f16a2a09e4d7e0cd6140ad073c72f9a0bad920dc3  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/templates/validations/_postgresql.tpl
+ebea54d8d7225fa27387c61520e6b1091fdc18c44a74c805926956ae890598b5  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/templates/validations/_redis.tpl
+f30ed9d77783c7f90425550ecda1c0567fbc2946d3b25e5596e8c4cfbb5261b5  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/templates/validations/_validations.tpl
+84477ef26166f7df3c2aa326cd2e1e33cee12e546f6604dbb3f4ddfc60d92035  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/charts/common/values.yaml
+dd292ece94d2bf88b7cd5a7c08ab68d4bd43d98efa45793c0d4911e6c69731bc  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/provenance.md
+7f4cba83b30378a85c6486311af4082433285317c3c9dc7e19d461c74de35f3a  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/templates/NOTES.txt
+39a440709b973666382e72bdd94f7ba55ddcea186705b04db5eebcbf3feef077  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/templates/_helpers.tpl
+8747b10c059753d437dc413246eaec66c20f399fa9088446245c0e7045376756  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/templates/context-includes-configmap.yaml
+7a9d0de5d941c5d0aa5bbb584e4070bff59411fe91124055fbb94883810e5542  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/templates/deployment.yaml
+a67392bd7628df3eb96f56c14c37fc86c4c55888fdbf1c3d920f2355bd320ca4  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/templates/extra-list.yaml
+647f80eea17243ad312e5f284a6b3dd3ed3d46a219366f89a880d426e0e65053  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/templates/health-ingress.yaml
+0d2a49dccadd908b580da2f95860eab77e02562f66f13d3c42804dd09612aab7  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/templates/hpa.yaml
+2b5c7c442473242abc617b9ae0bb15cba2875da4d2f18dd7085f1ab2919cfa58  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/templates/ingress-tls-secret.yaml
+f26efc9a23c4f10e427767f5423d80708e866268cfe99bce221536808cad2a9d  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/templates/ingress.yaml
+4846d7312e625699734ee0fcf2fe889bb233f8e9e776729f35b367e1f06070ec  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/templates/networkpolicy.yaml
+fc80ce556c868191d77118c3b4d90c65a0eb1f154e86ad1d653b446d763180a7  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/templates/pdb.yaml
+aeaecda8e0e8abc92395ccc5cbaeb033a60604ab315cbcadf49b9d2a232bd781  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/templates/prometheusrules.yaml
+00235c18a0a6c186cec0a10283a7975698c016ab2000aa1e10c84ae13e22954f  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/templates/server-block-configmap.yaml
+a0e902a464ab74508438484ec815736428280371c498601872ff3596154226bc  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/templates/serviceaccount.yaml
+a71d0d7aefdec4774c2460602f76d1b3f0449e2bf3abe207cd04cae2dd2516bb  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/templates/servicemonitor.yaml
+867fc6ca2eeb44482642fbe2fecdc454b17e6dd7ea0357435a023d57eea7c21f  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/templates/stream-server-block-configmap.yaml
+f2b4f5f768c759b1a312ddba673365d6f4a519f2f0e2aa850d86c06422aa8d74  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/templates/svc.yaml
+c16da26f5ae92897855c4befe93fb87a193c11303da79a138a4c359343380070  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/templates/tls-secret.yaml
+df8edfd089752af8e92f76d0e518f60bea47427a4946d3fb6e5b58edf27190c2  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/values-dev.yaml
+762fe1f243e021f55ea073ee449ff6965d59b14a4caee1f25e470d504035155e  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/values-prod.yaml
+529a210ca61ed8cfd3270e32d550f6519551ea31b4461d67699e108f2d5c3b20  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/values.schema.json
+6367d73a67ecfcd49bc0503c60907ca674a71ab0443f158e23cf31d28bd316f9  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/nginx/values.yaml
+1ad5769d00ab17b71d14844c38c943033398ebca728f6dd6d099c94c8b6a19e6  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/.adp
+ce982e9662f073609abc533ebec2a48796f6ab829dc38fcd9992bf7c4d404e8f  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/.helmignore
+3920a52a25753442da85920e512622565ddd355dbc111af9f8e5131b3f87c87a  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/Chart.lock
+a78db6ad1bddc70477f4d3763c1c438b3976578f75d4a85042b3aac731df0266  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/Chart.yaml
+c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/LICENSE
+caca19020af9374973b196975fe2bfb3389ed4a933fee5ed56fddd09b41ab77e  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/README.md
+6c643ece5f23c5ae4aa1b3a430663378d693302ce849fac47717ebd41a153afd  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/ci/01-automount-sa-token-values.yaml
+461f1821161c38c76c295184ebda43d2bb53ccf2a52766d3bf1800d26ca2ee36  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/ci/02-config-reloader-deployment-values.yaml
+cce8ee7201082bb17fa9c64f98e7c94ef66cfc8c5a784b23ed715ceac0653a77  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/ci/03-config-reloader-sts-values.yaml
+a02c8e5347c85ce6a439fe0801befe09e65488177acd0f2f33fef795023f91d7  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/ci/04-extra-manifest-values.yaml
+8d16d7f1d6465b4034ad07cf16aed0da3db1846b37d76f595caaeb90b6e5f785  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/ci/05-server-deployment-values.yaml
+5ccfa48e0642e39b05591c3df724cc3a52ec42eb17c0bf0fce9db07cb62bfd94  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/ci/06-server-sts-values.yaml
+379f70575a069653b82c14a63e2670615c81335291bc254be4dbd5acdec5f166  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/ci/07-meta-labels-values.yaml
+729ac14c9eed1eab464e8b12e2944db7f621ddbcc9b202e0774aeb892cda3be9  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/ci/08-sts-pvc-retention-policy-values.yaml
+07c1d7d996ce92551cf29617421d2f365eb3579435bfff9b5d34db27a2324b6b  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/ci/09-standalone-deployment-values.yaml
+aa9f3ca828a4fcab8d5a46f0f4bbb89e5ad8246e384cf691f0b3892f357d127b  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/ci/10-namespaced-sd-values.yaml
+e1bc4552e5048d59a6aca7c2958e659d27141218ca003277d6be3441cca42454  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/ci/11-default-values.yaml
+138f9ccd963844a382eaa0f62412ec0b6cbeb7c7f9c4847704b3a597e05977c6  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/ci/12-ingress-values.yaml
+4fed40ba27c7f4ea64aa786dfec3df722c0d6e70921d16e0dfd8cdba1e3cefd6  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/ci/13-pdb-values.yaml
+fb528a2af8a5c28c7749037ffb1f5c0225464814be72762083f2bf8babc78d16  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/ci/14-config-secret-values.yaml
+1452e08d065d79ac2c2aca0d589cfc7b778f9a6a8e2fe77b4190fd4b0274db3a  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/ci/15-config-configmap-override-values.yaml
+ec598708c78d37dea75bc5570af42af771b97691d1e946182e8311f1d80c6640  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/ci/16-httproute-values.yaml
+c371d4c60c0664a042cee690306a31538c6a99e2dc9d4c3da4eb573de4af070a  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/ci/17-daemonset-values.yaml
+212c856bb3d18dc0206b9cb2eb107d3396cccdbe06670c4163d41bda6c423c84  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/ci/18-scrape-configs-values.yaml
+ae461e2b690fc7617c8ac2311bdeab6467638c66158b2b8e5ebb3c834e72b7f6  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/ci/19-scrape-configs-legacy-values.yaml
+0190639eb5398b8b514f18228d7cb6eb02c8cdcb3e1bc69a9a6767f2112d69c8  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/provenance.md
+44d93d61f772161984c58067b383218c56da16d8508da7ff49b47c0d8826a159  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/templates/NOTES.txt
+922426528395e146579b54875c100c02428f4600ead2aab99b19cead8c64bb88  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/templates/_helpers.tpl
+a16b786bfe298d16166fea30eeb5020399dbd2f0008bb3a57d2310e6184de154  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/templates/clusterrole.yaml
+4b9385dbaef244233adea906a08812f04c266ca45da9c591276334820bfb2bfe  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/templates/clusterrolebinding.yaml
+280625ce66c145d8eac44327c8a0cb9746c844166d658331940d1699073fc672  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/templates/cm.yaml
+151ef069600ba316fd98fa79339017cd9eeff21dc1c02b6f8e299717fcae8c43  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/templates/deploy.yaml
+45de766d0ffeea26426ce95d91e3e2f22df176d7a5948655b113699480a3f630  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/templates/extra-manifests.yaml
+46de55fef03dda2d4ddcce143e60d083f6ce8820e5f4d3530f719aa3f5033354  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/templates/headless-svc.yaml
+c35eba630c6e598398e19f600fa882cb50dcc5cb878208399ebbf787c599faea  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/templates/httproute.yaml
+cdb2f4aae1f4c061553d1782330a711b907701fb996fe4244f6502311a8328cc  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/templates/ingress.yaml
+ea1e1190310d982c769e850b8efa385b13fec46af24a370a1f7a70650a9d1989  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/templates/network-policy.yaml
+034d53dc92c7237588bb1b7d306206ce49f7b653b9ca2f398601728d674cdd7d  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/templates/pdb.yaml
+f465b6cfb4999462a5d889c1a1363353cebada44d1d31b48bd16951545e16824  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/templates/pvc.yaml
+ff505272a140130ff5f2004ecde3ab4b7e651dfacc2f7054a02989a014e799c8  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/templates/rolebinding.yaml
+f79f2aafbc2dbe09d3c07a80c99e2660c66aa651edc14c10daeb1d4b794c7e42  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/templates/service.yaml
+b369221634803cc57a9973c407f23a34e0e90af0e78ca46f1996bed64a4178e0  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/templates/serviceaccount.yaml
+865c9f11c97b2fd4630d3546ec3f30af6dc5076bd2c7ed02cee2468e0762d9d2  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/templates/vpa.yaml
+3a4732e76cdf4a966956373375eb00c2e1c3d6c08786a5263d387ab8f5317289  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/values.schema.json
+e4fdf99b58b371576bae5c067978e56f9e38295262023b659a384d34641d8683  etalii.adp.ide.standalone/src/diagrams/helm-chart/examples/prometheus/values.yaml
+f1078268ddaebdfa923f3dc7519d44b9acaeee1463e13e581441625404cddddb  etalii.adp.ide.standalone/src/diagrams/mindmap/backend/EtAlii.Adp.Diagram.Mindmap/mindmap.fbl
+07dc3d97e2672ff5b7e616596b8c4fe08d3143f4ff5ea3af15ce220b75be510c  etalii.adp.ide.standalone/src/diagrams/mindmap/examples/example 1/design.mm
+db514d50f9c4554b9c22fc1f798f68cc4462763aa9f7bc9e822553b6d124e628  etalii.adp.ide.standalone/src/diagrams/mindmap/examples/example 1/mindmap.adp
+b6009a01f252565ba6a820705a6ac4aa352c4add52a6d061edabc48557e92ff2  etalii.adp.ide.standalone/src/diagrams/mindmap/examples/example 1/mindmap.mm
+a00aa92390f8bdfadf529408c10609feea256bb8a851a5d3f30f0c16dff1c522  etalii.adp.ide.standalone/src/diagrams/mindmap/examples/readme.md
+24b81590bcbbe3cf5ee6961a16b9e4822ff8e78c3ac50d15e7f5223bd0a134c0  etalii.adp.ide.standalone/src/diagrams/rdf/backend/EtAlii.Adp.Diagram.Rdf/w3c-turtle.fbl
+743b90370cc7a49aa8de03c83c0d19bad4b09ab1548e54148e78a52bbc923902  etalii.adp.ide.standalone/src/diagrams/rdf/examples/nobel/LICENSE.md
+4d920515659c17e0b9b284117f2b25848d428e33f71cb4e6647ef877f272b145  etalii.adp.ide.standalone/src/diagrams/rdf/examples/nobel/generate.mjs
+aa09a9bd1fd3af5675cc2a47ec209bd93db2c61eff249973853135eab588fd74  etalii.adp.ide.standalone/src/diagrams/rdf/examples/nobel/laureates.adp
+ac80d5eff9a6ed218ea88c653f6abaabcad629337429b77f2748bba5f88d2315  etalii.adp.ide.standalone/src/diagrams/rdf/examples/nobel/laureates.ttl
+ee8d953200e0e261c9da0757b244b2d19127a94399c1e66b2d8999346959de06  etalii.adp.ide.standalone/src/diagrams/rdf/examples/nobel/nobel-1903.adp
+d2889e175ddf89906fafd08515a0511aba60382a98bd32ad28e0a3621a5d86e5  etalii.adp.ide.standalone/src/diagrams/rdf/examples/nobel/nobel-1903.ttl
+c3818fe23801cfe7408926e750d032f4d9c14e085f20e43da628d23ee48fddcb  etalii.adp.ide.standalone/src/diagrams/rdf/examples/nobel/readme.md
+470883ed4dcc1a0702ee592f26fb8b1ce80b1e9bf98f656b0d67706510548d73  etalii.adp.ide.standalone/src/diagrams/rdf/examples/owl-time/LICENSE.md
+7d6f687ffb587d1bc7ca21289b819577b3505403395894aeb2f8884c344e5d81  etalii.adp.ide.standalone/src/diagrams/rdf/examples/owl-time/owl-time.adp
+251bd6970b0d7a5efa97ff681afe81a297df85deab3d860fa4f8eeba72d8f16c  etalii.adp.ide.standalone/src/diagrams/rdf/examples/owl-time/owl-time.ttl
+f9832e9112d6c1135b3508f95f9e14dfb0248bc34d2d63b4ed2483d361c0fc9a  etalii.adp.ide.standalone/src/diagrams/rdf/examples/owl-time/readme.md
+51b68ea55c6bb97b02400f2baac8bf0cdff7158094c286e447118fec89ff1d9d  etalii.adp.ide.standalone/src/diagrams/rdf/examples/prov-o/LICENSE.md
+009bd7bf38a03f0f1f1fbed4e4f8755fbc97c65a5fd55b4c2d204545392a26a7  etalii.adp.ide.standalone/src/diagrams/rdf/examples/prov-o/prov-o.adp
+7d203989f67b38bca572253942acc5a1bf24ce3ccfece16f072dcb4be2b79a96  etalii.adp.ide.standalone/src/diagrams/rdf/examples/prov-o/prov-o.ttl
+bc9de848b4017b5a008f95323a00236a387453c8aa94cff8fabc69e48f0bfd5b  etalii.adp.ide.standalone/src/diagrams/rdf/examples/prov-o/readme.md
+36e330c74925637dbae5c5966a997dd5abd764470a98ac302fea4e91bc528004  etalii.adp.ide.standalone/src/diagrams/rdf/examples/readme.md
+355488d0a544e87eba22c26469e7db2fbb240b5971c206e2653e38a3e55814bc  etalii.adp.ide.standalone/src/diagrams/rdf/examples/shacl/fair-data-point/LICENSE.md
+d654afccb8c892be8a7095bd9d7aab54958eb71fcb364d59d0dbf365caff7f68  etalii.adp.ide.standalone/src/diagrams/rdf/examples/shacl/fair-data-point/navigation-shapes.adp
+e295662b1150b3ab58999f30edf4171d27233ca6789d9ffde037f1b3755eb80f  etalii.adp.ide.standalone/src/diagrams/rdf/examples/shacl/fair-data-point/navigation-shapes.ttl
+9d0a7dda467145350095b021ad474a7d4beb8cdcbf51fa7d1d1b57486b4f2232  etalii.adp.ide.standalone/src/diagrams/rdf/examples/shacl/fair-data-point/readme.md
+d5b2407b918932fd4896d7494bee6a133636eeb9f2d113d00319aa019cdf4348  etalii.adp.ide.standalone/src/diagrams/rdf/examples/shacl/w3c-shacl/LICENSE.md
+24f465dfdae7ed6c49eecfdd2af8b2248ce94ddcfb4c0804a48a1d527536f5cb  etalii.adp.ide.standalone/src/diagrams/rdf/examples/shacl/w3c-shacl/readme.md
+4705374e0ac1fe897ba4e5aaab29cae97909ad7c970c07cf8e13cc546c9f26a8  etalii.adp.ide.standalone/src/diagrams/rdf/examples/shacl/w3c-shacl/shacl-shacl.adp
+3aef8e34d616d78867b09047e773598d2505548051bed486af9d3f65957cdc32  etalii.adp.ide.standalone/src/diagrams/rdf/examples/shacl/w3c-shacl/shacl-shacl.ttl
+7546fdaa9cbb2ab33dc64ef2a6ba2e4bd85d2fef313240fca09a35643692e9c2  etalii.adp.ide.standalone/src/diagrams/rdf/examples/shacl/w3c-shacl/spec-examples.adp
+3bedc139f4e82178bbbf5f49ba8eaa1901a818c2da38ee62f8b0f7c8f941ac82  etalii.adp.ide.standalone/src/diagrams/rdf/examples/shacl/w3c-shacl/spec-examples.ttl
+9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411  etalii.adp.ide.standalone/src/diagrams/rdf/examples/stw/LICENSE.md
+1ae5c9d35adb8bd2b33a38f92eeb16750b85dacec53e8bae0fa5df97f748f926  etalii.adp.ide.standalone/src/diagrams/rdf/examples/stw/business-economics.adp
+1c146b4575ba583ca1359465fe4522324ff9bd63a27c12c6efa8f7d5dc3b2ba0  etalii.adp.ide.standalone/src/diagrams/rdf/examples/stw/business-economics.ttl
+4ba7e9004e683ce3f4527f6a1eef555b22ddce6ef16e659d51de8c9d35c022f4  etalii.adp.ide.standalone/src/diagrams/rdf/examples/stw/geographic-names.adp
+666255a84764d6cd4e32e37eecd93314a8b9759c9b4e51b518bd551e3a146138  etalii.adp.ide.standalone/src/diagrams/rdf/examples/stw/geographic-names.ttl
+ffeb64de5594bf5971aa3039683a47101c75822b683b15d6dcce78c12c2bc955  etalii.adp.ide.standalone/src/diagrams/rdf/examples/stw/readme.md
+0f216ac0f92087f0862663c512189c76bff27beaad742acc5c5de87bb5f48e40  etalii.adp.ide.standalone/src/diagrams/rdf/examples/w3c-turtle/LICENSE.md
+77c0a75202cd67773f957a738c8d2feeab2de5a5fa9b7d6ce6f48a13613e5316  etalii.adp.ide.standalone/src/diagrams/rdf/examples/w3c-turtle/example-1.adp
+af8cc92c88c9cb9b06febfb23c74ecc3fff300f5584350ce8a53a20ed156827a  etalii.adp.ide.standalone/src/diagrams/rdf/examples/w3c-turtle/example-1.ttl
+9fc3be327e0325cb7f49bc3a158de18f44923cff2f206a9d2f8cbd88612065ed  etalii.adp.ide.standalone/src/diagrams/rdf/examples/w3c-turtle/readme.md
+b096ea194ad1e525e51cb19b35c84ac9c3a75f2a66e6d48ee6dfb835c672e34a  etalii.adp.ide.standalone/src/diagrams/rdf/examples/wikidata/LICENSE.md
+842106bbdd95ed7b8272d630d06b106bdb175d681f5162fb16617e3f4d229954  etalii.adp.ide.standalone/src/diagrams/rdf/examples/wikidata/marie-curie-nt.adp
+e1eaed5e57084c7cf3dcd643d166218416d5da544152f0d5474380b39d7524ad  etalii.adp.ide.standalone/src/diagrams/rdf/examples/wikidata/marie-curie.adp
+0ed638bc6069d7b406e918df4df7202eb22d1f685fc6a296a5766933191146d4  etalii.adp.ide.standalone/src/diagrams/rdf/examples/wikidata/marie-curie.nt
+3032b291b834df2229376e6c0bc584a1c8fb8661c9976dda82715a073000f280  etalii.adp.ide.standalone/src/diagrams/rdf/examples/wikidata/marie-curie.ttl
+4586fa229b98b1c55e3151ca33f44c861a716f2c492d5307ba80e324448db0af  etalii.adp.ide.standalone/src/diagrams/rdf/examples/wikidata/readme.md
+c3da240887bb16d2bada80f76b2ba4739c91ad42eba8eef8aa07691c81072763  etalii.adp.ide.standalone/src/diagrams/sankey/backend/EtAlii.Adp.Diagram.Sankey/sankey.fbl
+0e5fc7fdf2eae572c007363c62d6345f8ff7a8b9ac007755d33429e7be9906bf  etalii.adp.ide.standalone/src/diagrams/sankey/examples/brightwater-coffee/brightwater-coffee.adp
+ae9ba207fe7fc7f5f27379f659698d478658003d34c0e06518eb34c716773d96  etalii.adp.ide.standalone/src/diagrams/sankey/examples/brightwater-coffee/brightwater-coffee.skv
+52a75a684c22e889484c171765bf1a0a25196bb183ec096694f776e0e4678ff1  etalii.adp.ide.standalone/src/diagrams/sankey/examples/brightwater-coffee/readme.md
+7e7170e3cebf88a9f60c7b8421418323c09304da1af4d5e90f4da1dc1c8a2661  etalii.adp.ide.standalone/src/diagrams/sankey/examples/recent-graduates/LICENSE.md
+eb8f3bcf582ea3748c8cec0e6a0daf9ce748a8c6261abe3e0abe6e37597c6a02  etalii.adp.ide.standalone/src/diagrams/sankey/examples/recent-graduates/readme.md
+6c763069f712065ef6fa7edbb746168599a587306ff312d26ad045ac7ca511db  etalii.adp.ide.standalone/src/diagrams/sankey/examples/recent-graduates/recent-graduates.adp
+b6c5485b58c956688ece319d4f839a7a5d80f2341337532fe17bd129abca5c0d  etalii.adp.ide.standalone/src/diagrams/sankey/examples/recent-graduates/recent-graduates.skv
+8c45d9eaf50c2f72dd9c7ab9ef440788ba58a3538484b5c51c1f17d5128752e7  etalii.adp.ide.standalone/src/diagrams/sankey/examples/uk-energy/LICENSE.md
+3dc2d0b23c39ebb51393199b07db2a4b3ea3e5289e88878b7f2e8d2c0543af8c  etalii.adp.ide.standalone/src/diagrams/sankey/examples/uk-energy/readme.md
+10370c505870a28c0a953abefcd2adcf316b1462ed2da0b7883e167bef1315b2  etalii.adp.ide.standalone/src/diagrams/sankey/examples/uk-energy/uk-energy.adp
+e4f0d4209bed3dbb350690f6fd93ae91080e219b8ca51f93138e55cd5da23b46  etalii.adp.ide.standalone/src/diagrams/sankey/examples/uk-energy/uk-energy.skv
+1489cda548a1786c5afd7c221e2e5b038b74d6632fec912cb6e2dd9e4ce739ba  etalii.adp.ide.standalone/src/diagrams/sparql/backend/EtAlii.Adp.Diagram.Sparql/sparql.fbl
+5b0569ca3e02766469c1e7e442dd5d64972c62e0fb5aaba83a391332eda708aa  etalii.adp.ide.standalone/src/diagrams/sparql/examples/adp/ask.adp
+89bc376ff84b1b698d4bfac97053109d834d9e12f45f985e050be9f41f2bca01  etalii.adp.ide.standalone/src/diagrams/sparql/examples/adp/ask.rq
+76d00c95385e14566bf680a7c3588a44772e8d001bce0104bdc040ed97a24e02  etalii.adp.ide.standalone/src/diagrams/sparql/examples/adp/readme.md
+a3e1095e30c7aa17adbd3fb283cfea29434e821b75cb1be46ce0930d21815e0a  etalii.adp.ide.standalone/src/diagrams/sparql/examples/readme.md
+4c5f341f78de75bc7dd1a02ec689289fd23efd4c545f23f9e58127e3b527c387  etalii.adp.ide.standalone/src/diagrams/sparql/examples/uniprot/LICENSE.md
+7f6c822396caa1f97d797e9ba7e808ebcc6782482b3ae5016176337e31e2dc56  etalii.adp.ide.standalone/src/diagrams/sparql/examples/uniprot/describe-embl-cds.adp
+26abb8a316e5d4d12112c3477caa2acd495ef804fd348afa53ec1faad0ea767e  etalii.adp.ide.standalone/src/diagrams/sparql/examples/uniprot/describe-embl-cds.rq
+1dbe44c3b6f4dd254a965a93491fe87f8b8572e665d38b3ccb616f46aaca8f03  etalii.adp.ide.standalone/src/diagrams/sparql/examples/uniprot/proteome-location-of-gene.adp
+37c2e3a6350d4b35cd86587cb5e13fd353b2565ed6e1000b1d6daca965084560  etalii.adp.ide.standalone/src/diagrams/sparql/examples/uniprot/proteome-location-of-gene.rq
+db8d14887725e58cfc8321f4dcfafda30ccf17160070b1050c42dc114937df4f  etalii.adp.ide.standalone/src/diagrams/sparql/examples/uniprot/readme.md
+ba236210d2afb81daed181a7cf2e3a078c5faab2a2af29f0fa699c654cf70f74  etalii.adp.ide.standalone/src/diagrams/sparql/examples/w3c-sparql/LICENSE.md
+4e097ea3b98df9be9ee101f49afb88ea003f89bf8b8e100b72b2fa2422719e3d  etalii.adp.ide.standalone/src/diagrams/sparql/examples/w3c-sparql/aggregate.adp
+b4cce2d79133328f6e86a7d24d3f4cef4c10d0ab9e81e48e78ff60d0a5add14a  etalii.adp.ide.standalone/src/diagrams/sparql/examples/w3c-sparql/aggregate.rq
+5bf50d1210581eb72ae7323f7e155882511f771c5a04a28f7355bfd0ca49fb68  etalii.adp.ide.standalone/src/diagrams/sparql/examples/w3c-sparql/construct.adp
+9ae8ae199a45c95bdeb36d7907e458b1163709260150c4d51c1789e4fcbbc1c9  etalii.adp.ide.standalone/src/diagrams/sparql/examples/w3c-sparql/construct.rq
+e8840ee51a1e28aa07c3d63ac5bca6b91ab4f692a87f2e88dc4820c9d57e5292  etalii.adp.ide.standalone/src/diagrams/sparql/examples/w3c-sparql/filter.adp
+7e92491e4a13074c58e43084eca3f1087d49e3b4c7900324e3e5973b232c55e4  etalii.adp.ide.standalone/src/diagrams/sparql/examples/w3c-sparql/filter.rq
+f6b88a923956d3bd9f7c7e338e393690c918d62399ba92dd70f148aa708bdc42  etalii.adp.ide.standalone/src/diagrams/sparql/examples/w3c-sparql/optional.adp
+46fcf54749a00f2ae914f048fb7a3ed6d772d4b1a36e8400fb5a9dad9865febf  etalii.adp.ide.standalone/src/diagrams/sparql/examples/w3c-sparql/optional.rq
+d98e63ca3587d5ac477d42b673b4033dada4a3c9fc18de02d0d2635949904456  etalii.adp.ide.standalone/src/diagrams/sparql/examples/w3c-sparql/property-path.adp
+33e204f034d78bc718b24e82fcd8babe9d4b9f6532f2c8226c148f530c4a4393  etalii.adp.ide.standalone/src/diagrams/sparql/examples/w3c-sparql/property-path.rq
+e344bfded0ee15468710252c7f7f2ab628923dcd009c5f6b6596a80ab821c9e0  etalii.adp.ide.standalone/src/diagrams/sparql/examples/w3c-sparql/readme.md
+4af32ae9f89c1c4a63acea0e8066574cba88aee8bf55e0fdc27144baf7b66523  etalii.adp.ide.standalone/src/diagrams/sparql/examples/w3c-sparql/simple.adp
+892b09d098ae097e1a105cf2460210fac38d63ae1d328ef83158f86be516ea47  etalii.adp.ide.standalone/src/diagrams/sparql/examples/w3c-sparql/simple.rq
+d26138a5d819dd39acd044325486c4250fd2786a09fc355acc1621ea68362d35  etalii.adp.ide.standalone/src/diagrams/sparql/examples/w3c-sparql/union.adp
+57f7a5ae6917cb07dce21060b8090b4329fcee5dfd89b5fdd9930440e6d7a978  etalii.adp.ide.standalone/src/diagrams/sparql/examples/w3c-sparql/union.rq
+51239f81601e01f1b52bc01adcb7f9c5c1d21396cd792d652e8c0ae232c0b983  etalii.adp.ide.standalone/src/diagrams/supply-chain/backend/EtAlii.Adp.Diagram.SupplyChain/supply-chain.fbl
+8bae08241cd367688481eed1116e2e8ccbdb37e6be14d55ac8f8e0ac7438004d  etalii.adp.ide.standalone/src/diagrams/supply-chain/examples/automotive/automotive.adp
+fe89974e812598e5b9341e87e2eae66d85368a408dca3dd73f71b503f6027721  etalii.adp.ide.standalone/src/diagrams/supply-chain/examples/automotive/automotive.supply
+cf5fa4971e3ea08faccd4ffeb5a80d8154be24ab15293d6d69deb5036d503181  etalii.adp.ide.standalone/src/diagrams/supply-chain/examples/automotive/readme.md
+92cf68105ff4789d8fd3cf5d35dc670920abd68a98ab1daf886b095f3ec50741  etalii.adp.ide.standalone/src/diagrams/supply-chain/examples/gpu-memory/gpu-memory.adp
+52c53f6438cd14836f92349b902ce1f883ad3807051201a1a69c6140a95935d6  etalii.adp.ide.standalone/src/diagrams/supply-chain/examples/gpu-memory/gpu-memory.supply
+096d7702cb2bcbd1d75685a07431cf44a97b2b8827d8586d15fdb4816c9384ae  etalii.adp.ide.standalone/src/diagrams/supply-chain/examples/gpu-memory/readme.md
+ba9bd0b97247222620f21365dafba165d1f0b34862a2e597145b5e0817151b36  etalii.adp.ide.standalone/src/diagrams/timeline/backend/EtAlii.Adp.Diagram.Timeline/timeline.fbl
+de0a1dec4c897c0e8fbaaa218a3ac08b8fec176b5acccbcb75b4e9e2a70519e1  etalii.adp.ide.standalone/src/diagrams/timeline/examples/example-1/roadmap.tml
+b5af7b6fa12cfc7a20501d896264b4f9d3ed731816cb128b06ea9a715e47eba5  etalii.adp.ide.standalone/src/diagrams/timeline/examples/example-2/roadmap.adp
+0d0c3d0665c6c284567e8ea6d6e8b2029f0b497f5361cd52e3741a66f833b49c  etalii.adp.ide.standalone/src/diagrams/timeline/examples/example-2/roadmap.tml
+b5af7b6fa12cfc7a20501d896264b4f9d3ed731816cb128b06ea9a715e47eba5  etalii.adp.ide.standalone/src/diagrams/timeline/examples/marvel-universe-overview/marvel-universe-overview.adp
+c187895340c4b31f8004bdb37e8095fe6ec37005fdc3beb3e990ec262f0ac4ca  etalii.adp.ide.standalone/src/diagrams/timeline/examples/marvel-universe-overview/marvel-universe-overview.tml
+93387808658f00a485bc6ae507a965ee2e3cd2034a4499db98ba98ea460aad91  etalii.adp.ide.standalone/src/diagrams/timeline/examples/marvel-universe-overview/readme.md
+b5af7b6fa12cfc7a20501d896264b4f9d3ed731816cb128b06ea9a715e47eba5  etalii.adp.ide.standalone/src/diagrams/timeline/examples/marvel-universe/marvel-universe.adp
+52dcb5f145b0801ec29b81a521211994803aa0eea779a9a795cc92a0733c21c9  etalii.adp.ide.standalone/src/diagrams/timeline/examples/marvel-universe/marvel-universe.tml
+505ee2ed706b7f833a215c52433355c9937ed68e9ec560dfcb27e1ad5a5f0068  etalii.adp.ide.standalone/src/diagrams/timeline/examples/marvel-universe/readme.md
+f23b50eac8c667071ddd69db385db691ebbffadda4f23a79eb6b5c23e9b4888e  etalii.adp.ide.standalone/src/diagrams/wardley-map/backend/EtAlii.Adp.Diagram.WardleyMap/wardley-map.fbl
+d65c5470a70b39e202da332f2f2c06fd116a574fd2397667b04aeb2b5e80d530  etalii.adp.ide.standalone/src/diagrams/wardley-map/backend/EtAlii.Adp.Diagram.WardleyMap/wardley-map.lark
+d62262c46c9611c6102bb6fac8a186669bb4587102d09bd9717f26f664aed631  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 1/tea.adp
+69b33938849ea6effcc92f654c3ecfd942b3a52ce3041baf95619a09fdbdb34c  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 1/tea.owm
+0dff2c1f1ef6c437a66765034eb1016dada1029c910cfcd5d2b48054aef01f15  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/.gitattributes
+d62262c46c9611c6102bb6fac8a186669bb4587102d09bd9717f26f664aed631  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/annotations-and-labels.adp
+3eae5e85aa2224f1891c2bdab913e132fff9f0bebf681a15d9b5722a0a6cdd68  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/annotations-and-labels.identities.json
+a5cd56d193a11740393c1677f5be1bb7eb9b09ed5a291fce1e683a09c6ff3819  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/annotations-and-labels.owm
+d62262c46c9611c6102bb6fac8a186669bb4587102d09bd9717f26f664aed631  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/blank-line-runs.adp
+09bc97fe4f227beff1cb6aea40f3ac3f460b9f6908cc93e36f0a0786bc9d4f7d  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/blank-line-runs.owm
+3632623af90af287bb5a5c1565e23cf37cb33539dca0ee6313edf9181c0f375d  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/certify.mjs
+d62262c46c9611c6102bb6fac8a186669bb4587102d09bd9717f26f664aed631  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/comments-everywhere.adp
+ac753ccf72d974038f443196a7ff71821ac3b7a1a4da20a59621bfb61e6c3762  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/comments-everywhere.owm
+d62262c46c9611c6102bb6fac8a186669bb4587102d09bd9717f26f664aed631  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/crlf-line-endings.adp
+b9796394a35a23997393b3a9de444192f9e39b37711cdaf624714b3f5af64399  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/crlf-line-endings.owm
+d62262c46c9611c6102bb6fac8a186669bb4587102d09bd9717f26f664aed631  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/lf-line-endings.adp
+b2b768300de10033b02ad4395521648f1abcb3aba82fcf77ee8a76b8ec456dc7  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/lf-line-endings.owm
+d62262c46c9611c6102bb6fac8a186669bb4587102d09bd9717f26f664aed631  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/minimal.adp
+f7b89a7c7e5651ad3d9b5603ab24f7331f515542db702650e3f004a65d0d0a32  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/minimal.owm
+d62262c46c9611c6102bb6fac8a186669bb4587102d09bd9717f26f664aed631  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/mixed-line-endings.adp
+2d90b6421c1a0275b64edda292a2661710e67bd830c5bf11451b6b8b7076df4b  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/mixed-line-endings.owm
+d62262c46c9611c6102bb6fac8a186669bb4587102d09bd9717f26f664aed631  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/no-trailing-newline.adp
+b6b62efc554ff73d5a0f412081c6924f3c938036e731fe31666e4bec04b8be84  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/no-trailing-newline.owm
+d62262c46c9611c6102bb6fac8a186669bb4587102d09bd9717f26f664aed631  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/pipelines-both-forms.adp
+0bf4e7623c98a78dc5380db05d01a77471e9c4b926fc58c6f1c6862c538af4f5  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/pipelines-both-forms.owm
+176adebedc1ea64973af08bfc28f714da8b437af3cbd01fbd12ba73d227103ef  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/readme.md
+d62262c46c9611c6102bb6fac8a186669bb4587102d09bd9717f26f664aed631  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/strategy-vocabulary.adp
+bbe44605f9553a2aac756fb6970be45da0fe99a2eea4c9cedc6eb368a51d9714  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/strategy-vocabulary.identities.json
+33b327700392a41b2e802d7d993a07009f3e0a264ee32b4de617d15079f5ed75  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/strategy-vocabulary.owm
+d62262c46c9611c6102bb6fac8a186669bb4587102d09bd9717f26f664aed631  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/submaps-and-urls.adp
+2470ca9fa2bbe7f22d5c4387b2bff044c39ddfcaddadd5b06f51bdbcacbcade8  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/submaps-and-urls.owm
+d62262c46c9611c6102bb6fac8a186669bb4587102d09bd9717f26f664aed631  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/tea-shop.adp
+c711d675f5903b1fa784269562a20810d72372ac3fc945df29591f5e5fc99578  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/tea-shop.owm
+d62262c46c9611c6102bb6fac8a186669bb4587102d09bd9717f26f664aed631  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/unmodelled-statements.adp
+dd5f48d643bf536e6d465631d9f1ced1057954b48055acf29b392b8b8484e43e  etalii.adp.ide.standalone/src/diagrams/wardley-map/examples/example 2/unmodelled-statements.owm
+16e08e154947fa9b2dbae119382e8a927fd0e0d7ae4fe6b4a2b6c18ade09b7c9  etalii.adp/definitions/designers/examples/certificate-expiry.md
+eb4152950d8a0d542cc3f248ac9cdc27ff7c73e6253f8b5d264297216648059f  etalii.adp/definitions/designers/examples/checkout-latency.md
+2abc9612b17e9ad53ed96c3d25ebe3473258da8d7fdda3e8f7de51608b899275  etalii.adp/definitions/designers/examples/cities.json
+c24e13068e0f975affb5e9d8975e71c00e14077650b443b7369a7a0a2649b4c5  etalii.adp/definitions/designers/examples/cities.xml
+21bfad981d4d1c9510e36570527e2d6bcc02b029a8c057d46c7167ece5665335  etalii.adp/definitions/designers/examples/cities.yaml
+c119acb4b8b0fd09a06fc769ed7d09940750167aa39b2bc5e08f7d73831e3667  etalii.adp/definitions/designers/examples/provinces.yaml
+eaf3d13e63643a4d2a4c7f9f4fc9a3637d2df2642a07032724d3e8a57f2beb47  etalii.adp/definitions/designers/examples/web-shop.adp
+b25dc8543df862fd5855e870f85adb3a7a59a7da45a7acd2797329db08e0efd4  etalii.adp/definitions/designers/examples/web-shop.md
+4c717c15e98155dfcae1c7dd72d39dc786aac4a3a8ceb914302fcc45bf3cc815  etalii.adp/definitions/designers/hierarchical-requirement.fbl
+d4bef9af04f10c8e2100e2bd2e1042c082d4a1d1c80e1ab43856c6ef181eec54  etalii.adp/definitions/designers/knowledge.fbl
+25aa72b4134aefded7a6150332a0ae9e7c090bc81965eb3acc99b312575c427d  etalii.adp/definitions/designers/post-incident-review.fbl
+a626ed4ad7640e04441194a58339aa8491e559bd63b3b30b0f3c29cd167eccbf  etalii.adp/definitions/diagrams/agent-activity-diagram.fbl
+4bf5ded8edb4eeb7e21b411f2e58f2e964b65b4b1f468a66b73d12614022f9e9  etalii.adp/definitions/diagrams/examples/request-fulfilment.vsm
+2cdf5c2c9cb764b9e7a27f8b6ff82bde8e709facf8a5278e320ac1b8771c6501  etalii.adp/definitions/diagrams/examples/restore-service.vsm
+8c8999cfc65f54b6dc6ac4da6c8d882d5910376d9b0f6b5fda6115674c33efd0  etalii.adp/definitions/diagrams/openslo-slo.fbl
+77e2e9cd223e5ecdd644e6f8f65c6a649a448e09532f6eebf8852ef8d9d3dcbd  etalii.adp/definitions/diagrams/value-stream-map.fbl

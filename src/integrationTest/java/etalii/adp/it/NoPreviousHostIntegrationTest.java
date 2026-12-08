@@ -22,12 +22,17 @@ import org.junit.jupiter.api.Test;
 /**
  * Nothing refers to the previous host (FR-017, SC-005): not the tracked files, not the plug-in
  * zip's entries or their contents, and not the plug-in as the sandbox IDE installed it. The
- * search ignores case.
+ * search ignores case. The copies under {@link #COPIES} are skipped: they are other repositories'
+ * files taken byte for byte (spec 108), held by their SHA256SUMS, and their prose may hold the name
+ * inside an ordinary English word.
  */
 class NoPreviousHostIntegrationTest {
 
     /** The previous host's name, spelled so this file does not match itself. */
     private static final String NAME = "ecl" + "ipse";
+
+    /** Folders holding verbatim copies of other repositories' files, written by scripts/sync-fbl-corpus.sh. */
+    private static final List<String> COPIES = List.of("fbl/testdata/conformance/", "fbl/testdata/definitions/");
 
     private final Path repository = Path.of(System.getProperty("adp.repository", "."));
 
@@ -35,6 +40,9 @@ class NoPreviousHostIntegrationTest {
     void theTrackedFilesDoNotNameIt() throws Exception {
         List<String> hits = new ArrayList<>();
         for (String file : trackedFiles()) {
+            if (COPIES.stream().anyMatch(file::startsWith)) {
+                continue;
+            }
             if (mentions(file.getBytes(UTF_8)) || Files.isRegularFile(repository.resolve(file)) && mentions(Files.readAllBytes(repository.resolve(file)))) {
                 hits.add(file);
             }
