@@ -27,7 +27,7 @@ public final class Constructs {
     public static final String NEWER_VERSION = "fbl.newer-version";
 
     /** The format families this library reads (FBL §4). */
-    public static final Set<String> FAMILIES = Set.of("yaml", "json", "xml", "lines", "blocks", "bullets");
+    public static final Set<String> FAMILIES = Set.of("yaml", "json", "xml", "lines", "blocks", "bullets", "grammar");
 
     /** A construct: the version that added it and the section of FBL that defines it. */
     public record Construct(String fbl, String section) {
@@ -36,22 +36,11 @@ public final class Constructs {
     private static final Map<String, Construct> PROPERTIES = new LinkedHashMap<>();
 
     static {
-        add("recover", "0.9", "4.9");
-        add("match", "0.9", "5.2");
-        add("nested", "0.11", "4.9");
-        add("unclosed", "0.11", "4.9");
-        add("escape", "0.11", "5.2");
-        add("gather", "0.11", "5.2");
-        add("pad", "0.11", "6.2");
-        add("items", "0.12", "5.2");
-        add("split", "0.13", "5.2");
-        add("or", "0.15", "5.2");
+        // The grammar family's constructs of 0.15 this library does not read; UnreadConstructs says what that makes read-only.
         add("expand", "0.15", "5.2");
         add("prefixes", "0.15", "4.9");
         add("ordinals", "0.15", "4.9");
         add("sequences", "0.15", "5.2");
-        add("requote", "0.15", "5.2");
-        add("holds", "0.18", "5.2");
     }
 
     private Constructs() {

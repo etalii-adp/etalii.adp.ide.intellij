@@ -44,7 +44,10 @@ final class BindingChecker {
             if (!names.add(block.name())) {
                 problems.add(new Problem(at + "/name", ProblemSeverity.ERROR, "The rule name '" + block.name() + "' is used twice."));
             }
-            checkRegex(block.line(), at + "/line", problems);
+            // A block of the grammar family selects its entries with at, in place of a line (FBL 0.11 4.9).
+            if (block.at() == null) {
+                checkRegex(block.line(), at + "/line", problems);
+            }
             checkWithin(block.within(), ruleNames, at + "/within", problems);
         }
 
@@ -164,6 +167,7 @@ final class BindingChecker {
         if (claims.marker() != null && claims.marker().pattern() != null) {
             checkRegex(claims.marker().pattern(), pointer + "/claims/marker/pattern", problems);
         }
+        GrammarChecks.check(binding, pointer, problems);
     }
 
     /**
@@ -266,7 +270,8 @@ final class BindingChecker {
 
     private static int countSlots(Slot s) {
         return (s.key() == null ? 0 : 1) + (s.xmlAttribute() == null ? 0 : 1) + (s.text() ? 1 : 0) + (s.group() == null ? 0 : 1)
-                + (s.parent() == null ? 0 : 1) + (s.capture() == null ? 0 : 1) + (s.value() == null ? 0 : 1) + (s.continuation() ? 1 : 0);
+                + (s.parent() == null ? 0 : 1) + (s.capture() == null ? 0 : 1) + (s.value() == null ? 0 : 1) + (s.continuation() ? 1 : 0)
+                + (s.node() == null ? 0 : 1);
     }
 
     private static void checkSlot(Slot slot, CelContext context, String pointer, List<Problem> problems) {

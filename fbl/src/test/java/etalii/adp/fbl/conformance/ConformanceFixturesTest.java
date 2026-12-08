@@ -415,7 +415,7 @@ class ConformanceFixturesTest {
         return values;
     }
 
-    /** A fixture's value as the model holds it: text, a whole number, a number, a boolean, a list of these, or null. */
+    /** A fixture's value as the model holds it: text, a whole number, a number, a boolean, a list of these, a structured value (FBL 0.12 §5.2) of these by name, or null. */
     private static Object value(JsonElement value) {
         if (value.isJsonPrimitive()) {
             JsonPrimitive primitive = value.getAsJsonPrimitive();
@@ -438,6 +438,13 @@ class ConformanceFixturesTest {
                 items.add(value(item));
             }
             return items;
+        }
+        if (value.isJsonObject()) {
+            Map<String, Object> record = new LinkedHashMap<>();
+            for (Map.Entry<String, JsonElement> member : value.getAsJsonObject().entrySet()) {
+                record.put(member.getKey(), value(member.getValue()));
+            }
+            return record;
         }
         return null;
     }
@@ -626,10 +633,12 @@ class ConformanceFixturesTest {
                 return new Subject(null, registration, null, folder, List.of());
             }
             String origin = binding.claims().origins().contains(document.origin()) ? document.origin() : null;
-            FblOptions options = options(binding, bodyName, knowledge).withOrigin(origin).withResource(document.resource()).withIdentities(document.identityMap());
+            FblOptions options = options(binding, bodyName, knowledge).withOrigin(origin).withResource(document.resource()).withIdentities(document.identityMap())
+                    .withView(document.view());
             OpenBody body = OpenBody.open(Corpus.bytes(folder.resolve(bodyName)), binding, options);
             Set<String> ids = body.model().elements().stream().map(FblElement::id).collect(Collectors.toSet());
             registration.setKnownIds(ids);
+            registration.setShowsNoView(body.model().showsNoView(document.view()));
             List<Finding> findings = new ArrayList<>(document.unknownHeaders(binding.registration().headers(), name));
             findings.addAll(registration.findings(name));
             if (binding.forOrigin(origin).registration().resourceCapture() != null) {

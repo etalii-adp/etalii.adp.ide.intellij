@@ -68,8 +68,11 @@ public final class NaturalIds {
                 case "group" -> "groups:" + attribute(request, "element") + "#" + attribute(request, "group");
                 default -> null;
             };
+            // The C4 types (c4-*.dis persistence.ids): a relationship and an interaction have no identifier in the DSL, so
+            // their ids are their ends as written and their line.
             case "workspace" -> switch (request.rule()) {
-                case "relationship" -> text(request.source()) + "->" + text(request.target());
+                case "relationship" -> attribute(request, "from") + "->" + attribute(request, "to") + "@" + request.line();
+                case "interaction" -> "interaction:" + attribute(request, "from") + "->" + attribute(request, "to") + "@" + request.line();
                 default -> null;
             };
             // The value stream map (value-stream-map.dis, persistence.ids): the root is the diagram, a vocabulary

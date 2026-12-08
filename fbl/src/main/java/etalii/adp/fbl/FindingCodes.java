@@ -15,6 +15,14 @@ public final class FindingCodes {
     public static final String STALE_VIEW_DATA = "fbl.stale-view-data";
     public static final String UNKNOWN_BLOCK = "fbl.unknown-block";
     public static final String UNKNOWN_HEADER = "fbl.unknown-header";
+    /** Text a grammar body's units do not read (FBL 0.14). */
+    public static final String UNPARSED_TEXT = "fbl.unparsed-text";
+    /** A grammar body's nested unit never closed (FBL 0.14). */
+    public static final String UNCLOSED_BLOCK = "fbl.unclosed-block";
+    /** A closing token of a grammar body's nesting with no opening one (FBL 0.14). */
+    public static final String UNMATCHED_CLOSE = "fbl.unmatched-close";
+    /** A grammar body's comment that runs to the end of the file. */
+    public static final String UNCLOSED_COMMENT = "fbl.unclosed-comment";
     public static final String REGEX_TIMEOUT = "fbl.regex-timeout";
     public static final String UNPARSEABLE = "std.unparseable";
     public static final String UNREADABLE_ENTRY = "std.unreadableEntry";

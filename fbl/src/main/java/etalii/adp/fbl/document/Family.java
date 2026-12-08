@@ -8,7 +8,8 @@ public enum Family {
     LINES("lines"),
     BLOCKS("blocks"),
     /** FBL 0.7 §4.8: the list items under named headings of a Markdown file, read as a tree. */
-    BULLETS("bullets");
+    BULLETS("bullets"),
+    GRAMMAR("grammar");
 
     private final String fblName;
 

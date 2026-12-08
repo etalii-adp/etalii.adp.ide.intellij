@@ -12,6 +12,10 @@ import java.util.Map;
  * @param within the rules or blocks an entry must lie within, or null when the rule does not say
  * @param attributes the attribute bindings in the order the binding writes them
  * @param readOnly null when the rule's entries may be written; the reason (possibly empty) when not
+ * @param opensWith grammar: how a block is written around a first child (FBL 0.11 §4.9); or null
+ * @param selectedView grammar: whether the rule claims only entries inside the view the reading shows (FBL 0.11 §4.9)
+ * @param unread grammar: why no entry of the rule can be changed, when it uses a construct this library does not read
+ *     (FBL 0.17 §15.1); or null
  */
 public record Rule(
         String name,
@@ -33,7 +37,14 @@ public record Rule(
         RemoveSettings remove,
         boolean snapshotUndo,
         String readOnly,
-        List<String> origins) {
+        List<String> origins,
+        Opens opensWith,
+        boolean selectedView,
+        String unread) {
+
+    /** A rule's {@code opens} in the grammar family (FBL 0.11 §4.9): how a block is written around a first child. */
+    public record Opens(String open, String close) {
+    }
 
     public Rule {
         within = within == null ? null : List.copyOf(within);

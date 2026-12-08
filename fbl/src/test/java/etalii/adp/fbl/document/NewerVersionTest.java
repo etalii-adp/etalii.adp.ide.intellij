@@ -52,24 +52,25 @@ class NewerVersionTest {
 
     @Test
     void aConstructThisLibraryDoesNotReadIsReportedWithItsVersionAndSection() {
-        String json = "{ \"fbl\": \"0.28\", \"bindings\": { \"t\": { \"claims\": { \"extensions\": [\".t\"] }, \"body\": { \"kind\": \"file\", \"family\": \"yaml\" }, \"recover\": { },"
-                + " \"reader\": \"declared\", \"elements\": [ { \"name\": \"e\", \"type\": \"E\", \"at\": \"/items/*\", \"id\": { \"from\": \"id\" } } ] } } }";
+        String json = "{ \"fbl\": \"0.28\", \"bindings\": { \"t\": { \"claims\": { \"extensions\": [\".t\"] }, \"body\": { \"kind\": \"file\", \"family\": \"yaml\" },"
+                + " \"reader\": \"declared\", \"elements\": [ { \"name\": \"e\", \"type\": \"E\", \"at\": \"/items/*\", \"id\": { \"from\": \"id\" },"
+                + " \"attributes\": { \"x\": { \"key\": \"x\", \"expand\": true } } } ] } } }";
 
         FblDocumentLoader.Loaded loaded = load(json);
 
         List<Problem> unsupported = loaded.problems().stream().filter(p -> Constructs.UNSUPPORTED.equals(p.code())).toList();
         assertEquals(1, unsupported.size(), loaded.problems().toString());
-        assertEquals("/bindings/t/recover", unsupported.get(0).pointer());
-        assertTrue(unsupported.get(0).message().contains("0.9") && unsupported.get(0).message().contains("4.9"), unsupported.get(0).message());
+        assertEquals("/bindings/t/elements/0/attributes/x/expand", unsupported.get(0).pointer());
+        assertTrue(unsupported.get(0).message().contains("0.15") && unsupported.get(0).message().contains("5.2"), unsupported.get(0).message());
     }
 
     @Test
     void aFamilyThisLibraryDoesNotReadIsReported() {
-        String json = MINDMAP.replace("\"family\": \"xml\"", "\"family\": \"grammar\"");
+        String json = MINDMAP.replace("\"family\": \"xml\"", "\"family\": \"toml\"");
 
         FblDocumentLoader.Loaded loaded = load(json);
 
         assertTrue(loaded.problems().stream().anyMatch(p -> Constructs.UNSUPPORTED.equals(p.code()) && p.pointer().endsWith("/body/family")
-                && p.message().contains("grammar")), loaded.problems().toString());
+                && p.message().contains("toml")), loaded.problems().toString());
     }
 }

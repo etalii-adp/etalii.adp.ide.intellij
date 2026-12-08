@@ -40,6 +40,11 @@ public record FblModel(List<FblElement> elements, List<Finding> findings, boolea
         return elements.stream().filter(e -> e.id().equals(id)).findFirst().orElse(null);
     }
 
+    /** Whether a registration's {@code view} header names no view of a body that has views, so that the reading shows none (FBL 0.11 §9.3). */
+    public boolean showsNoView(String header) {
+        return header != null && !views.isEmpty() && selectView(header) == null;
+    }
+
     /**
      * The view a registration's {@code view} header selects (FBL §9.3): the one of that name, ignoring
      * case; without the header, the first in document order; null when there is none.

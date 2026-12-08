@@ -20,6 +20,7 @@ public sealed class Slot permits AttributeBinding {
     private final String word;
     private final boolean flag;
     private final boolean continuation;
+    private final GrammarSlot grammar;
 
     public Slot(String key, String xmlAttribute, boolean text, String child, String group, String parent, String capture, String value, String word,
             boolean flag) {
@@ -29,6 +30,13 @@ public sealed class Slot permits AttributeBinding {
     /** @param continuation {@code {continuation: true}} (FBL 0.7 §5.2): a bullets item's lines before its first nested item */
     public Slot(String key, String xmlAttribute, boolean text, String child, String group, String parent, String capture, String value, String word,
             boolean flag, boolean continuation) {
+        this(key, xmlAttribute, text, child, group, parent, capture, value, word, flag, continuation, null);
+    }
+
+    /** @param grammar what a slot of the grammar family adds: its {@code {node}} selector and options (FBL 0.9 §4.9); or null */
+    public Slot(String key, String xmlAttribute, boolean text, String child, String group, String parent, String capture, String value, String word,
+            boolean flag, boolean continuation, GrammarSlot grammar) {
+        this.grammar = grammar == null || grammar.isEmpty() ? null : grammar;
         this.continuation = continuation;
         this.key = key;
         this.xmlAttribute = xmlAttribute;
@@ -93,6 +101,16 @@ public sealed class Slot permits AttributeBinding {
         return continuation;
     }
 
+    /** What the slot holds of the grammar family (FBL 0.9 §4.9); null when nothing. */
+    public GrammarSlot grammar() {
+        return grammar;
+    }
+
+    /** The {@code {node}} selector of a slot of the grammar family (FBL 0.9 §4.9); null for a slot of another kind. */
+    public String node() {
+        return grammar == null ? null : grammar.node();
+    }
+
     public boolean isComputed() {
         return value != null;
     }
@@ -102,12 +120,12 @@ public sealed class Slot permits AttributeBinding {
         return other instanceof Slot slot && getClass() == other.getClass() && text == slot.text && flag == slot.flag && continuation == slot.continuation && Objects.equals(key, slot.key)
                 && Objects.equals(xmlAttribute, slot.xmlAttribute) && Objects.equals(child, slot.child) && Objects.equals(group, slot.group)
                 && Objects.equals(parent, slot.parent) && Objects.equals(capture, slot.capture) && Objects.equals(value, slot.value)
-                && Objects.equals(word, slot.word);
+                && Objects.equals(word, slot.word) && Objects.equals(grammar, slot.grammar);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(key, xmlAttribute, text, child, group, parent, capture, value, word, flag, continuation);
+        return Objects.hash(key, xmlAttribute, text, child, group, parent, capture, value, word, flag, continuation, grammar);
     }
 
     @Override
@@ -119,6 +137,7 @@ public sealed class Slot permits AttributeBinding {
                 : parent != null ? "parent " + parent
                 : capture != null ? "capture " + capture
                 : value != null ? "value"
-                : continuation ? "continuation" : "slot";
+                : continuation ? "continuation"
+                : node() != null ? "node " + node() : "slot";
     }
 }

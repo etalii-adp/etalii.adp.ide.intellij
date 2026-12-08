@@ -15,11 +15,15 @@ import etalii.adp.fbl.Edit;
 import etalii.adp.fbl.Splice;
 import etalii.adp.fbl.SpliceOperation;
 import etalii.adp.fbl.document.AttributeBinding;
+import etalii.adp.fbl.document.BlockRule;
+import etalii.adp.fbl.document.Family;
+import etalii.adp.fbl.document.FblBinding;
 import etalii.adp.fbl.document.ParentBinding;
 import etalii.adp.fbl.document.ReferenceBinding;
 import etalii.adp.fbl.document.RemoveSettings;
 import etalii.adp.fbl.document.Rule;
 import etalii.adp.fbl.document.Slot;
+import etalii.adp.fbl.family.grammar.GrammarFamily;
 import etalii.adp.fbl.family.lines.LinesFamily;
 import etalii.adp.fbl.rule.BodyReading;
 import etalii.adp.fbl.rule.FamilyReader;
@@ -54,7 +58,9 @@ public final class EditPlanner {
         Plan plan = new Plan(reading);
         try {
             planOne(plan, change);
-            return new PlanResult.Planned(new Edit(plan.ordered(), plan.snapshot()));
+            List<Splice> ordered = plan.ordered();
+            String governed = governed(reading, ordered);
+            return governed != null ? new PlanResult.Refused(governed) : new PlanResult.Planned(new Edit(ordered, plan.snapshot()));
         } catch (RefusedException refused) {
             return new PlanResult.Refused(refused.getMessage());
         }
@@ -107,7 +113,26 @@ public final class EditPlanner {
                 return new PlanResult.Refused("Two changes of this edit rewrite the same text, so they cannot be made together.");
             }
         }
-        return new PlanResult.Planned(new Edit(List.copyOf(ordered), snapshot));
+        String governed = governed(reading, ordered);
+        return governed != null ? new PlanResult.Refused(governed) : new PlanResult.Planned(new Edit(List.copyOf(ordered), snapshot));
+    }
+
+    /**
+     * The reason an edit is refused when a splice of it touches an entry whose rule uses a construct this library does not
+     * read (FBL 0.17 §15.1), or null when none does. The reason names the construct.
+     */
+    private static String governed(BodyReading reading, List<Splice> splices) {
+        for (ReadElement element : reading.elements()) {
+            String reason = element.rule().unread();
+            if (reason == null) {
+                continue;
+            }
+            Span own = element.entry().own();
+            if (splices.stream().anyMatch(splice -> splice.start() < own.end() && own.start() < splice.end())) {
+                return reason;
+            }
+        }
+        return null;
     }
 
     /** {@code changes} with every set of an element merged into the first set of it, a later value of an attribute winning. */
@@ -217,11 +242,17 @@ public final class EditPlanner {
                 Plan.refuse("A " + element.rule().type() + " keeps no '" + attribute + "' in this file.");
                 return;
             }
+            // FBL 0.15 §4.9: a value read from a further slot of the attribute's or is written as that slot writes.
+            if (read.by() != null) {
+                binding = read.by();
+            }
             if (binding.isComputed() || binding.parent() != null || !read.writable()) {
                 Plan.refuse(read.reason() != null && !read.reason().isEmpty() ? read.reason()
                         : "The " + attribute + " of a " + element.rule().type() + " cannot be changed in this file.");
             }
-            boolean empty = NewText.isEmpty(value) || (binding.flag() && Boolean.FALSE.equals(value));
+            // A value the binding's map writes as the empty text sets the slot to its empty value (FBL 5.2, empty and map).
+            boolean empty = NewText.isEmpty(value) || (binding.flag() && Boolean.FALSE.equals(value))
+                    || (binding.map() != null && "".equals(NewText.wire(binding, value, null)));
             if (empty && !binding.flag() && "refuse".equals(binding.empty())) {
                 Plan.refuse(binding.refusals().or("empty", "The " + attribute + " of a " + element.rule().type() + " cannot be empty."));
             }
@@ -320,7 +351,7 @@ public final class EditPlanner {
     private static boolean sameSlot(Slot a, Slot b) {
         return Objects.equals(a.key(), b.key()) && Objects.equals(a.xmlAttribute(), b.xmlAttribute()) && Objects.equals(a.group(), b.group())
                 && a.text() == b.text() && Objects.equals(a.child(), b.child()) && Objects.equals(a.word(), b.word())
-                && Objects.equals(a.capture(), b.capture());
+                && Objects.equals(a.capture(), b.capture()) && Objects.equals(a.node(), b.node());
     }
 
     /**
@@ -380,7 +411,7 @@ public final class EditPlanner {
     /** An add put on a line of its own right after the entry it names. Only the lines family's statements can be, and an entry of any other family is refused. */
     private static void planAddAfter(Plan plan, ModelChange.AddAfter added) {
         ReadElement anchor = element(plan.reading(), added.after());
-        if (!(plan.reading().family() instanceof LinesFamily)) {
+        if (!(plan.reading().family() instanceof LinesFamily || plan.reading().family() instanceof GrammarFamily)) {
             Plan.refuse("This file's binding cannot add a " + added.type() + " at that position.");
         }
         planAdd(plan, new ModelChange.Add(added.type(), null, added.attributes()), anchor);
@@ -397,6 +428,24 @@ public final class EditPlanner {
         return values;
     }
 
+    /**
+     * A block rule of the grammar family that an add names as its type, with its {@code insert} (FBL 0.11 §4.9): a rule of
+     * that name that selects the block's entries and binds no attribute, so that its entry is planned and undone as an
+     * element's is while it produces no element; the add's attributes are the values of the emit's placeholders.
+     */
+    private static Rule blockInsert(FblBinding binding, String type) {
+        if (binding.body().family() != Family.GRAMMAR) {
+            return null;
+        }
+        for (BlockRule named : binding.blocks()) {
+            if (named.name().equals(type) && named.insert() != null && named.at() != null) {
+                return new Rule(named.name(), named.name(), false, named.at(), null, null, false, false, List.of(), null, null, null, Map.of(), null, null,
+                        named.insert(), null, false, null, null, null, false, null);
+            }
+        }
+        return null;
+    }
+
     /** @param after the entry the new one goes right after, or null */
     private static void planAdd(Plan plan, ModelChange.Add add, ReadElement after) {
         BodyReading reading = plan.reading();
@@ -405,8 +454,12 @@ public final class EditPlanner {
         if (add.position() != null && !reading.family().placesByPosition()) {
             Plan.refuse("This file's binding cannot add a " + add.type() + " at a position; only a persistence plugin can.");
         }
-        List<Rule> rules = reading.binding().allRules().stream()
-                .filter(r -> r.type().equals(add.type()) && (add.slot() == null || r.parent() != null && add.slot().equals(r.parent().slot()))).toList();
+        List<Rule> rules = new ArrayList<>(reading.binding().allRules().stream()
+                .filter(r -> r.type().equals(add.type()) && (add.slot() == null || r.parent() != null && add.slot().equals(r.parent().slot()))).toList());
+        Rule block = rules.isEmpty() ? blockInsert(reading.binding(), add.type()) : null;
+        if (block != null) {
+            rules.add(block);
+        }
         if (rules.isEmpty()) {
             Plan.refuse("This file has no place for a " + add.type() + ".");
         }
