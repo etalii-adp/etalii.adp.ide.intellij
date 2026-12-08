@@ -400,13 +400,18 @@ public final class YamlFamily extends TreeFamily {
         }
         String selector = insert.container() != null ? insert.container() : containerOf(rule.at());
         TreeEntry container = container(selector, parent, captures);
+        String member = memberKey(request);
         List<String> keys = itemLines(request);
         if (keys.isEmpty()) {
             Plan.refuse("A new " + nothingForNull(rule.type()) + " would have no keys to write.");
             return;
         }
         if (container == null) {
-            ensureContainer(plan, insert, selector, parent, keys);
+            ensureContainer(plan, insert, selector, parent, keys, member);
+            return;
+        }
+        if (member != null) {
+            insertMember(plan, request, container, selector, member, keys);
             return;
         }
         TreeValue value = container.value();
@@ -476,10 +481,10 @@ public final class YamlFamily extends TreeFamily {
         return null;
     }
 
-    private void ensureContainer(Plan plan, InsertSettings insert, String selector, Entry parent, List<String> keys) {
+    private void ensureContainer(Plan plan, InsertSettings insert, String selector, Entry parent, List<String> keys, String member) {
         CreateContainer create = insert.create();
         if (create == null) {
-            Plan.refuse("The file has no " + trim(selector, true, false) + " to add to.");
+            Plan.refuse(insert.refusals().or("container", "The file has no " + trim(selector, true, false) + " to add to."));
             return;
         }
         String trimmed = trim(selector, false, true);
@@ -506,7 +511,8 @@ public final class YamlFamily extends TreeFamily {
                 plan.add(SpliceOperation.ENSURE_CONTAINER, missing.offset(), missing.offset(), newLine(missing.offset(), List.of(level)));
             }
             int first = missing.inside() - step() + sequenceOffset();
-            plan.add(SpliceOperation.INSERT_ENTRY, missing.offset(), missing.offset(), newLine(missing.offset(), item(keys, first, first + 2)));
+            plan.add(SpliceOperation.INSERT_ENTRY, missing.offset(), missing.offset(), newLine(missing.offset(),
+                    member == null ? item(keys, first, first + 2) : memberLines(member, keys, missing.inside())));
             return;
         }
         String argument = create.argument();
@@ -535,7 +541,59 @@ public final class YamlFamily extends TreeFamily {
         String containerText = create.text() != null ? create.text() : indentation(indent) + name + ":";
         plan.add(SpliceOperation.ENSURE_CONTAINER, offset, offset, newLine(offset, List.of(containerText)));
         int dash = indent + sequenceOffset();
-        plan.add(SpliceOperation.INSERT_ENTRY, offset, offset, newLine(offset, item(keys, dash, dash + 2)));
+        plan.add(SpliceOperation.INSERT_ENTRY, offset, offset, newLine(offset, member == null ? item(keys, dash, dash + 2) : memberLines(member, keys, indent + step())));
+    }
+
+    /**
+     * A new member of a mapping, named by its key (FBL 0.14 §6.2): the key, then the entry's keys and skeleton one step
+     * deeper, placed among the container's members by {@code place} and indented like the member it follows, else like
+     * the one it precedes, else one step deeper than the container's key. A container written as its key alone takes it
+     * as the first member of a block mapping; one written in flow form, or that is not a mapping, takes none.
+     */
+    private void insertMember(Plan plan, InsertRequest request, TreeEntry container, String selector, String key, List<String> lines) {
+        TreeValue value = container.value();
+        String trimmed = trim(selector, false, true);
+        String name = trimmed.substring(trimmed.lastIndexOf('/') + 1);
+        if (value.style() == ValueStyle.FLOW_MAPPING) {
+            Plan.refuse("The " + name + " are written as a flow mapping, which takes no insert.");
+        }
+        if (value.style() == ValueStyle.EMPTY) {
+            int at = container.isRoot() ? text().length() : lineEndAfter(container);
+            plan.add(SpliceOperation.INSERT_ENTRY, at, at, newLine(at, memberLines(key, lines, container.isRoot() ? 0 : container.indent() + step())));
+            return;
+        }
+        if (value.kind() != ValueKind.MAPPING || value.entries().isEmpty()) {
+            Plan.refuse("The " + selector + " of this file is not a mapping a " + request.rule().type() + " can be added to.");
+        }
+        refuseDuplicate(request, value, key);
+        List<TreeEntry> siblings = value.entries();
+        String place = request.rule().insert().place();
+        TreeEntry previous = "start".equals(place) ? null : siblings.get(siblings.size() - 1);
+        if ("after-last".equals(place)) {
+            for (int i = siblings.size() - 1; i >= 0; i--) {
+                if (request.rule().name().equals(plan.reading().claimedBy(siblings.get(i)))) {
+                    previous = siblings.get(i);
+                    break;
+                }
+            }
+        }
+        TreeEntry first = siblings.get(0);
+        int offset = previous == null ? (first.lineSpan() != null ? first.lineSpan().start() : first.own().start()) : lineEndAfter(previous);
+        plan.add(SpliceOperation.INSERT_ENTRY, offset, offset, newLine(offset, memberLines(key, lines, (previous != null ? previous : first).indent())));
+    }
+
+    /**
+     * The lines of a new member (FBL 0.14 §6.2): its key at {@code indent}, written as a new string value is, plain when
+     * it is plain-safe and else in {@code text.quote}, then {@code lines} one step deeper.
+     */
+    private List<String> memberLines(String key, List<String> lines, int indent) {
+        int inside = indent + step();
+        List<String> member = new ArrayList<>(lines.size() + 1);
+        member.add(indentation(indent) + string(key, null, null, indent) + ":");
+        for (String line : lines) {
+            member.add(indentation(inside) + line);
+        }
+        return member;
     }
 
     /** The key lines that create the missing levels, outermost first; where they go; and the indentation inside the innermost. */

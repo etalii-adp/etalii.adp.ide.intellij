@@ -40,7 +40,6 @@ public final class Constructs {
         add("sections", "0.7", "4.8");
         add("recover", "0.9", "4.9");
         add("match", "0.9", "5.2");
-        add("refusals", "0.10", "5.2");
         add("secondary", "0.10", "5.2");
         add("nested", "0.11", "4.9");
         add("unclosed", "0.11", "4.9");

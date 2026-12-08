@@ -71,9 +71,11 @@ class ConformanceFixturesTest {
     static List<String> fixtures() {
         List<String> names = new ArrayList<>();
         for (Path corpus : List.of(Corpus.conformance())) {
-            try (Stream<Path> folders = Files.list(corpus.resolve("fixtures"))) {
+            // Every folder that holds a fixture.json, at any depth: a fixture's variants stand in folders inside it.
+            try (Stream<Path> folders = Files.walk(corpus.resolve("fixtures"))) {
                 folders.filter(Files::isDirectory)
                         .filter(folder -> Files.exists(folder.resolve("fixture.json")))
+                        .sorted()
                         .map(folder -> Corpus.root().relativize(folder).toString().replace('\\', '/'))
                         .forEach(names::add);
             } catch (IOException e) {

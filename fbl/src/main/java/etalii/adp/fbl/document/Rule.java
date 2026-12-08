@@ -40,6 +40,30 @@ public record Rule(
         attributes = Collections.unmodifiableMap(new LinkedHashMap<>(attributes));
     }
 
+    /** The capture an {@code at} ends in (FBL 0.14 §6.2): the name in its last segment {@code {name}}, or null. */
+    public String memberCapture() {
+        if (at == null || !at.endsWith("}")) {
+            return null;
+        }
+        int open = at.lastIndexOf("/{");
+        String name = open < 0 ? "" : at.substring(open + 2, at.length() - 1);
+        return name.isEmpty() || name.contains("/") || name.contains("{") ? null : name;
+    }
+
+    /** The attribute bound to {@link #memberCapture()}, which names the member an insert adds; null when there is none. */
+    public String memberKeyAttribute() {
+        String capture = memberCapture();
+        if (capture == null) {
+            return null;
+        }
+        for (Map.Entry<String, AttributeBinding> attribute : attributes.entrySet()) {
+            if (capture.equals(attribute.getValue().capture())) {
+                return attribute.getKey();
+            }
+        }
+        return null;
+    }
+
     /** The binding of the attribute of that name, or null. */
     public AttributeBinding attribute(String attributeName) {
         return attributes.get(attributeName);

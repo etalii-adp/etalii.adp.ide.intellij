@@ -198,7 +198,7 @@ public final class BindingReader {
                 }
             }
             insert = new InsertSettings(place, before, ins.string("container"), create, strings(ins, "keys"), ins.string("emit"), ins.string("skeleton"),
-                    ins.string("when"), constant(ins.get("constant")));
+                    ins.string("when"), constant(ins.get("constant")), refusals(ins));
         }
         RemoveSettings remove = null;
         JsonValue rem = json.get("remove");
@@ -279,7 +279,24 @@ public final class BindingReader {
                 "html-paragraphs".equals(json.string("content")),
                 create,
                 readOnly(json),
-                scalarReading(json));
+                scalarReading(json),
+                refusals(json));
+    }
+
+    /** A binding's {@code refusals} (FBL 0.10 §5.2): each a string or a map of strings by language. */
+    private static Refusals refusals(JsonValue json) {
+        JsonValue refusals = json.get("refusals");
+        if (refusals == null || !refusals.isObject()) {
+            return Refusals.NONE;
+        }
+        Map<String, String> sentences = new LinkedHashMap<>();
+        for (JsonMember member : refusals.members()) {
+            String sentence = member.value().isString() ? member.value().text() : member.value().isObject() ? localizedValue(member.value()) : null;
+            if (sentence != null) {
+                sentences.put(member.name(), sentence);
+            }
+        }
+        return new Refusals(sentences);
     }
 
     /** {@code read}, {@code fallback} and {@code quoted} (FBL 0.5 §5.2). */

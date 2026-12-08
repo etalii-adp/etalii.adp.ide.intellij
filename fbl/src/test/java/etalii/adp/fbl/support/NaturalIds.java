@@ -41,6 +41,20 @@ public final class NaturalIds {
                 case "library" -> "library:" + attribute(request, "path");
                 default -> null;
             };
+            // The one binding the bundle, job and pipeline readings of a Databricks file share (FBL 0.10), named as the
+            // fixtures name them, which are the standalone module's ids: the job reading's diagram is the job itself.
+            case "configuration" -> switch (request.rule()) {
+                case "bundle" -> "bundle";
+                case "jobResource", "pipelineResource" -> "resource:" + attribute(request, "resourceKind") + "/" + attribute(request, "key");
+                case "target" -> "target:" + attribute(request, "name");
+                case "job" -> "job";
+                case "task" -> "task:" + attribute(request, "key");
+                case "cluster" -> "cluster:" + attribute(request, "key");
+                case "dependency" -> "edge:" + text(unprefixed(request.source())) + "->" + text(unprefixed(request.target()));
+                case "pipeline", "settings" -> "pipeline";
+                case "notebookLibrary", "fileLibrary", "globLibrary", "settingsLibrary" -> "library:" + attribute(request, "path");
+                default -> null;
+            };
             case "freeplane" -> switch (request.rule()) {
                 case "branch" -> "branch:" + text(request.source()) + "->" + text(request.target());
                 default -> null;

@@ -13,6 +13,7 @@ import etalii.adp.fbl.document.Rule;
 import etalii.adp.fbl.document.Slot;
 import etalii.adp.fbl.expression.CelMap;
 import etalii.adp.fbl.family.json.JsonValue;
+import etalii.adp.fbl.plan.NewText;
 import etalii.adp.fbl.plan.Plan;
 import etalii.adp.fbl.text.BodyText;
 import etalii.adp.fbl.text.Span;
@@ -257,6 +258,34 @@ public abstract class TreeFamily extends FamilyReader {
         Entry start = Selector.start(resolved, root, parent);
         List<Selector.Match> matches = Selector.match(start, resolved);
         return !matches.isEmpty() && matches.get(0).entry() instanceof TreeEntry tree ? tree : null;
+    }
+
+    /**
+     * The key of the member an insert adds (FBL 0.14 §6.2), from the attribute bound to the capture its rule's
+     * {@code at} ends in; null when the rule adds no member. A missing or empty key is refused, with
+     * {@code refusals.key}.
+     */
+    protected static String memberKey(InsertRequest request) {
+        Rule rule = request.rule();
+        String name = rule.memberKeyAttribute();
+        if (name == null) {
+            return null;
+        }
+        Object value = request.values().get(name);
+        String key = value == null ? "" : NewText.plain(value, rule.attribute(name));
+        if (key.isEmpty()) {
+            Plan.refuse(rule.insert().refusals().or("key", "A new " + rule.type() + " needs a key."));
+        }
+        return key;
+    }
+
+    /** Refuses a new member whose key {@code mapping} already holds, with {@code refusals.duplicate} (FBL 0.14 §6.2). */
+    protected static void refuseDuplicate(InsertRequest request, TreeValue mapping, String key) {
+        for (TreeEntry entry : mapping.entries()) {
+            if (key.equals(entry.name())) {
+                Plan.refuse(request.rule().insert().refusals().or("duplicate", "A " + request.rule().type() + " named '" + key + "' is already there."));
+            }
+        }
     }
 
     /** The captures the binding's existing entries bound, so {@code {capture}} segments of a container resolve (FBL §6.2). */

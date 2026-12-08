@@ -303,9 +303,14 @@ public final class JsonFamily extends TreeFamily {
         InsertSettings insert = request.rule().insert();
         TreeEntry container = insert.container() == null ? null
                 : container(insert.container(), request.parent() == null ? null : request.parent().entry(), capturesOf(plan));
+        String member = memberKey(request);
+        if (member != null) {
+            insertMember(plan, request, container, member);
+            return;
+        }
         if (container == null || container.value().kind() == ValueKind.SCALAR) {
-            Plan.refuse("The " + binding().name() + " file has no " + (insert.container() != null ? insert.container() : "container") + " to add the "
-                    + request.rule().type() + " to.");
+            Plan.refuse(insert.refusals().or("container", "The " + binding().name() + " file has no " + (insert.container() != null ? insert.container() : "container")
+                    + " to add the " + request.rule().type() + " to."));
             return;
         }
         String text;
@@ -320,21 +325,7 @@ public final class JsonFamily extends TreeFamily {
                 }
             });
         } else {
-            List<String> members = new ArrayList<>();
-            // A constant is written as it is, as its JSON type: at its place in insert.keys when they name it, else
-            // after the other keys, in the constant's member order (FBL 0.8 §6.2).
-            Map<String, Object> constant = insert.constant() == null ? Map.of() : insert.constant();
-            for (String key : insert.keys()) {
-                String value = constant.containsKey(key) ? write(constant.get(key), null) : wireValue(request, key);
-                if (value != null) {
-                    members.add(quote(key) + ": " + value);
-                }
-            }
-            for (Map.Entry<String, Object> member : constant.entrySet()) {
-                if (!insert.keys().contains(member.getKey())) {
-                    members.add(quote(member.getKey()) + ": " + write(member.getValue(), null));
-                }
-            }
+            List<String> members = members(request);
             List<TreeEntry> entries = container.value().entries();
             TreeEntry beside = entries.isEmpty() ? null : "start".equals(insert.place()) ? entries.get(0) : entries.get(entries.size() - 1);
             text = newObject(members, beside);
@@ -348,6 +339,76 @@ public final class JsonFamily extends TreeFamily {
         }
         NewMember added = newMember(container.value(), text);
         plan.add(SpliceOperation.INSERT_ENTRY, added.offset(), added.offset(), added.text());
+    }
+
+    /**
+     * The members of a new entry's object. A constant is written as it is, as its JSON type: at its place in
+     * insert.keys when they name it, else after the other keys, in the constant's member order (FBL 0.8 §6.2).
+     */
+    private List<String> members(InsertRequest request) {
+        InsertSettings insert = request.rule().insert();
+        List<String> members = new ArrayList<>();
+        Map<String, Object> constant = insert.constant() == null ? Map.of() : insert.constant();
+        for (String key : insert.keys()) {
+            String value = constant.containsKey(key) ? write(constant.get(key), null) : wireValue(request, key);
+            if (value != null) {
+                members.add(quote(key) + ": " + value);
+            }
+        }
+        for (Map.Entry<String, Object> member : constant.entrySet()) {
+            if (!insert.keys().contains(member.getKey())) {
+                members.add(quote(member.getKey()) + ": " + write(member.getValue(), null));
+            }
+        }
+        return members;
+    }
+
+    /**
+     * A new member of an object, named by its key (FBL 0.14 §6.2): the key as a json string, {@code : } and an object of
+     * the entry's keys, one member per line as its siblings' are, after the rule's last member for {@code after-last},
+     * else after the last member or before the first, with the separator its place needs. A missing container is not
+     * created, and an insert with a skeleton, which is text of another family, is refused.
+     */
+    private void insertMember(Plan plan, InsertRequest request, TreeEntry container, String key) {
+        InsertSettings insert = request.rule().insert();
+        if (container == null) {
+            Plan.refuse(insert.refusals().or("container", "The " + binding().name() + " file has no " + insert.container() + " to add the " + request.rule().type() + " to."));
+            return;
+        }
+        if (container.value().kind() != ValueKind.MAPPING) {
+            Plan.refuse("The " + insert.container() + " of this file is not an object a " + request.rule().type() + " can be added to.");
+        }
+        if (insert.skeleton() != null) {
+            Plan.refuse("A new " + request.rule().type() + " is written with a skeleton, which a " + familyName() + " file cannot hold.");
+        }
+        refuseDuplicate(request, container.value(), key);
+        List<TreeEntry> siblings = container.value().entries();
+        TreeEntry previous = null;
+        if (!siblings.isEmpty() && !"start".equals(insert.place())) {
+            previous = siblings.get(siblings.size() - 1);
+            if ("after-last".equals(insert.place())) {
+                for (int i = siblings.size() - 1; i >= 0; i--) {
+                    if (request.rule().name().equals(plan.reading().claimedBy(siblings.get(i)))) {
+                        previous = siblings.get(i);
+                        break;
+                    }
+                }
+            }
+        }
+        String text = quote(key) + ": " + newObject(members(request), previous != null ? previous : siblings.isEmpty() ? null : siblings.get(0));
+        if (previous == null && !siblings.isEmpty()) {
+            TreeEntry first = siblings.get(0);
+            plan.add(SpliceOperation.INSERT_ENTRY, first.own().start(), first.own().start(),
+                    text + (first.lineSpan() != null ? "," + newlineAt(first.own().start()) + indentation(first.indent()) : ", "));
+            return;
+        }
+        if (previous == null) {
+            int offset = container.value().span().start() + 1;
+            plan.add(SpliceOperation.INSERT_ENTRY, offset, offset, text);
+            return;
+        }
+        String separator = previous.lineSpan() != null ? "," + newlineAt(previous.own().end()) + indentation(previous.indent()) : ", ";
+        plan.add(SpliceOperation.INSERT_ENTRY, previous.own().end(), previous.own().end(), separator + text);
     }
 
     /** The JSON text of the value a new entry's {@code key} gets, or null when the request has none for it. */
