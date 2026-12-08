@@ -49,6 +49,7 @@ import etalii.adp.fbl.document.ProblemSeverity;
 import etalii.adp.fbl.document.Rule;
 import etalii.adp.fbl.history.OpenBody;
 import etalii.adp.fbl.history.UndoResult;
+import etalii.adp.fbl.plan.ChangePosition;
 import etalii.adp.fbl.plan.ModelChange;
 import etalii.adp.fbl.plan.PlanResult;
 import etalii.adp.fbl.plan.SettingPosition;
@@ -56,8 +57,10 @@ import etalii.adp.fbl.registration.BodyLocation;
 import etalii.adp.fbl.registration.BodyLocator;
 import etalii.adp.fbl.registration.OpenRegistration;
 import etalii.adp.fbl.registration.RegistrationDocument;
+import etalii.adp.fbl.routing.FolderReading;
 import etalii.adp.fbl.rule.BodyReading;
 import etalii.adp.fbl.support.Corpus;
+import etalii.adp.fbl.support.Knowledge;
 import etalii.adp.fbl.support.NaturalIds;
 import etalii.adp.fbl.support.TimelineTypes;
 
@@ -114,7 +117,7 @@ class ConformanceFixturesTest {
         assertFalse(resolved.problems().stream().anyMatch(p -> p.severity() == ProblemSeverity.ERROR), () -> resolved.problems().toString());
         String inputName = property(root, "input").getAsString();
         byte[] input = Corpus.bytes(folder.resolve(Corpus.reference(inputName, fixturePath)));
-        Subject subject = Subject.open(input, inputName, binding, folder);
+        Subject subject = Subject.open(input, inputName, binding, folder, Knowledge.isKnowledge(bindingReference));
 
         // Act and assert: the reading.
         Map<String, String> aliases = aliases(root, subject.model(), folder);
@@ -256,6 +259,16 @@ class ConformanceFixturesTest {
                 property(splice, "text").getAsString());
     }
 
+    /** An add's or a move's {@code position} (FBL §11.2, §15.3), or null. */
+    private static ChangePosition position(JsonObject edit) {
+        if (!edit.has("position") || !edit.get("position").isJsonObject()) {
+            return null;
+        }
+        JsonObject position = edit.getAsJsonObject("position");
+        return new ChangePosition(position.has("index") ? position.get("index").getAsInt() : null,
+                position.has("after") ? position.get("after").getAsString() : null, position.has("before") ? position.get("before").getAsString() : null);
+    }
+
     /** A fixture's edit as a model change; an add after an entry of another type is no position among siblings (etalii.adp spec 074). */
     private static ModelChange readChange(JsonObject edit, FblModel model) {
         if (edit.has("save")) {
@@ -278,10 +291,17 @@ class ConformanceFixturesTest {
                     property(add, "type").getAsString(),
                     add.has("id") ? add.get("id").getAsString() : null,
                     add.has("attributes") ? attributes(add.getAsJsonObject("attributes")) : new LinkedHashMap<String, Object>(),
-                    add.has("parent") ? add.get("parent").getAsString() : null);
+                    add.has("parent") && !add.get("parent").isJsonNull() ? add.get("parent").getAsString() : null,
+                    add.has("slot") ? add.get("slot").getAsString() : null,
+                    position(add));
         }
         if (edit.has("remove")) {
             return new ModelChange.Remove(property(edit.getAsJsonObject("remove"), "element").getAsString());
+        }
+        if (edit.has("move")) {
+            JsonObject move = edit.getAsJsonObject("move");
+            return new ModelChange.Move(property(move, "element").getAsString(),
+                    move.has("parent") && !move.get("parent").isJsonNull() ? move.get("parent").getAsString() : null, position(move));
         }
         if (edit.has("place")) {
             JsonObject place = edit.getAsJsonObject("place");
@@ -470,6 +490,9 @@ class ConformanceFixturesTest {
         private final ArrayDeque<Written> done = new ArrayDeque<>();
         private final ArrayDeque<Written> undone = new ArrayDeque<>();
 
+        /** The reading of a folder subject, which opens no body (FBL §10.3); null otherwise. */
+        private FblModel folderReading;
+
         private Subject(OpenBody body, OpenRegistration registration, String bodyName, Path folder, List<Finding> registrationFindings) {
             this.body = body;
             this.registration = registration;
@@ -479,18 +502,30 @@ class ConformanceFixturesTest {
         }
 
         /** The options a fixture's body is read with: the ids, times and types of its tool type, which a binding does not carry. */
-        private static FblOptions options(FblBinding binding, String name) {
+        private static FblOptions options(FblBinding binding, String name, boolean knowledge) {
+            if (knowledge) {
+                return FblOptions.DEFAULT.withFileName(name).withDeriveId(Knowledge::id).withAttributeType(Knowledge::type);
+            }
             return FblOptions.DEFAULT.withFileName(name).withDeriveId(NaturalIds.forBinding(binding.name()))
                     .withAttributeType(binding.name().equals("timeline") ? TimelineTypes::of : null)
                     .withTimeAttributes(NaturalIds.timeAttributes(binding.name()));
         }
 
-        static Subject open(byte[] input, String name, FblBinding binding, Path folder) {
+        static Subject open(byte[] input, String name, FblBinding binding, Path folder, boolean knowledge) {
             if (!isRegistration(name)) {
-                return new Subject(OpenBody.open(input, binding, options(binding, name)), null, null, folder, List.of());
+                return new Subject(OpenBody.open(input, binding, options(binding, name, knowledge)), null, null, folder, List.of());
             }
             OpenRegistration registration = OpenRegistration.open(input, binding.registration());
             RegistrationDocument document = registration.document();
+            if (binding.body().isFolder()) {
+                // A folder subject's registration sits in the folder it reads (FBL §10.4), file by file (FBL §10.3).
+                Subject subject = new Subject(null, registration, null, folder, List.of());
+                FblModel read = FolderReading.read(binding, folder.resolve(name).getParent(), options(binding, name, knowledge));
+                List<Finding> findings = new ArrayList<>(read.findings());
+                findings.addAll(registration.findings(name));
+                subject.folderReading = new FblModel(read.elements(), findings, false);
+                return subject;
+            }
             // Without a body header, the body is the sibling of the registration's base name (FBL §8.2).
             String bodyName = document.body();
             if (bodyName == null) {
@@ -501,7 +536,7 @@ class ConformanceFixturesTest {
                 return new Subject(null, registration, null, folder, List.of());
             }
             String origin = binding.claims().origins().contains(document.origin()) ? document.origin() : null;
-            FblOptions options = options(binding, bodyName).withOrigin(origin).withResource(document.resource()).withIdentities(document.identityMap());
+            FblOptions options = options(binding, bodyName, knowledge).withOrigin(origin).withResource(document.resource()).withIdentities(document.identityMap());
             OpenBody body = OpenBody.open(Corpus.bytes(folder.resolve(bodyName)), binding, options);
             Set<String> ids = body.model().elements().stream().map(FblElement::id).collect(Collectors.toSet());
             registration.setKnownIds(ids);
@@ -558,7 +593,7 @@ class ConformanceFixturesTest {
         /** The body's model, with a registration's findings beside its own; null for a registration that opens no body. */
         FblModel model() {
             if (body == null) {
-                return null;
+                return folderReading;
             }
             if (registration == null) {
                 return body.model();

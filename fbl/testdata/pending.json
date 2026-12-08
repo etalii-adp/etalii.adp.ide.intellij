@@ -184,31 +184,6 @@
     "fbl": "0.7",
     "section": "4.8"
   },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/knowledge-equivalence/json)": {
-    "construct": "match",
-    "fbl": "0.9",
-    "section": "5.2"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/knowledge-equivalence/yaml)": {
-    "construct": "match",
-    "fbl": "0.9",
-    "section": "5.2"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/knowledge-json)": {
-    "construct": "match",
-    "fbl": "0.9",
-    "section": "5.2"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/knowledge-kept)": {
-    "construct": "match",
-    "fbl": "0.9",
-    "section": "5.2"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/knowledge-yaml)": {
-    "construct": "match",
-    "fbl": "0.9",
-    "section": "5.2"
-  },
   "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/post-incident-review-edits)": {
     "construct": "bullets",
     "fbl": "0.7",
@@ -573,41 +548,6 @@
     "construct": "bullets",
     "fbl": "0.7",
     "section": "4.8"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/knowledge-equivalence/json)": {
-    "construct": "match",
-    "fbl": "0.9",
-    "section": "5.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/knowledge-equivalence/yaml)": {
-    "construct": "match",
-    "fbl": "0.9",
-    "section": "5.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/knowledge-json)": {
-    "construct": "match",
-    "fbl": "0.9",
-    "section": "5.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/knowledge-kept)": {
-    "construct": "match",
-    "fbl": "0.9",
-    "section": "5.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/knowledge-xml)": {
-    "construct": "match",
-    "fbl": "0.9",
-    "section": "5.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/knowledge-yaml)": {
-    "construct": "match",
-    "fbl": "0.9",
-    "section": "5.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/openslo-slo-folder)": {
-    "construct": "folder",
-    "fbl": "0.22",
-    "section": "10"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/post-incident-review-edits)": {
     "construct": "bullets",

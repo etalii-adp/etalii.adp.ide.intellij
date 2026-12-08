@@ -124,7 +124,8 @@ public final class BindingReader {
                 files,
                 strings(json, "ignore"),
                 settle != null ? settle : BodySettings.DEFAULT_SETTLE,
-                "documents".equals(stream) && family == Family.YAML);
+                "documents".equals(stream) && family == Family.YAML,
+                "folder".equals(kind) && json.isTrue("listing"));
     }
 
     private static TextDefaults readText(JsonValue json) {

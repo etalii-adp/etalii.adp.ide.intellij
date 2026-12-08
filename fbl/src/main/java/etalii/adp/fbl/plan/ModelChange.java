@@ -14,8 +14,14 @@ public sealed interface ModelChange {
      * @param id the id of the new element, or null
      * @param attributes the values by attribute name; a value may be null
      * @param parentId the id of the element the new one is placed in, or null
+     * @param slot the containment slot of the parent it fills, which chooses among rules of its type (FBL 0.5 §15.3), or null
+     * @param position where it goes among its siblings (FBL §11.2), or null for where the binding's insert puts it
      */
-    record Add(String type, String id, Map<String, Object> attributes, String parentId) implements ModelChange {
+    record Add(String type, String id, Map<String, Object> attributes, String parentId, String slot, ChangePosition position) implements ModelChange {
+
+        public Add(String type, String id, Map<String, Object> attributes, String parentId) {
+            this(type, id, attributes, parentId, null, null);
+        }
 
         public Add(String type, String id, Map<String, Object> attributes) {
             this(type, id, attributes, null);
@@ -39,6 +45,16 @@ public sealed interface ModelChange {
     }
 
     record Remove(String id) implements ModelChange {
+    }
+
+    /**
+     * Moves an element among its siblings (FBL 0.2 §6.4, §11.2), or with a family that places by position, under
+     * another parent too (FBL 0.7 §5.5, §6.3).
+     *
+     * @param parentId the id of the parent it goes in, or null for the top level
+     * @param position where it goes among the siblings as they are without it; null puts it last
+     */
+    record Move(String id, String parentId, ChangePosition position) implements ModelChange {
     }
 
     /** Places an element on the canvas: an edit of the registration, not of the body (FBL §8.3). */

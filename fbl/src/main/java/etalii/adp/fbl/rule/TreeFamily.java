@@ -7,13 +7,11 @@ import java.util.Map;
 
 import etalii.adp.fbl.FblOptions;
 import etalii.adp.fbl.document.AttributeBinding;
-import etalii.adp.fbl.document.BindingReader;
 import etalii.adp.fbl.document.FblBinding;
 import etalii.adp.fbl.document.HeaderSettings;
 import etalii.adp.fbl.document.Rule;
 import etalii.adp.fbl.document.Slot;
 import etalii.adp.fbl.expression.CelMap;
-import etalii.adp.fbl.family.json.JsonValue;
 import etalii.adp.fbl.plan.NewText;
 import etalii.adp.fbl.plan.Plan;
 import etalii.adp.fbl.text.BodyText;
@@ -55,18 +53,6 @@ public abstract class TreeFamily extends FamilyReader {
             candidates.add(new Candidate(rule, null, match.entry(), match.captures()));
         }
         return candidates;
-    }
-
-    @Override
-    public List<Entry> enclosing(Entry entry) {
-        List<Entry> enclosing = new ArrayList<>();
-        for (Entry parent = entry.parent(); parent != null; parent = parent.parent()) {
-            if (parent instanceof TreeEntry tree && tree.isRoot()) {
-                break;
-            }
-            enclosing.add(parent);
-        }
-        return enclosing;
     }
 
     @Override
@@ -156,11 +142,7 @@ public abstract class TreeFamily extends FamilyReader {
         if (member == null) {
             return false;
         }
-        JsonValue expected = header.value();
-        if (expected == null) {
-            return true;
-        }
-        return BindingReader.scalarText(expected).equals(member.value().text());
+        return header.accepts(member.value().text());
     }
 
     /**

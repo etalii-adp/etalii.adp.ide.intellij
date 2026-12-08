@@ -13,6 +13,7 @@ import etalii.adp.fbl.FblOptions;
 import etalii.adp.fbl.Finding;
 import etalii.adp.fbl.FindingSeverity;
 import etalii.adp.fbl.SourceLocation;
+import etalii.adp.fbl.SpliceOperation;
 import etalii.adp.fbl.document.AttributeBinding;
 import etalii.adp.fbl.document.BlockRule;
 import etalii.adp.fbl.document.FblBinding;
@@ -202,6 +203,19 @@ public abstract class FamilyReader {
      * @param removed every element the edit removes, this one among them
      */
     public abstract void remove(Plan plan, ReadElement element, Set<ReadElement> removed);
+
+    /**
+     * Moves {@code element}'s entry among its siblings: a {@code remove-entry} where it is and an {@code insert-entry}
+     * of the same bytes before {@code before}'s entry, or after {@code last}'s when it goes last (FBL §5.5). This is the
+     * move of a family whose entries stand on lines of their own, where an entry's line span is everything that belongs
+     * to it; a family that separates its entries, as json does with commas, plans its own.
+     */
+    public void move(Plan plan, ReadElement element, ReadElement before, ReadElement last) {
+        Span range = element.entry().removalSpan();
+        int offset = before != null ? before.entry().removalSpan().start() : last.entry().removalSpan().end();
+        plan.add(SpliceOperation.REMOVE_ENTRY, range, "");
+        plan.add(SpliceOperation.INSERT_ENTRY, offset, offset, text.text(range));
+    }
 
     // ---- shared helpers ----
 
