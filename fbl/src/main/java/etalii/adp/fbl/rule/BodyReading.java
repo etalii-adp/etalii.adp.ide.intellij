@@ -294,6 +294,12 @@ public final class BodyReading {
                             continue;
                         }
                     }
+                    if (options.unreadableTypes().contains(rule.type())) {
+                        // The specification maps the rule's type as unreadable (FBL 0.7 §4.8, DESL 5.2): the entry is the
+                        // rule's, an unreadable entry, and what it holds is not looked into.
+                        error = "it is in no form this file's entries are written in.";
+                        break;
+                    }
                     ReadElement element = new ReadElement(rule, candidate);
                     element.setLine(text.position(entry.own().start()).line());
                     readSlots(element);
@@ -462,6 +468,17 @@ public final class BodyReading {
 
     // ---- slots (FBL §5.2) ----
 
+    /** The first key of a map that the wire value matches ignoring the case of ASCII letters; null when none does. */
+    private static String mapKey(Map<String, String> map, String wire) {
+        String folded = NewText.lowerAscii(wire);
+        for (String key : map.keySet()) {
+            if (NewText.lowerAscii(key).equals(folded)) {
+                return key;
+            }
+        }
+        return null;
+    }
+
     private void readSlots(ReadElement element) {
         Rule rule = element.rule();
         for (Map.Entry<String, AttributeBinding> attribute : rule.attributes().entrySet()) {
@@ -477,9 +494,17 @@ public final class BodyReading {
             if (scalar && mode == ReadMode.TEXT) {
                 value = read.written();
             }
-            if (read.present() && binding.map() != null && value instanceof String wire && binding.map().containsKey(wire)) {
-                value = binding.map().get(wire);
-                scalar = false;
+            if (read.present() && binding.map() != null && value instanceof String wire) {
+                // In a rule with caseInsensitive, a wire value matches a key ignoring the case of ASCII letters (FBL 0.7 §5.2).
+                String key = rule.caseInsensitive() ? mapKey(binding.map(), wire) : (binding.map().containsKey(wire) ? wire : null);
+                if (key != null) {
+                    value = binding.map().get(key);
+                    scalar = false;
+                    if (rule.caseInsensitive() && read.wire() != null) {
+                        read = read.withWireFoldsCase(true);
+                        element.slots().put(name, read);
+                    }
+                }
             }
             ReferenceBinding reference = binding.reference();
             if (binding.flag()) {

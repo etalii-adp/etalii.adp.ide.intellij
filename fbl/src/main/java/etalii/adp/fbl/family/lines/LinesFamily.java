@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.HashSet;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -524,7 +525,7 @@ public class LinesFamily extends FamilyReader {
 
     @Override
     public String format(SlotRead read, AttributeBinding binding, Object value) {
-        String written = binding == null ? null : NewText.wire(binding, value, read.wire());
+        String written = binding == null ? null : NewText.wire(binding, value, read.wire(), read.wireFoldsCase());
         if (written == null) {
             written = NewText.plain(value, binding);
         }
@@ -765,9 +766,22 @@ public class LinesFamily extends FamilyReader {
         for (SlotChange change : changes) {
             values.put(change.attribute(), change.isEmpty() ? null : change.value());
         }
+        // A mapped value the edit leaves is written again as it was written, in its own case (FBL 0.7 §5.2, map).
+        Map<String, String> kept = new HashMap<>();
+        for (Map.Entry<String, AttributeBinding> attribute : element.rule().attributes().entrySet()) {
+            String name = attribute.getKey();
+            if (attribute.getValue().map() == null || attribute.getValue().word() != null || changes.stream().anyMatch(change -> change.attribute().equals(name))) {
+                continue;
+            }
+            SlotRead read = element.slots().get(name);
+            if (read != null && read.present() && read.span() != null) {
+                kept.put(name, text().text(read.span()));
+            }
+        }
         String idText = textOf(element.idRead());
         String id = idText != null ? idText : element.id();
-        String line = NewText.render(emit, name -> placeholder(element.rule(), name, values, id, textOf(element.sourceRead()), textOf(element.targetRead())));
+        String line = NewText.render(emit, name -> kept.containsKey(name) ? kept.get(name)
+                : placeholder(element.rule(), name, values, id, textOf(element.sourceRead()), textOf(element.targetRead())));
         plan.add(SpliceOperation.RE_EMIT_LINE, reEmitSpan(statement), line);
     }
 

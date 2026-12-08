@@ -72,6 +72,17 @@ public final class NewText {
         if (n != null) {
             return number(n, binding == null ? null : binding.decimals());
         }
+        if (value instanceof java.util.List<?> list) {
+            // A list's members as text, separated by commas.
+            StringBuilder joined = new StringBuilder();
+            for (Object member : list) {
+                if (!joined.isEmpty()) {
+                    joined.append(',');
+                }
+                joined.append(plain(member, binding));
+            }
+            return joined.toString();
+        }
         return String.valueOf(value);
     }
 
@@ -93,13 +104,27 @@ public final class NewText {
      * @param replaced the wire value being replaced, or null
      */
     public static String wire(AttributeBinding binding, Object value, String replaced) {
+        return wire(binding, value, replaced, false);
+    }
+
+    /**
+     * As {@link #wire(AttributeBinding, Object, String)}; with {@code foldsCase} (FBL 0.7 §5.2), in a rule with
+     * {@code caseInsensitive}, the value being replaced maps to a key it matches ignoring the case of ASCII letters,
+     * and is kept as written.
+     */
+    public static String wire(AttributeBinding binding, Object value, String replaced, boolean foldsCase) {
         Map<String, String> map = binding.map();
         if (map == null) {
             return null;
         }
         String model = plain(value, binding);
-        if (replaced != null && model.equals(map.get(replaced))) {
-            return replaced;
+        if (replaced != null) {
+            for (Map.Entry<String, String> entry : map.entrySet()) {
+                boolean same = foldsCase ? lowerAscii(entry.getKey()).equals(lowerAscii(replaced)) : entry.getKey().equals(replaced);
+                if (same && model.equals(entry.getValue())) {
+                    return replaced;
+                }
+            }
         }
         for (Map.Entry<String, String> entry : map.entrySet()) {
             if (entry.getValue().equals(model)) {
@@ -437,5 +462,15 @@ public final class NewText {
         }
         parts.add(new EmitPart(null, literal.toString(), segment));
         literal.setLength(0);
+    }
+
+    /** The text with its ASCII capitals in lower case, as CEL's lowerAscii. */
+    public static String lowerAscii(String text) {
+        StringBuilder lower = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            lower.append(c >= 'A' && c <= 'Z' ? (char) (c + 32) : c);
+        }
+        return lower.toString();
     }
 }

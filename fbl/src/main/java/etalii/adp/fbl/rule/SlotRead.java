@@ -19,9 +19,16 @@ import etalii.adp.fbl.text.Span;
  * @param style the style name of a written scalar (FBL 0.5 §2.4), which says whether it is quoted; or null
  * @param items for a word slot of an attribute with {@code many} (FBL 0.7 §4.6): every word of the group it holds, in order;
  *     null for any other slot
+ * @param wireFoldsCase (FBL 0.7 §5.2, map) whether {@code wire} matched its map's key ignoring the case of ASCII letters, as in a rule
+ *     with {@code caseInsensitive}, so that a write keeps the case as written
  */
 public record SlotRead(Object value, Span span, boolean present, boolean writable, String reason, Object node, List<Word> words, String quote, String wire,
-        boolean writtenScalar, String style, List<WordItem> items) {
+        boolean writtenScalar, String style, List<WordItem> items, boolean wireFoldsCase) {
+
+    public SlotRead(Object value, Span span, boolean present, boolean writable, String reason, Object node, List<Word> words, String quote, String wire,
+            boolean writtenScalar, String style, List<WordItem> items) {
+        this(value, span, present, writable, reason, node, words, quote, wire, writtenScalar, style, items, false);
+    }
 
     public SlotRead(Object value, Span span, boolean present, boolean writable, String reason, Object node, List<Word> words, String quote, String wire,
             boolean writtenScalar, String style) {
@@ -43,27 +50,27 @@ public record SlotRead(Object value, Span span, boolean present, boolean writabl
     }
 
     public SlotRead withWritable(boolean value) {
-        return new SlotRead(this.value, span, present, value, reason, node, words, quote, wire, writtenScalar, style, items);
+        return new SlotRead(this.value, span, present, value, reason, node, words, quote, wire, writtenScalar, style, items, wireFoldsCase);
     }
 
     public SlotRead withReason(String value) {
-        return new SlotRead(this.value, span, present, writable, value, node, words, quote, wire, writtenScalar, style, items);
+        return new SlotRead(this.value, span, present, writable, value, node, words, quote, wire, writtenScalar, style, items, wireFoldsCase);
     }
 
     public SlotRead withNode(Object value) {
-        return new SlotRead(this.value, span, present, writable, reason, value, words, quote, wire, writtenScalar, style, items);
+        return new SlotRead(this.value, span, present, writable, reason, value, words, quote, wire, writtenScalar, style, items, wireFoldsCase);
     }
 
     public SlotRead withWords(List<Word> value) {
-        return new SlotRead(this.value, span, present, writable, reason, node, value, quote, wire, writtenScalar, style, items);
+        return new SlotRead(this.value, span, present, writable, reason, node, value, quote, wire, writtenScalar, style, items, wireFoldsCase);
     }
 
     public SlotRead withQuote(String value) {
-        return new SlotRead(this.value, span, present, writable, reason, node, words, value, wire, writtenScalar, style, items);
+        return new SlotRead(this.value, span, present, writable, reason, node, words, value, wire, writtenScalar, style, items, wireFoldsCase);
     }
 
     public SlotRead withWritten(boolean scalar, String styleName) {
-        return new SlotRead(this.value, span, present, writable, reason, node, words, quote, wire, scalar, styleName, items);
+        return new SlotRead(this.value, span, present, writable, reason, node, words, quote, wire, scalar, styleName, items, wireFoldsCase);
     }
 
     /** The value as its author wrote it (FBL 0.5 §4.1.5): a written scalar's text, else the value as text. */
@@ -72,10 +79,14 @@ public record SlotRead(Object value, Span span, boolean present, boolean writabl
     }
 
     public SlotRead withWire(String value) {
-        return new SlotRead(this.value, span, present, writable, reason, node, words, quote, value, writtenScalar, style, items);
+        return new SlotRead(this.value, span, present, writable, reason, node, words, quote, value, writtenScalar, style, items, wireFoldsCase);
     }
 
     public SlotRead withItems(List<WordItem> value) {
-        return new SlotRead(this.value, span, present, writable, reason, node, words, quote, wire, writtenScalar, style, value);
+        return new SlotRead(this.value, span, present, writable, reason, node, words, quote, wire, writtenScalar, style, value, wireFoldsCase);
+    }
+
+    public SlotRead withWireFoldsCase(boolean value) {
+        return new SlotRead(this.value, span, present, writable, reason, node, words, quote, wire, writtenScalar, style, items, value);
     }
 }

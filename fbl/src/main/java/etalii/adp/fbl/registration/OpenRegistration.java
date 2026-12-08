@@ -38,6 +38,7 @@ public final class OpenRegistration extends SplicedFile {
     private Set<String> knownIds;
     private Predicate<String> isEphemeral;
     private Set<String> knownKeys;
+    private Function<String, List<BlockMember>> absentMembers = block -> null;
 
     private OpenRegistration(byte[] bytes, RegistrationSettings settings) {
         super(bytes);
@@ -65,6 +66,20 @@ public final class OpenRegistration extends SplicedFile {
 
     public void setKnownIds(Set<String> value) {
         knownIds = value;
+    }
+
+    /**
+     * What a declared block stands for while it is absent, by its name, when the tool type's specification gives a list
+     * for it (DESL 0.2 §5.5); null for a block it gives none. The first setting of such a block writes the whole list.
+     */
+    public void setAbsentMembers(Function<String, List<BlockMember>> value) {
+        absentMembers = value;
+    }
+
+    /** The entries of a block of the registration, by their key and value, in order; null when the block is absent. */
+    public List<BlockMember> blockEntries(String block) {
+        RegistrationBlock found = document.block(block);
+        return found == null ? null : found.entries().stream().map(entry -> new BlockMember(entry.key(), entry.value())).toList();
     }
 
     /** Whether DISL marks an id ephemeral: such an element's position is never stored (FBL §8.5). Null when the caller has not said. */
@@ -124,7 +139,7 @@ public final class OpenRegistration extends SplicedFile {
                     return new PlanResult.Refused("The binding declares no block '" + setting.block() + "'.");
                 }
                 try {
-                    return new PlanResult.Planned(new Edit(BlockEndings.apply(DeclaredBlockWriter.plan(document, declarations, declaration, setting, knownIds),
+                    return new PlanResult.Planned(new Edit(BlockEndings.apply(DeclaredBlockWriter.plan(document, declarations, declaration, setting, knownIds, absentMembers.apply(setting.block())),
                             document.text(), document.block(setting.block()), newline)));
                 } catch (RefusedException refused) {
                     return new PlanResult.Refused(refused.getMessage());
