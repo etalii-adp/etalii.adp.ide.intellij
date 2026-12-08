@@ -3,15 +3,8 @@
     "property": "registration-layout",
     "binding": "causal-loop-diagram.fbl#cld",
     "file": "src/examples/diagrams/causal-loop-diagram/on-call/on-call.adp",
-    "observed": "10 layout entries name no element: variable:Test, variable:attrition, variable:automation, variable:fatigue, variable:incidents, …",
-    "reason": "The causal loop module stores positions under its wire ids ('variable:<name>'), while causal-loop-diagram.fbl reads a variable's id as its bare name, so these positions name no element of the reading and would be pruned as stale at the next write of the registration. Candidate follow-up for etalii.adp: give the binding's variables the module's 'variable:' prefix through the DISL id strategy, or migrate the registrations."
-  },
-  {
-    "property": "registration-layout",
-    "binding": "causal-loop-diagram.fbl#cld",
-    "file": "src/examples/diagrams/causal-loop-diagram/reference/reference.adp",
-    "observed": "6 layout entries name no element: variable:births, variable:crowding, variable:deaths, variable:foodPerCapita, variable:population, …",
-    "reason": "The causal loop module stores positions under its wire ids ('variable:<name>'), while causal-loop-diagram.fbl reads a variable's id as its bare name, so these positions name no element of the reading and would be pruned as stale at the next write of the registration. Candidate follow-up for etalii.adp: give the binding's variables the module's 'variable:' prefix through the DISL id strategy, or migrate the registrations."
+    "observed": "2 layout entries name no element: variable:Test, variable:variable1",
+    "reason": "The registration still holds positions of two variables the body no longer has ('Test', 'variable1'), left behind by the causal loop module when they were removed; they would be pruned as stale at the next write of the registration."
   },
   {
     "property": "registration-view",

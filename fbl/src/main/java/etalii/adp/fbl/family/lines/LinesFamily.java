@@ -676,7 +676,10 @@ public final class LinesFamily extends FamilyReader {
                 continue;
             }
             if (read.present() && read.span() != null) {
-                Span span = read.span();
+                if (sameNumber(read, change.value())) {
+                    continue;
+                }
+                Span span = afterLeadingSpace(read, read.span());
                 String text = format(read, binding, change.value());
                 if (!text.equals(text().text(span))) {
                     pending.add(new Pending(SpliceOperation.REPLACE_VALUE, span, text));
@@ -686,6 +689,10 @@ public final class LinesFamily extends FamilyReader {
             InsertPoint point = insertPoint(element, change);
             if (point != null) {
                 pending.add(new Pending(SpliceOperation.INSERT_KEY, new Span(point.offset(), point.offset()), point.text()));
+            } else if (placesWord(element, change)) {
+                // A word the emit does not place goes after the words of its group (FBL 0.7 §4.6); one it places, with the line.
+                int offset = wordInsertPoint(element, change);
+                pending.add(new Pending(SpliceOperation.INSERT_KEY, new Span(offset, offset), " " + wordText(binding.word(), NewText.plain(change.value(), null))));
             } else {
                 reEmit = true;
             }
@@ -754,20 +761,115 @@ public final class LinesFamily extends FamilyReader {
         return new Span(start, span.end());
     }
 
-    /** A removed value takes its quotes and the whitespace before it with it (FBL §6.1 {@code remove-key}). */
+    /**
+     * A removed value takes its quotes and the whitespace before it with it (FBL §6.1 {@code remove-key}),
+     * and the whole word when it was read from part of one, as {@code size=(?<value>.+)} reads it.
+     */
     private Span removable(SlotRead read) {
         byte[] bytes = text().bytes();
-        Span span = read.span();
+        Span span = read.node() instanceof Word word ? word.span() : read.span();
         if (span.start() > 0 && span.end() < text().length() && bytes[span.start() - 1] == '"' && bytes[span.end()] == '"') {
             span = new Span(span.start() - 1, span.end() + 1);
         }
         return withSpaceBefore(span);
     }
 
+    /** Whether {@code value} is the number {@code read} already holds, however it is spelled there. */
+    private static boolean sameNumber(SlotRead read, Object value) {
+        if (!(value instanceof Number number) || read.wire() == null) {
+            return false;
+        }
+        try {
+            return Double.parseDouble(read.wire()) == number.doubleValue();
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    /**
+     * The span a new value of a whole group replaces: the group without the whitespace it opens with,
+     * which separates it from what comes before and is the line's, not the value's.
+     */
+    private Span afterLeadingSpace(SlotRead read, Span span) {
+        if (!(read.node() instanceof Group)) {
+            return span;
+        }
+        byte[] bytes = text().bytes();
+        int start = span.start();
+        while (start < span.end() && (bytes[start] == ' ' || bytes[start] == '\t')) {
+            start++;
+        }
+        // A value that is whitespace alone, as the space of an open checkbox `[ ]` is, is the value itself.
+        return start == span.end() ? span : new Span(start, span.end());
+    }
+
+    /** Whether a set writes an absent word slot as a word of its own: one the rule's emit does not place (FBL 0.7 §4.6). */
+    private static boolean placesWord(ReadElement element, SlotChange change) {
+        AttributeBinding binding = change.binding();
+        if (binding.word() == null || binding.flag() || binding.group() == null) {
+            return false;
+        }
+        String emit = element.rule().insert() == null ? null : element.rule().insert().emit();
+        return emit == null || NewText.parts(emit).stream().noneMatch(part -> change.attribute().equals(part.placeholder()));
+    }
+
+    /**
+     * Where a word a set adds is written (FBL 0.7 §6.3): right after the last word of the group held by the slot or by a
+     * word slot listed before it in the rule's attributes on the same group, else at the start of the group.
+     */
+    private int wordInsertPoint(ReadElement element, SlotChange change) {
+        Map<String, Group> groups = groups(element.candidate());
+        String name = change.binding().group();
+        Group group = groups.get(name);
+        int start = group != null ? group.span().start() : ((Statement) element.entry()).own().end();
+        int end = -1;
+        for (Map.Entry<String, AttributeBinding> attribute : element.rule().attributes().entrySet()) {
+            AttributeBinding binding = attribute.getValue();
+            SlotRead read = element.slots().get(attribute.getKey());
+            if (name.equals(binding.group()) && binding.word() != null && read != null && read.present() && read.node() instanceof Word word) {
+                end = Math.max(end, word.span().end());
+            }
+            if (attribute.getKey().equals(change.attribute())) {
+                break;
+            }
+        }
+        return end >= 0 ? end : start;
+    }
+
+    /**
+     * The word a word slot writes for {@code value}: its {@code word} expression with the group {@code value}
+     * replaced by the value and the anchors taken off, as {@code ^#(?<value>[^\s#]+)$} writes {@code #value}.
+     */
+    private static String wordText(String expression, String value) {
+        String pattern = expression.startsWith("^") ? expression.replaceFirst("^\\^+", "") : expression;
+        if (pattern.endsWith("$") && !pattern.endsWith("\\$")) {
+            pattern = pattern.substring(0, pattern.length() - 1);
+        }
+        int open = pattern.indexOf("(?<value>");
+        if (open < 0) {
+            return value;
+        }
+        int depth = 0;
+        int close = open;
+        for (; close < pattern.length(); close++) {
+            char c = pattern.charAt(close);
+            if (c == '\\') {
+                close++;
+                continue;
+            }
+            if (c == '(') {
+                depth++;
+            } else if (c == ')' && --depth == 0) {
+                break;
+            }
+        }
+        return unescape(pattern.substring(0, open)) + value + unescape(pattern.substring(Math.min(close + 1, pattern.length())));
+    }
+
     /**
      * Where an absent value can be written by {@code insert-key} (FBL §6.3): when the rule's emit
-     * places it right after a value the statement has, and nothing after it in the emit is present
-     * in the statement. Null when the line must be re-emitted instead.
+     * places it right after a value the statement has, and every value the emit places after it
+     * stands after that point, so nothing must move. Null when the line must be re-emitted instead.
      */
     private InsertPoint insertPoint(ReadElement element, SlotChange change) {
         String emit = element.rule().insert() == null ? null : element.rule().insert().emit();
@@ -809,7 +911,8 @@ public final class LinesFamily extends FamilyReader {
         }
         for (int i = index + 1; i < parts.size(); i++) {
             String later = parts.get(i).placeholder();
-            if (later != null && spanOf(element, later) != null) {
+            Span laterSpan = later == null ? null : spanOf(element, later);
+            if (laterSpan != null && laterSpan.start() < after.end()) {
                 return null;
             }
         }
@@ -915,6 +1018,9 @@ public final class LinesFamily extends FamilyReader {
             default:
                 Plan.refuse("A " + familyName() + " body cannot place a new entry '" + place + "'.");
                 break;
+        }
+        if (request.after() != null && request.after().entry() instanceof Statement after) {
+            previous = after;
         }
         if (container != null && !container.opens()) {
             openBlock(plan, container, line);

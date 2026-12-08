@@ -30,6 +30,9 @@ final class CelScope {
         if (variables.containsKey(name)) {
             return variables.get(name);
         }
+        if (CelType.NAMES.contains(name)) {
+            return new CelType(name);
+        }
         throw new CelException("'" + name + "' has no value.");
     }
 }

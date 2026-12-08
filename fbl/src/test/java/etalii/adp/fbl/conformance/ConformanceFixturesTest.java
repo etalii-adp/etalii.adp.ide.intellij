@@ -33,6 +33,7 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 
 import etalii.adp.fbl.FblElement;
+import etalii.adp.fbl.FblElement;
 import etalii.adp.fbl.FblModel;
 import etalii.adp.fbl.FblOptions;
 import etalii.adp.fbl.Splice;
@@ -122,7 +123,7 @@ class ConformanceFixturesTest {
             } else if (step.has("redo") && step.get("redo").getAsBoolean()) {
                 actual = subject.redo(label);
             } else {
-                PlanResult result = subject.change(readChange(property(step, "edit").getAsJsonObject()));
+                PlanResult result = subject.change(readChange(property(step, "edit").getAsJsonObject(), subject.model()));
                 if (step.has("refused")) {
                     PlanResult.Refused refusal = assertInstanceOf(PlanResult.Refused.class, result);
                     assertEquals(step.get("refused").getAsString(), refusal.reason());
@@ -205,7 +206,8 @@ class ConformanceFixturesTest {
                 property(splice, "text").getAsString());
     }
 
-    private static ModelChange readChange(JsonObject edit) {
+    /** A fixture's edit as a model change; an add after an entry of another type is no position among siblings (etalii.adp spec 074). */
+    private static ModelChange readChange(JsonObject edit, FblModel model) {
         if (edit.has("save")) {
             return new ModelChange.Save();
         }
@@ -214,8 +216,14 @@ class ConformanceFixturesTest {
             return new ModelChange.Set(property(set, "element").getAsString(), attributes(property(set, "attributes").getAsJsonObject()));
         }
         if (edit.has("add")) {
-            // An add's "after" is not read, as the source's runner does not read it: a model change has no place for it.
             JsonObject add = edit.getAsJsonObject("add");
+            String type = property(add, "type").getAsString();
+            if (add.has("position") && add.getAsJsonObject("position").has("after") && model != null) {
+                FblElement anchor = model.find(add.getAsJsonObject("position").get("after").getAsString());
+                if (anchor != null && !anchor.type().equals(type)) {
+                    return new ModelChange.AddAfter(type, add.has("attributes") ? attributes(add.getAsJsonObject("attributes")) : new LinkedHashMap<String, Object>(), anchor.id());
+                }
+            }
             return new ModelChange.Add(
                     property(add, "type").getAsString(),
                     add.has("id") ? add.get("id").getAsString() : null,

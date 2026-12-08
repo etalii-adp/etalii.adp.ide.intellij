@@ -8,8 +8,8 @@ import etalii.adp.fbl.IdRequest;
  * The DISL id derivations the conformance fixtures name their elements by, standing in for DISL,
  * which this library does not implement. Each mirrors the {@code persistence.ids} of the
  * specification in etalii-adp/etalii.adp {@code definitions/diagrams/}: natural ids with the
- * type's prefix (databricks-job.dis, databricks-pipeline.dis), and the causal loop's links and
- * loops by their ends and identifier as its fixtures address them. The counterpart of standalone's
+ * type's prefix (databricks-job.dis, databricks-pipeline.dis, causal-loop-diagram.dis, whose
+ * keys are a variable's name, a link's cause and effect names and a loop's identifier). The counterpart of standalone's
  * {@code Support/NaturalIds.cs}; it lives in test code because it names bindings.
  */
 public final class NaturalIds {
@@ -24,7 +24,8 @@ public final class NaturalIds {
     public static Function<IdRequest, String> forBinding(String binding) {
         return request -> switch (binding) {
             case "cld" -> switch (request.rule()) {
-                case "link" -> "link:" + text(request.source()) + "|" + text(request.target());
+                case "variable" -> "variable:" + attribute(request, "name");
+                case "link" -> "link:" + attribute(request, "causeName") + "|" + attribute(request, "effectName");
                 case "loop" -> "loop:" + attribute(request, "identifier");
                 default -> null;
             };

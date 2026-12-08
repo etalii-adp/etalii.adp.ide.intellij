@@ -9,7 +9,7 @@ final class CelParser {
 
     private static final Set<String> MACROS = Set.of("all", "exists", "exists_one", "filter", "map");
     private static final Set<String> FUNCTIONS = Set.of("size", "matches", "startsWith", "endsWith", "contains", "replace", "lowerAscii", "upperAscii", "int", "double",
-            "string");
+            "string", "type", "distinct", "trim", "substring");
     private static final Set<String> RELATIONS = Set.of("==", "!=", "<", "<=", ">", ">=", "in");
 
     private record Token(String kind, String text) {

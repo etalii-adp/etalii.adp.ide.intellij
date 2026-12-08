@@ -628,16 +628,31 @@ public final class BodyReading {
     }
 
     /**
-     * The value references name an element by: the attribute its own rules reference it by, else
-     * its stored id, else its id (FBL §5.7).
+     * The value references name an element by: the attribute its own rule, else any rule of the
+     * binding, references it by, else its stored id, else its id (FBL §5.7: "the {@code by}
+     * attribute of an entry of the {@code to} rules"). A variable that only the links and loops
+     * reference by its name is renamed by that name, whatever id the specification gives it.
      */
-    private static String keyOf(ReadElement element) {
+    private String keyOf(ReadElement element) {
         for (Map.Entry<String, AttributeBinding> attribute : element.rule().attributes().entrySet()) {
             String name = attribute.getKey();
             ReferenceBinding reference = attribute.getValue().reference();
             if (reference != null && reference.to().contains(element.rule().name()) && reference.by().equals(name)) {
                 element.setKeyAttribute(name);
                 return NewText.plain(element.attributes().get(name), null);
+            }
+        }
+        for (Rule rule : binding.allRules()) {
+            for (AttributeBinding attribute : rule.attributes().values()) {
+                ReferenceBinding reference = attribute.reference();
+                if (reference == null || reference.by() == null || reference.by().equals("id") || !reference.to().contains(element.rule().name())) {
+                    continue;
+                }
+                if (element.rule().attribute(reference.by()) == null) {
+                    continue;
+                }
+                element.setKeyAttribute(reference.by());
+                return NewText.plain(element.attributes().get(reference.by()), null);
             }
         }
         SlotRead read = element.idRead();

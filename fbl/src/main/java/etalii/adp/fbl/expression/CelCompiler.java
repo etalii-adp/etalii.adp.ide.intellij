@@ -9,7 +9,9 @@ import java.util.Set;
  * relational and arithmetic operators, {@code in}, the conditional, {@code has()}, the macros
  * {@code all}, {@code exists}, {@code exists_one}, {@code filter} and {@code map}, and the functions
  * {@code size}, {@code matches}, {@code startsWith}, {@code endsWith}, {@code contains}, {@code replace},
- * {@code lowerAscii}, {@code upperAscii}, {@code int}, {@code double} and {@code string}. Any other
+ * {@code lowerAscii}, {@code upperAscii}, {@code int}, {@code double}, {@code string}, {@code type}
+ * (with the type names {@code map}, {@code list}, {@code string}, {@code int}, {@code double},
+ * {@code bool} and {@code null_type}), {@code distinct}, {@code trim} and {@code substring}. Any other
  * construct is refused when the expression is compiled, naming the construct, so a binding that
  * needs more fails at load rather than at read.
  */
@@ -23,6 +25,7 @@ public final class CelCompiler {
             case TREE -> List.of("entry", "parent", "path", "line", "registration");
             case LINES -> List.of("entry", "parent", "groups", "line", "registration");
             case INSERT -> List.of("attributes");
+            case SCALARS -> List.of("entry", "text", "style", "parent", "path", "line", "registration");
         };
     }
 
@@ -38,7 +41,7 @@ public final class CelCompiler {
     private static void check(CelNode node, List<String> variables, Set<String> bound) {
         switch (node) {
             case CelNode.Ident ident -> {
-                if (!variables.contains(ident.name()) && !bound.contains(ident.name())) {
+                if (!variables.contains(ident.name()) && !bound.contains(ident.name()) && !CelType.NAMES.contains(ident.name())) {
                     throw new CelException("'" + ident.name() + "' is not a variable here; available: " + String.join(", ", variables) + ".");
                 }
             }

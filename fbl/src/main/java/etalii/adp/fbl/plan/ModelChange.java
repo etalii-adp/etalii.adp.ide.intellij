@@ -23,6 +23,14 @@ public sealed interface ModelChange {
     }
 
     /**
+     * Adds an entry on a line of its own right after the entry {@code after}, whatever that entry's
+     * type (FBL §11.2, the position {@code {after}}; etalii.adp spec 074): a statement that belongs
+     * beside a header it is not a sibling of.
+     */
+    record AddAfter(String type, Map<String, Object> attributes, String after) implements ModelChange {
+    }
+
+    /**
      * Sets attributes of one element or relation; an empty string, an empty list or null empties an attribute.
      *
      * @param attributes the values by attribute name; a value may be null
