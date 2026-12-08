@@ -845,19 +845,19 @@
     "section": "4.9"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/value-stream-map-edits)": {
-    "construct": "registration.newline",
+    "construct": "flow-mapping-members",
     "fbl": "0.21",
-    "section": "8.4"
+    "section": "4.3"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/value-stream-map-future)": {
-    "construct": "registration.newline",
+    "construct": "flow-mapping-members",
     "fbl": "0.21",
-    "section": "8.4"
+    "section": "4.3"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/value-stream-map-read)": {
-    "construct": "registration.newline",
+    "construct": "flow-mapping-members",
     "fbl": "0.21",
-    "section": "8.4"
+    "section": "4.3"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/w3c-turtle-grammar)": {
     "construct": "grammar",

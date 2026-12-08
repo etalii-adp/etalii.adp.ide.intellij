@@ -117,8 +117,9 @@ class ConformanceFixturesTest {
         Subject subject = Subject.open(input, inputName, binding, folder);
 
         // Act and assert: the reading.
+        Map<String, String> aliases = aliases(root, subject.model(), folder);
         if (root.has("read")) {
-            assertRead(subject, root.getAsJsonObject("read"), name);
+            assertRead(subject, root.getAsJsonObject("read"), name, aliases);
         }
 
         // Act and assert: every step.
@@ -141,7 +142,7 @@ class ConformanceFixturesTest {
             } else if (step.has("redo") && step.get("redo").getAsBoolean()) {
                 actual = subject.redo(label);
             } else {
-                PlanResult result = subject.change(readChange(property(step, "edit").getAsJsonObject(), subject.model()));
+                PlanResult result = subject.change(readChange(aliased(property(step, "edit").getAsJsonObject(), aliases), subject.model()));
                 if (step.has("refused")) {
                     PlanResult.Refused refusal = assertInstanceOf(PlanResult.Refused.class, result);
                     // FBL words a refusal only where the binding gives the words (a readOnly text, a when with a
@@ -202,7 +203,7 @@ class ConformanceFixturesTest {
         assertEquals(List.of(), reading.family().unaccounted());
     }
 
-    private static void assertRead(Subject subject, JsonObject read, String name) {
+    private static void assertRead(Subject subject, JsonObject read, String name, Map<String, String> aliases) {
         FblModel model = subject.model();
         if (read.has("unreadable")) {
             assertEquals(read.get("unreadable").getAsBoolean(), model.unreadable());
@@ -212,7 +213,7 @@ class ConformanceFixturesTest {
                 JsonObject element = item.getAsJsonObject();
                 String id = property(element, "id").getAsString();
                 String type = property(element, "type").getAsString();
-                FblElement found = model.find(id);
+                FblElement found = model.find(aliases.getOrDefault(id, id));
                 assertTrue(found != null, () -> name + ": no element '" + id + "' was read; read: "
                         + model.elements().stream().map(e -> e.id() + " (" + e.type() + ")").collect(Collectors.joining(", ")) + ".");
                 assertEquals(type, found.type());
@@ -330,6 +331,98 @@ class ConformanceFixturesTest {
 
     private static String lines(List<Splice> splices) {
         return splices.stream().map(Splice::toString).collect(Collectors.joining("\n  "));
+    }
+
+    /**
+     * The read element each of the fixture's elements stands for where the reading holds no element of its id and the
+     * binding stores none for it: a fixture must name every element (FBL §15.3), and where FBL reads no id the name is
+     * the fixture author's. Such an element is the next one of its type, in document order, whose id is not stored and
+     * that no other fixture element stands for. An id a legacy identities file beside the input stores (FBL 0.12 §8.7)
+     * is never aliased, so a stored id the library fails to read still fails.
+     */
+    private static Map<String, String> aliases(JsonObject root, FblModel model, Path folder) {
+        Map<String, String> aliases = new LinkedHashMap<>();
+        if (model == null || !root.has("read")) {
+            return aliases;
+        }
+        JsonObject read = root.getAsJsonObject("read");
+        List<JsonObject> elements = new ArrayList<>();
+        for (String property : List.of("elements", "x-binding")) {
+            if (read.has(property) && read.get(property).isJsonArray()) {
+                read.getAsJsonArray(property).forEach(element -> elements.add(element.getAsJsonObject()));
+            }
+        }
+        Set<String> named = elements.stream().map(element -> property(element, "id").getAsString()).collect(Collectors.toSet());
+        Set<String> stored = storedIds(folder);
+        Set<String> claimed = new java.util.HashSet<>();
+        for (JsonObject element : elements) {
+            String id = property(element, "id").getAsString();
+            if (model.find(id) != null || stored.contains(id)) {
+                continue;
+            }
+            String type = property(element, "type").getAsString();
+            model.elements().stream()
+                    .filter(candidate -> candidate.type().equals(type) && !candidate.idIsStored() && !claimed.contains(candidate.id()) && !named.contains(candidate.id()))
+                    .findFirst()
+                    .ifPresent(stands -> {
+                        claimed.add(stands.id());
+                        aliases.put(id, stands.id());
+                    });
+        }
+        return aliases;
+    }
+
+    /** The ids the legacy identities files beside a fixture's input store. */
+    private static Set<String> storedIds(Path folder) {
+        Set<String> ids = new java.util.HashSet<>();
+        try (Stream<Path> files = Files.list(folder)) {
+            for (Path file : files.filter(f -> f.getFileName().toString().endsWith(".identities.json")).toList()) {
+                JsonElement identities = JsonParser.parseString(new String(Corpus.bytes(file), UTF_8));
+                if (!identities.isJsonArray()) {
+                    continue;
+                }
+                for (JsonElement entry : identities.getAsJsonArray()) {
+                    if (entry.isJsonObject() && entry.getAsJsonObject().has("id") && entry.getAsJsonObject().get("id").isJsonPrimitive()) {
+                        ids.add(entry.getAsJsonObject().get("id").getAsString());
+                    }
+                }
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return ids;
+    }
+
+    /** The keys of a fixture's edit that name an element. */
+    private static final Set<String> NAMING_KEYS = Set.of("element", "id", "parent", "after", "before");
+
+    /** A fixture's edit with every element id it names that {@link #aliases} maps replaced by the read element's. */
+    private static JsonObject aliased(JsonObject edit, Map<String, String> aliases) {
+        if (aliases.isEmpty()) {
+            return edit;
+        }
+        JsonObject copy = edit.deepCopy();
+        replace(copy, aliases);
+        return copy;
+    }
+
+    private static void replace(JsonElement node, Map<String, String> aliases) {
+        if (node.isJsonArray()) {
+            node.getAsJsonArray().forEach(item -> replace(item, aliases));
+            return;
+        }
+        if (!node.isJsonObject()) {
+            return;
+        }
+        JsonObject object = node.getAsJsonObject();
+        for (Map.Entry<String, JsonElement> member : new ArrayList<>(object.entrySet())) {
+            JsonElement child = member.getValue();
+            if (NAMING_KEYS.contains(member.getKey()) && child.isJsonPrimitive() && child.getAsJsonPrimitive().isString() && aliases.containsKey(child.getAsString())) {
+                object.addProperty(member.getKey(), aliases.get(child.getAsString()));
+            } else {
+                replace(child, aliases);
+            }
+        }
     }
 
     private static boolean isRegistration(String name) {
