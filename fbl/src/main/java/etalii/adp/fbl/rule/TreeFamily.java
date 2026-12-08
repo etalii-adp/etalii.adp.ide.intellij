@@ -7,6 +7,7 @@ import java.util.Map;
 
 import etalii.adp.fbl.FblOptions;
 import etalii.adp.fbl.document.AttributeBinding;
+import etalii.adp.fbl.document.DocumentIdSlot;
 import etalii.adp.fbl.document.FblBinding;
 import etalii.adp.fbl.document.HeaderSettings;
 import etalii.adp.fbl.document.Rule;
@@ -131,6 +132,15 @@ public abstract class TreeFamily extends FamilyReader {
     /** A scalar whose text is what was written: not a flow collection, nor an alias of a collection. */
     private static boolean isWrittenScalar(TreeValue value) {
         return value.kind() == ValueKind.SCALAR && value.flow() == null && value.style() != ValueStyle.FLOW_SEQUENCE && value.style() != ValueStyle.FLOW_MAPPING;
+    }
+
+    @Override
+    public String documentId(DocumentIdSlot slot) {
+        if (slot.key() == null || root == null || root.value().kind() != ValueKind.MAPPING) {
+            return null;
+        }
+        TreeEntry member = root.value().member(slot.key());
+        return member != null && member.value().kind() == ValueKind.SCALAR && !member.value().text().isEmpty() ? member.value().text() : null;
     }
 
     @Override

@@ -69,7 +69,20 @@ public final class BindingReader {
                 array(json, "elements").stream().map(e -> readRule(e, false)).toList(),
                 array(json, "relations").stream().map(e -> readRule(e, true)).toList(),
                 readRegistration(json),
-                template == null ? null : new TemplateSettings(orEmpty(template.string("text")), stringMap(template.get("byOrigin"), "")));
+                template == null ? null : new TemplateSettings(orEmpty(template.string("text")), stringMap(template.get("byOrigin"), "")),
+                documentIdSlot(json));
+    }
+
+    /** Where a body holds its document id (FBL 0.23 §17.2): {@code document.id}'s key or attribute; null when it names neither. */
+    private static DocumentIdSlot documentIdSlot(JsonValue json) {
+        JsonValue document = json.get("document");
+        JsonValue id = document == null ? null : document.get("id");
+        if (id == null || !id.isObject()) {
+            return null;
+        }
+        String key = id.string("key");
+        String attribute = id.string("attribute");
+        return key != null ? new DocumentIdSlot(key, null) : attribute != null ? new DocumentIdSlot(null, attribute) : null;
     }
 
     private static Claims readClaims(JsonValue json) {

@@ -77,6 +77,13 @@ public sealed interface ModelChange {
     record Setting(String block, String key, String value, SettingPosition position, String rename, boolean removeEntry) implements ModelChange {
     }
 
+    /**
+     * (FBL 0.23) Writes the document id into the body's root (FBL §17.2), where the binding's {@code document.id} names,
+     * as load-time validation does for a body that holds none.
+     */
+    record SetDocumentId(String id) implements ModelChange {
+    }
+
     /** Saves without a change: no splice (FBL §15.3). */
     record Save() implements ModelChange {
     }

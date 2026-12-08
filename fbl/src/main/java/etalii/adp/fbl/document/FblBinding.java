@@ -12,6 +12,7 @@ import java.util.stream.Stream;
  * @param header the body's header, or null
  * @param comment the comment marker of a lines or blocks body, or null
  * @param template the binding's template, or null
+ * @param documentId where a body holds its document id (FBL 0.23 §17.2), or null
  */
 public record FblBinding(
         String name,
@@ -29,13 +30,21 @@ public record FblBinding(
         List<Rule> elements,
         List<Rule> relations,
         RegistrationSettings registration,
-        TemplateSettings template) {
+        TemplateSettings template,
+        DocumentIdSlot documentId) {
 
     public FblBinding {
         blocks = List.copyOf(blocks);
         sections = List.copyOf(sections);
         elements = List.copyOf(elements);
         relations = List.copyOf(relations);
+    }
+
+    /** A binding without a document id (FBL 0.23 §17.2). */
+    public FblBinding(String name, String title, Claims claims, BodySettings body, PluginReader plugin, String readOnly, TextDefaults text,
+            HeaderSettings header, String comment, boolean reportUnmatched, List<BlockRule> blocks, List<SectionRule> sections, List<Rule> elements,
+            List<Rule> relations, RegistrationSettings registration, TemplateSettings template) {
+        this(name, title, claims, body, plugin, readOnly, text, header, comment, reportUnmatched, blocks, sections, elements, relations, registration, template, null);
     }
 
     /** A binding without sections: of any family but bullets. */
@@ -57,7 +66,7 @@ public record FblBinding(
         }
         return new FblBinding(name, title, claims, body, plugin, readOnly, text, header, comment, reportUnmatched, blocks, sections,
                 elements.stream().filter(rule -> rule.admits(origin)).toList(), relations.stream().filter(rule -> rule.admits(origin)).toList(),
-                registration.forOrigin(origin), template);
+                registration.forOrigin(origin), template, documentId);
     }
 
     /** Elements before relations, in binding order: the order rules are offered an entry (FBL §5.1). */

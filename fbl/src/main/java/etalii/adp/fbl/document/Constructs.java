@@ -52,7 +52,6 @@ public final class Constructs {
         add("sequences", "0.15", "5.2");
         add("requote", "0.15", "5.2");
         add("holds", "0.18", "5.2");
-        add("document", "0.23", "17.2");
     }
 
     private Constructs() {

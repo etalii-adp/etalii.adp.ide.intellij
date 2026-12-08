@@ -58,6 +58,6 @@ public final class FolderReading {
                 BodySettings.DEFAULT_SETTLE, false);
         return new FblBinding(binding.name(), binding.title(), binding.claims(), body, binding.plugin(), binding.readOnly() != null ? binding.readOnly() : "",
                 binding.text(), binding.header(), binding.comment(), binding.reportUnmatched(), binding.blocks(), binding.sections(),
-                binding.elements().stream().filter(reads).toList(), binding.relations().stream().filter(reads).toList(), binding.registration(), binding.template());
+                binding.elements().stream().filter(reads).toList(), binding.relations().stream().filter(reads).toList(), binding.registration(), binding.template(), binding.documentId());
     }
 }
