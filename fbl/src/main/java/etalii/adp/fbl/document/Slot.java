@@ -19,9 +19,17 @@ public sealed class Slot permits AttributeBinding {
     private final String value;
     private final String word;
     private final boolean flag;
+    private final boolean continuation;
 
     public Slot(String key, String xmlAttribute, boolean text, String child, String group, String parent, String capture, String value, String word,
             boolean flag) {
+        this(key, xmlAttribute, text, child, group, parent, capture, value, word, flag, false);
+    }
+
+    /** @param continuation {@code {continuation: true}} (FBL 0.7 §5.2): a bullets item's lines before its first nested item */
+    public Slot(String key, String xmlAttribute, boolean text, String child, String group, String parent, String capture, String value, String word,
+            boolean flag, boolean continuation) {
+        this.continuation = continuation;
         this.key = key;
         this.xmlAttribute = xmlAttribute;
         this.text = text;
@@ -80,13 +88,18 @@ public sealed class Slot permits AttributeBinding {
         return flag;
     }
 
+    /** Whether the slot is a bullets item's continuation (FBL 0.7 §4.8, §5.2). */
+    public boolean continuation() {
+        return continuation;
+    }
+
     public boolean isComputed() {
         return value != null;
     }
 
     @Override
     public boolean equals(Object other) {
-        return other instanceof Slot slot && getClass() == other.getClass() && text == slot.text && flag == slot.flag && Objects.equals(key, slot.key)
+        return other instanceof Slot slot && getClass() == other.getClass() && text == slot.text && flag == slot.flag && continuation == slot.continuation && Objects.equals(key, slot.key)
                 && Objects.equals(xmlAttribute, slot.xmlAttribute) && Objects.equals(child, slot.child) && Objects.equals(group, slot.group)
                 && Objects.equals(parent, slot.parent) && Objects.equals(capture, slot.capture) && Objects.equals(value, slot.value)
                 && Objects.equals(word, slot.word);
@@ -94,7 +107,7 @@ public sealed class Slot permits AttributeBinding {
 
     @Override
     public int hashCode() {
-        return Objects.hash(key, xmlAttribute, text, child, group, parent, capture, value, word, flag);
+        return Objects.hash(key, xmlAttribute, text, child, group, parent, capture, value, word, flag, continuation);
     }
 
     @Override
@@ -105,6 +118,7 @@ public sealed class Slot permits AttributeBinding {
                 : group != null ? "group " + group
                 : parent != null ? "parent " + parent
                 : capture != null ? "capture " + capture
-                : value != null ? "value" : "slot";
+                : value != null ? "value"
+                : continuation ? "continuation" : "slot";
     }
 }

@@ -64,6 +64,8 @@ public final class BindingReader {
                 json.string("comment"),
                 "report".equals(json.string("unmatched")),
                 blocks,
+                array(json, "sections").stream()
+                        .map(section -> new SectionRule(orEmpty(section.string("name")), orEmpty(section.string("heading")), section.isTrue("caseInsensitive"))).toList(),
                 array(json, "elements").stream().map(e -> readRule(e, false)).toList(),
                 array(json, "relations").stream().map(e -> readRule(e, true)).toList(),
                 readRegistration(json),
@@ -243,7 +245,7 @@ public final class BindingReader {
 
     static Slot readSlot(JsonValue json) {
         return new Slot(json.string("key"), json.string("attribute"), json.isTrue("text"), json.string("child"), json.string("group"), json.string("parent"),
-                json.string("capture"), json.string("value"), json.string("word"), json.isTrue("flag"));
+                json.string("capture"), json.string("value"), json.string("word"), json.isTrue("flag"), json.isTrue("continuation"));
     }
 
     private static AttributeBinding readAttribute(JsonValue json) {

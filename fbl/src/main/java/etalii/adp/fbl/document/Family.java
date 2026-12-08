@@ -1,12 +1,14 @@
 package etalii.adp.fbl.document;
 
-/** The five format families of FBL §4. */
+/** The format families of FBL §4, but grammar. */
 public enum Family {
     YAML("yaml"),
     JSON("json"),
     XML("xml"),
     LINES("lines"),
-    BLOCKS("blocks");
+    BLOCKS("blocks"),
+    /** FBL 0.7 §4.8: the list items under named headings of a Markdown file, read as a tree. */
+    BULLETS("bullets");
 
     private final String fblName;
 

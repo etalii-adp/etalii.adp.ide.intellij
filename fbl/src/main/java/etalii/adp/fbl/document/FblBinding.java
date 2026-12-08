@@ -25,6 +25,7 @@ public record FblBinding(
         String comment,
         boolean reportUnmatched,
         List<BlockRule> blocks,
+        List<SectionRule> sections,
         List<Rule> elements,
         List<Rule> relations,
         RegistrationSettings registration,
@@ -32,8 +33,16 @@ public record FblBinding(
 
     public FblBinding {
         blocks = List.copyOf(blocks);
+        sections = List.copyOf(sections);
         elements = List.copyOf(elements);
         relations = List.copyOf(relations);
+    }
+
+    /** A binding without sections: of any family but bullets. */
+    public FblBinding(String name, String title, Claims claims, BodySettings body, PluginReader plugin, String readOnly, TextDefaults text,
+            HeaderSettings header, String comment, boolean reportUnmatched, List<BlockRule> blocks, List<Rule> elements, List<Rule> relations,
+            RegistrationSettings registration, TemplateSettings template) {
+        this(name, title, claims, body, plugin, readOnly, text, header, comment, reportUnmatched, blocks, List.of(), elements, relations, registration, template);
     }
 
     /**
@@ -46,7 +55,7 @@ public record FblBinding(
         if (origin == null) {
             return this;
         }
-        return new FblBinding(name, title, claims, body, plugin, readOnly, text, header, comment, reportUnmatched, blocks,
+        return new FblBinding(name, title, claims, body, plugin, readOnly, text, header, comment, reportUnmatched, blocks, sections,
                 elements.stream().filter(rule -> rule.admits(origin)).toList(), relations.stream().filter(rule -> rule.admits(origin)).toList(),
                 registration.forOrigin(origin), template);
     }

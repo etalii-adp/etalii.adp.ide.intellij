@@ -7,7 +7,7 @@ import etalii.adp.fbl.text.Span;
  * A statement of the {@code lines} or {@code blocks} family (FBL §4.6, §4.7): one line, or, when it
  * opens a block, the lines up to and including the one holding the matching <code>}</code>.
  */
-final class Statement extends Entry {
+public class Statement extends Entry {
 
     private final int firstLine;
     private int lastLine;
@@ -23,7 +23,7 @@ final class Statement extends Entry {
      * @param own the span of the first line's content, without trailing whitespace
      * @param indent the byte column of the statement's first byte on its line
      */
-    Statement(int firstLine, String content, int[] offsets, Span own, int indent) {
+    public Statement(int firstLine, String content, int[] offsets, Span own, int indent) {
         super(own, null, indent);
         this.firstLine = firstLine;
         this.lastLine = firstLine;
@@ -32,50 +32,50 @@ final class Statement extends Entry {
         this.firstLineSpan = own;
     }
 
-    int firstLine() {
+    public int firstLine() {
         return firstLine;
     }
 
-    int lastLine() {
+    public int lastLine() {
         return lastLine;
     }
 
-    void setLastLine(int value) {
+    public void setLastLine(int value) {
         lastLine = value;
     }
 
     /** The statement's first line from its first non-whitespace byte, as the rules' {@code line} expressions see it. */
-    String content() {
+    public String content() {
         return content;
     }
 
     /** The byte offset of every UTF-16 index of {@link #content()}, and one past its end. */
-    int[] offsets() {
+    public int[] offsets() {
         return offsets;
     }
 
-    boolean opens() {
+    public boolean opens() {
         return opens;
     }
 
-    void setOpens(boolean value) {
+    public void setOpens(boolean value) {
         opens = value;
     }
 
-    boolean isHeader() {
+    public boolean isHeader() {
         return isHeader;
     }
 
-    void setHeader(boolean value) {
+    public void setHeader(boolean value) {
         isHeader = value;
     }
 
     /** The span of the first line's content, without trailing whitespace: what {@code re-emit-line} replaces. */
-    Span firstLineSpan() {
+    public Span firstLineSpan() {
         return firstLineSpan;
     }
 
-    void setFirstLineSpan(Span value) {
+    public void setFirstLineSpan(Span value) {
         firstLineSpan = value;
     }
 }

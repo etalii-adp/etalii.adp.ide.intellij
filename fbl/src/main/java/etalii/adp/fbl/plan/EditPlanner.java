@@ -139,6 +139,7 @@ public final class EditPlanner {
             case ModelChange.AddAfter added -> planAddAfter(plan, added);
             case ModelChange.Remove remove -> planRemove(plan, remove);
             case ModelChange.Move move -> planMove(plan, move);
+            case ModelChange.Retype retype -> planRetype(plan, retype);
             case ModelChange.Place _, ModelChange.Identify _, ModelChange.Setting _ ->
                 throw new IllegalArgumentException("Placements, stored ids and settings are edits of the registration, not of the body.");
         }
@@ -376,6 +377,11 @@ public final class EditPlanner {
     /** @param after the entry the new one goes right after, or null */
     private static void planAdd(Plan plan, ModelChange.Add add, ReadElement after) {
         BodyReading reading = plan.reading();
+        // A declared binding appends where its insert rule says; a position among siblings is a plugin's to honour, or
+        // a family's whose nesting is its indentation (FBL 0.7 §6.3, §6.4).
+        if (add.position() != null && !reading.family().placesByPosition()) {
+            Plan.refuse("This file's binding cannot add a " + add.type() + " at a position; only a persistence plugin can.");
+        }
         List<Rule> rules = reading.binding().allRules().stream()
                 .filter(r -> r.type().equals(add.type()) && (add.slot() == null || r.parent() != null && add.slot().equals(r.parent().slot()))).toList();
         if (rules.isEmpty()) {
@@ -437,7 +443,7 @@ public final class EditPlanner {
         }
         String pendingSource = rule.isRelation() && source == null ? NewText.plain(add.attributes().get("source"), null) : null;
         String pendingTarget = rule.isRelation() && target == null ? NewText.plain(add.attributes().get("target"), null) : null;
-        reading.family().insert(plan, new InsertRequest(rule, add.id(), values, parent, source, target, after, pendingSource, pendingTarget));
+        reading.family().insert(plan, new InsertRequest(rule, add.id(), values, parent, source, target, after, pendingSource, pendingTarget, add.position()));
         if (rule.snapshotUndo()) {
             plan.setSnapshot(true);
         }
@@ -475,6 +481,10 @@ public final class EditPlanner {
             return;
         }
         ReadElement parent = move.parentId() != null ? element(reading, move.parentId()) : null;
+        if (reading.family().placesByPosition()) {
+            planMoveTo(plan, move, element, parent);
+            return;
+        }
         if (parent != element.parent()) {
             Plan.refuse("A " + element.rule().type() + " cannot be moved to another parent in this file.");
             return;
@@ -493,10 +503,76 @@ public final class EditPlanner {
     }
 
     /**
+     * A move in a family that places by position (FBL 0.7 §5.5, §6.3), to a place under the same parent or under
+     * another: not into the element itself or anything it contains, and not into a parent its rule cannot be nested in.
+     * The family places it among the new parent's children as they are without it.
+     */
+    private static void planMoveTo(Plan plan, ModelChange.Move move, ReadElement element, ReadElement parent) {
+        for (ReadElement enclosing = parent; enclosing != null; enclosing = enclosing.parent()) {
+            if (enclosing == element) {
+                Plan.refuse("A " + element.rule().type() + " cannot be moved into itself.");
+            }
+        }
+        ParentBinding containment = element.rule().parent();
+        if (parent != null && containment != null && !containment.rules().contains(parent.rule().name())) {
+            Plan.refuse("A " + element.rule().type() + " cannot be placed inside a " + parent.rule().type() + ".");
+        }
+        plan.reading().family().moveTo(plan, element, parent, move.position());
+        if (element.rule().snapshotUndo()) {
+            plan.setSnapshot(true);
+        }
+    }
+
+    // ---- retype ----
+
+    /**
+     * A retype (FBL §6.4) by the first rule of the new type, in the binding's order, that can add an element where this
+     * one stands: in its parent's rules when it has a parent. The family writes it in place: (FBL 0.7) in
+     * {@code bullets}, when that rule has an {@code emit}, one {@code re-emit-line} of the item's text with the retype's
+     * values, its continuation and nested items left where they are. Every other family refuses it.
+     */
+    private static void planRetype(Plan plan, ModelChange.Retype retype) {
+        BodyReading reading = plan.reading();
+        ReadElement element = element(reading, retype.id());
+        if (element.isRelation()) {
+            Plan.refuse("This file's binding cannot change an element's type; only a persistence plugin can.");
+        }
+        refuseReadOnly(element.rule(), "changed");
+        ReadElement parent = element.parent();
+        List<Rule> rules = reading.binding().allRules().stream()
+                .filter(r -> r.type().equals(retype.type()) && !r.isRelation() && r.insert() != null).toList();
+        if (rules.isEmpty()) {
+            Plan.refuse("This file has no place for a " + retype.type() + ".");
+        }
+        Rule rule = rules.stream().filter(r -> parent == null || r.parent() != null && r.parent().rules().contains(parent.rule().name()))
+                .findFirst().orElse(null);
+        if (rule == null) {
+            Plan.refuse("A " + retype.type() + " cannot be placed inside a " + parent.rule().type() + ".");
+            return;
+        }
+        refuseReadOnly(rule, "added");
+        Map<String, Object> values = new LinkedHashMap<>(retype.attributes());
+        String when = rule.insert().when();
+        if (when != null && !reading.insertAllowed(when, values)) {
+            Plan.refuse("This " + retype.type() + " cannot be added to the file.");
+        }
+        for (Map.Entry<String, Object> value : values.entrySet()) {
+            AttributeBinding binding = rule.attribute(value.getKey());
+            if (binding != null && !binding.flag() && "refuse".equals(binding.empty()) && NewText.isEmpty(value.getValue())) {
+                Plan.refuse("The " + value.getKey() + " of a " + rule.type() + " cannot be empty.");
+            }
+        }
+        reading.family().retype(plan, element, rule, values);
+        if (rule.snapshotUndo() || element.rule().snapshotUndo()) {
+            plan.setSnapshot(true);
+        }
+    }
+
+    /**
      * Where a position puts an element among {@code others}, its siblings without it (FBL §11.2): before the one at the
      * index, after or before the one it names, or after the last without a position or past them.
      */
-    static int positionIndex(ChangePosition position, List<ReadElement> others, String type) {
+    public static int positionIndex(ChangePosition position, List<ReadElement> others, String type) {
         if (position == null) {
             return others.size();
         }

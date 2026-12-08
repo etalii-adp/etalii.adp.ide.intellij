@@ -303,50 +303,69 @@ public final class NewText {
     /**
      * Renders an {@code emit} template (FBL §6.2): placeholders {@code {name}} replaced by
      * {@code value}; a {@code [ … ]} segment written only when every placeholder in it
-     * is non-empty. Any other <code>{</code> or <code>}</code> is literal.
+     * is non-empty, and (FBL 0.7) {@code \[} and {@code \]} write a literal bracket. Any other <code>{</code> or
+     * <code>}</code> is literal.
      *
      * @param value the text of a placeholder by its name; may return null for none
      */
     public static String render(String template, Function<String, String> value) {
         StringBuilder output = new StringBuilder();
+        int start = 0;
         int i = 0;
         while (i < template.length()) {
-            char c = template.charAt(i);
-            if (c == '[') {
-                int close = template.indexOf(']', i + 1);
-                if (close > 0) {
-                    String segment = template.substring(i + 1, close);
-                    boolean[] complete = {true};
-                    String rendered = renderPart(segment, name -> {
-                        String v = value.apply(name);
-                        if (v == null || v.isEmpty()) {
-                            complete[0] = false;
-                        }
-                        return v;
-                    });
-                    if (complete[0]) {
-                        output.append(rendered);
-                    }
-                    i = close + 1;
-                    continue;
-                }
+            if (isEscape(template, i)) {
+                i += 2;
+                continue;
             }
-            int next = template.indexOf('[', i);
-            int end = next < 0 ? template.length() : next;
-            output.append(renderPart(template.substring(i, end), value));
-            i = end;
-            if (next >= 0 && template.indexOf(']', next + 1) < 0) {
-                output.append('[');
+            int close = template.charAt(i) == '[' ? unescaped(template, ']', i + 1) : -1;
+            if (close >= 0) {
+                output.append(renderPart(template.substring(start, i), value));
+                boolean[] complete = {true};
+                String rendered = renderPart(template.substring(i + 1, close), name -> {
+                    String v = value.apply(name);
+                    if (v == null || v.isEmpty()) {
+                        complete[0] = false;
+                    }
+                    return v;
+                });
+                if (complete[0]) {
+                    output.append(rendered);
+                }
+                i = close + 1;
+                start = i;
+                continue;
+            }
+            i++;
+        }
+        return output.append(renderPart(template.substring(start), value)).toString();
+    }
+
+    /** Whether {@code template} holds {@code \[} or {@code \]} at {@code at}: a literal bracket (FBL 0.7 §6.2). */
+    private static boolean isEscape(String template, int at) {
+        return template.charAt(at) == '\\' && at + 1 < template.length() && (template.charAt(at + 1) == '[' || template.charAt(at + 1) == ']');
+    }
+
+    /** The index of the next {@code bracket} from {@code from} that is not escaped, or -1. */
+    private static int unescaped(String template, char bracket, int from) {
+        for (int i = from; i < template.length(); i++) {
+            if (isEscape(template, i)) {
                 i++;
+            } else if (template.charAt(i) == bracket) {
+                return i;
             }
         }
-        return output.toString();
+        return -1;
     }
 
     private static String renderPart(String part, Function<String, String> value) {
         StringBuilder output = new StringBuilder();
         int i = 0;
         while (i < part.length()) {
+            if (isEscape(part, i)) {
+                output.append(part.charAt(i + 1));
+                i += 2;
+                continue;
+            }
             if (part.charAt(i) == '{') {
                 int close = part.indexOf('}', i + 1);
                 if (close > i + 1 && isPlaceholderName(part.substring(i + 1, close))) {
@@ -383,7 +402,11 @@ public final class NewText {
         int segments = 0;
         for (int i = 0; i < template.length(); i++) {
             char c = template.charAt(i);
-            if (c == '[' && segment < 0 && template.indexOf(']', i + 1) > 0) {
+            if (isEscape(template, i)) {
+                literal.append(template.charAt(++i));
+                continue;
+            }
+            if (c == '[' && segment < 0 && unescaped(template, ']', i + 1) > 0) {
                 flush(parts, literal, segment);
                 segment = segments++;
                 continue;
