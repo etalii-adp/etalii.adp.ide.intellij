@@ -26,11 +26,18 @@ final class DeclaredBlockWriter {
     private DeclaredBlockWriter() {
     }
 
-    /** @param knownIds the ids the reading has, or null when they are not known */
+    /**
+     * @param knownIds the ids the reading has, or null when they are not known
+     * @param members what the block stands for while it is absent, when the tool type's specification gives a list for it
+     *     (DESL 0.2 §5.5): the first change then writes the whole list; null when it gives none
+     */
     static List<Splice> plan(RegistrationDocument document, List<RegistrationBlockDeclaration> declarations, RegistrationBlockDeclaration declaration,
-            ModelChange.Setting setting, Set<String> knownIds) {
+            ModelChange.Setting setting, Set<String> knownIds, List<BlockMember> members) {
         String name = declaration.name();
         RegistrationBlock block = document.block(name);
+        if (block == null && members != null) {
+            return whole(document, declarations, declaration, setting, members);
+        }
         List<RegistrationEntry> stale = block == null || !declaration.keyedByIds() || knownIds == null
                 ? List.of()
                 : block.entries().stream().filter(entry -> !entry.key().equals(setting.key()) && !knownIds.contains(entry.key())).toList();
@@ -139,6 +146,98 @@ final class DeclaredBlockWriter {
         if (key.contains("\n") || key.contains("\r")) {
             Plan.refuse("A setting's key is one line.");
         }
+    }
+
+    /**
+     * The first change to a block that is absent while its list has members (DESL 0.2 §5.5, absent or complete): the
+     * whole list with the change applied, as one {@code ensure-container} and one {@code insert-entry} per member, all at
+     * the place the block is created (FBL 0.7 §8.4). A member the change names is changed where it stands; a new one
+     * goes at its position, else last.
+     */
+    private static List<Splice> whole(RegistrationDocument document, List<RegistrationBlockDeclaration> declarations, RegistrationBlockDeclaration declaration,
+            ModelChange.Setting setting, List<BlockMember> members) {
+        String name = declaration.name();
+        List<BlockMember> list = new ArrayList<>(members);
+        int at = indexOfKey(list, setting.key());
+        if (setting.position() != null && !declaration.kept()) {
+            Plan.refuse("The entries of '" + name + "' stand in the order of their keys, so none is moved.");
+        }
+        if (setting.removeEntry()) {
+            if (at < 0) {
+                Plan.refuse("The block '" + name + "' has no entry '" + setting.key() + "'.");
+            }
+            list.remove(at);
+        } else {
+            if (setting.value() != null) {
+                checkValue(setting.value());
+            }
+            if (at < 0) {
+                checkKey(setting.key());
+                if (setting.rename() != null) {
+                    Plan.refuse("The block '" + name + "' has no entry '" + setting.key() + "' to rename.");
+                }
+                if (setting.value() == null) {
+                    Plan.refuse("A new entry of '" + name + "' needs a value.");
+                }
+                list.add(new BlockMember(setting.key(), setting.value()));
+                at = list.size() - 1;
+            }
+            String key = list.get(at).key();
+            if (setting.rename() != null && !setting.rename().equals(key)) {
+                String rename = setting.rename();
+                checkKey(rename);
+                if (list.stream().anyMatch(member -> member.key().equals(rename))) {
+                    Plan.refuse("The block '" + name + "' has an entry '" + rename + "' already.");
+                }
+                key = rename;
+            }
+            BlockMember entry = new BlockMember(key, setting.value() != null ? setting.value() : list.get(at).value());
+            list.set(at, entry);
+            if (setting.position() != null) {
+                list.remove(at);
+                list.add(indexIn(list, setting.position()), entry);
+            }
+        }
+        if (!declaration.kept()) {
+            list.sort((a, b) -> OpenRegistration.compareUtf8(a.key(), b.key()));
+        }
+        if (list.isEmpty()) {
+            return List.of();
+        }
+        BodyText text = document.text();
+        int offset = createAt(document, declarations, name);
+        String newline = text.newlineAt(Math.max(0, offset - 1), "\n");
+        boolean atEnd = endless(text, offset);
+        List<Splice> splices = new ArrayList<>();
+        splices.add(new Splice(SpliceOperation.ENSURE_CONTAINER, offset, offset, atEnd ? newline + name + ":" : name + ":" + newline));
+        for (BlockMember member : list) {
+            String line = "  " + member.key() + ": " + member.value();
+            splices.add(new Splice(SpliceOperation.INSERT_ENTRY, offset, offset, atEnd ? newline + line : line + newline));
+        }
+        return splices;
+    }
+
+    private static int indexOfKey(List<BlockMember> list, String key) {
+        for (int i = 0; i < list.size(); i++) {
+            if (list.get(i).key().equals(key)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** Where a position puts a member among {@code list} (FBL §11.2): at its index, after or before the member it names, else last. */
+    private static int indexIn(List<BlockMember> list, SettingPosition position) {
+        if (position.index() != null) {
+            int index = position.index();
+            return index >= 0 && index < list.size() ? index : list.size();
+        }
+        String key = position.after() != null ? position.after() : position.before();
+        int at = indexOfKey(list, key);
+        if (at < 0) {
+            Plan.refuse("The position names '" + key + "', which is no entry of the block.");
+        }
+        return position.after() != null ? at + 1 : at;
     }
 
     /** Where an entry goes in a {@code kept} block among {@code others} (FBL 0.7 §8.4): at its position, else after the last entry. */

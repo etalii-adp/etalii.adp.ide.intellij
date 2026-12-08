@@ -42,7 +42,9 @@ public final class EditPlanner {
 
     public static PlanResult plan(BodyReading reading, ModelChange change) {
         if (reading.unreadable() != null) {
-            return new PlanResult.Refused("The file could not be read, so it is never written.");
+            // A save writes the bytes that were read, which an unreadable body keeps (FBL §6.6, §7.5): nothing to splice.
+            return change instanceof ModelChange.Save ? new PlanResult.Planned(new Edit(List.of(), false))
+                    : new PlanResult.Refused("The file could not be read, so it is never written.");
         }
         String readOnly = reading.binding().readOnly();
         if (readOnly != null) {
@@ -185,10 +187,17 @@ public final class EditPlanner {
                 Bound bound = binding(reading, element, attribute);
                 rule = bound.rule();
                 binding = bound.binding();
-                SlotRead known = element.slots().get(attribute);
-                read = binding == null ? SlotRead.ABSENT
-                        : rule == element.rule() && known != null ? known
-                        : reading.readSlot(element.candidate().withRule(rule), binding, element);
+                Slot from = element.rule().id() == null ? null : element.rule().id().from();
+                if (binding == null && attribute.equals("id") && from != null) {
+                    // An id read from the entry (FBL §5.3) is rewritten where it was read.
+                    binding = AttributeBinding.of(from);
+                    read = element.idRead() != null ? element.idRead() : SlotRead.ABSENT;
+                } else {
+                    SlotRead known = element.slots().get(attribute);
+                    read = binding == null ? SlotRead.ABSENT
+                            : rule == element.rule() && known != null ? known
+                            : reading.readSlot(element.candidate().withRule(rule), binding, element);
+                }
             }
             if (binding == null) {
                 Plan.refuse("A " + element.rule().type() + " keeps no '" + attribute + "' in this file.");

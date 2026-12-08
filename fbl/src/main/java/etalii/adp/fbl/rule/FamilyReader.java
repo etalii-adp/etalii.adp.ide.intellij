@@ -172,6 +172,11 @@ public abstract class FamilyReader {
     /** Reads the slot named {@code name} of an enclosing entry, for a {@code parent} slot naming no attribute. */
     public abstract SlotRead readRaw(Entry entry, String name);
 
+    /** Reads a word slot of an attribute with {@code many} as its items (FBL 0.7 §4.6); a family without words reads it as one value. */
+    public SlotRead readMany(Candidate candidate, Slot slot) {
+        return read(candidate, slot);
+    }
+
     /** The header check (FBL §5.6): whether the mark is there with the right value. */
     public abstract boolean headerHolds(HeaderSettings header);
 

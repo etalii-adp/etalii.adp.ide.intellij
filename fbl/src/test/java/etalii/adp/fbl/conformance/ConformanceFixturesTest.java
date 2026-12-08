@@ -60,8 +60,10 @@ import etalii.adp.fbl.registration.RegistrationDocument;
 import etalii.adp.fbl.routing.FolderReading;
 import etalii.adp.fbl.rule.BodyReading;
 import etalii.adp.fbl.support.Corpus;
+import etalii.adp.fbl.support.HierarchicalRequirement;
 import etalii.adp.fbl.support.Knowledge;
 import etalii.adp.fbl.support.NaturalIds;
+import etalii.adp.fbl.support.PostIncidentReview;
 import etalii.adp.fbl.support.TimelineTypes;
 
 /**
@@ -117,7 +119,12 @@ class ConformanceFixturesTest {
         assertFalse(resolved.problems().stream().anyMatch(p -> p.severity() == ProblemSeverity.ERROR), () -> resolved.problems().toString());
         String inputName = property(root, "input").getAsString();
         byte[] input = Corpus.bytes(folder.resolve(Corpus.reference(inputName, fixturePath)));
+        if (HierarchicalRequirement.isHierarchicalRequirement(bindingReference)) {
+            theRequirementFixturePasses(name, folder, root, binding, bindingText, input, inputName);
+            return;
+        }
         Subject subject = Subject.open(input, inputName, binding, folder, Knowledge.isKnowledge(bindingReference));
+        subject.numbers = PostIncidentReview.isPostIncidentReview(bindingReference);
 
         // Act and assert: the reading.
         Map<String, String> aliases = aliases(root, subject.model(), folder);
@@ -196,6 +203,80 @@ class ConformanceFixturesTest {
         }
     }
 
+    /**
+     * A fixture of the Hierarchical Requirement Designer: its document, body or registration, read and changed as the
+     * designer does (DESL 0.2 §5.3.5), whose settings and numbering FBL does not know.
+     */
+    private static void theRequirementFixturePasses(String name, Path folder, JsonObject root, FblBinding binding, String bindingText, byte[] input, String inputName) {
+        String[] bodyName = new String[1];
+        HierarchicalRequirement document = HierarchicalRequirement.open(input, inputName, binding, registration -> {
+            String base = inputName.substring(0, inputName.lastIndexOf('.'));
+            String named = registration.document().body();
+            List<String> candidates = named != null ? List.of(named) : binding.claims().extensions().stream().map(extension -> base + extension).toList();
+            String found = candidates.stream().filter(candidate -> Files.isRegularFile(folder.resolve(candidate))).findFirst().orElse(null);
+            bodyName[0] = found;
+            return found == null ? null : new HierarchicalRequirement.BesideFile(found, Corpus.bytes(folder.resolve(found)));
+        });
+        if (root.has("read")) {
+            String difference = document.differences(root.getAsJsonObject("read"), name, inputName);
+            assertNull(difference, difference);
+        }
+        int index = 0;
+        for (JsonElement stepElement : property(root, "steps").getAsJsonArray()) {
+            JsonObject step = stepElement.getAsJsonObject();
+            index++;
+            String label = name + " step " + index;
+            byte[] before = document.bytes();
+            List<Splice> expected = new ArrayList<>();
+            for (JsonElement splice : property(step, "splices").getAsJsonArray()) {
+                expected.add(readSplice(splice.getAsJsonObject()));
+            }
+            expected.sort(Comparator.comparingInt(Splice::start));
+            List<Splice> actual;
+            if (step.has("undo") && step.get("undo").getAsBoolean()) {
+                actual = Subject.done(document.undo(), label);
+            } else if (step.has("redo") && step.get("redo").getAsBoolean()) {
+                actual = Subject.done(document.redo(), label);
+            } else {
+                PlanResult result = document.change(property(step, "edit"));
+                if (step.has("refused")) {
+                    PlanResult.Refused refusal = assertInstanceOf(PlanResult.Refused.class, result);
+                    String refused = step.get("refused").getAsString();
+                    if (bindingText.contains(refused)) {
+                        assertEquals(refused, refusal.reason());
+                    }
+                    assertFalse(refusal.reason() == null || refusal.reason().isBlank(), label + ": refused without a reason.");
+                    assertArrayEquals(before, document.bytes());
+                    actual = List.of();
+                } else if (result instanceof PlanResult.Planned planned) {
+                    actual = planned.edit().splices();
+                } else {
+                    actual = fail(label + ": refused with '" + (result instanceof PlanResult.Refused refused ? refused.reason() : "") + "'.");
+                }
+            }
+            List<Splice> produced = actual;
+            assertTrue(expected.equals(produced), () -> label + ": expected splices\n  " + lines(expected) + "\nbut planned\n  " + lines(produced));
+            if (step.has("expectFiles")) {
+                for (Map.Entry<String, JsonElement> file : step.getAsJsonObject("expectFiles").entrySet()) {
+                    byte[] bytes = bodyName[0] != null && folder.resolve(file.getKey()).normalize().equals(folder.resolve(bodyName[0]).normalize()) ? document.bodyBytes() : null;
+                    assertTrue(bytes != null, () -> label + ": expectFiles names '" + file.getKey() + "', which is no file beside the input that it opens.");
+                    String expectedFile = file.getValue().getAsString();
+                    assertTrue(Arrays.equals(expectedFile.getBytes(UTF_8), bytes),
+                            () -> label + ": '" + file.getKey() + "' differs from expectFiles.\nExpected:\n" + expectedFile + "\nActual:\n" + new String(bytes, UTF_8));
+                }
+            }
+            if (!step.has("expect") && !step.has("expectFile")) {
+                continue;
+            }
+            byte[] expect = step.has("expect")
+                    ? step.get("expect").getAsString().getBytes(UTF_8)
+                    : Corpus.bytes(folder.resolve(property(step, "expectFile").getAsString()));
+            byte[] written = document.bytes();
+            assertTrue(Arrays.equals(expect, written),
+                    () -> label + ": the document differs from 'expect'.\nExpected:\n" + new String(expect, UTF_8) + "\nActual:\n" + new String(written, UTF_8));
+        }
+    }
+
     @ParameterizedTest
     @MethodSource("fixtures")
     void everyByteOfTheInputBelongsToTheReading(String name) {
@@ -207,10 +288,16 @@ class ConformanceFixturesTest {
         if (isRegistration(inputName)) {
             return;
         }
-        FblBinding binding = FblDocumentLoader.resolveReference(Corpus.reference(property(root, "binding").getAsString(), fixturePath), fixturePath).binding();
+        // A document the fixture reads as unreadable has no reading for its bytes to belong to.
+        if (root.has("read") && root.getAsJsonObject("read").has("unreadable") && root.getAsJsonObject("read").get("unreadable").getAsBoolean()) {
+            return;
+        }
+        String bindingReference = Corpus.reference(property(root, "binding").getAsString(), fixturePath);
+        FblBinding binding = FblDocumentLoader.resolveReference(bindingReference, fixturePath).binding();
+        FblOptions options = HierarchicalRequirement.isHierarchicalRequirement(bindingReference) ? HierarchicalRequirement.options(inputName) : FblOptions.DEFAULT.withFileName(inputName);
 
         // Act.
-        BodyReading reading = BodyReading.read(Corpus.bytes(folder.resolve(Corpus.reference(inputName, fixturePath))), binding, FblOptions.DEFAULT.withFileName(inputName));
+        BodyReading reading = BodyReading.read(Corpus.bytes(folder.resolve(Corpus.reference(inputName, fixturePath))), binding, options);
 
         // Assert: the byte-coverage invariant of FBL §4.1.
         assertNull(reading.unreadable());
@@ -490,6 +577,9 @@ class ConformanceFixturesTest {
         private final ArrayDeque<Written> done = new ArrayDeque<>();
         private final ArrayDeque<Written> undone = new ArrayDeque<>();
 
+        /** Whether an edit also numbers the placeholders as the post-incident review designer does (DESL 0.2 §5.3.5). */
+        boolean numbers;
+
         /** The reading of a folder subject, which opens no body (FBL §10.3); null otherwise. */
         private FblModel folderReading;
 
@@ -605,7 +695,9 @@ class ConformanceFixturesTest {
         }
 
         /** Plans and applies a transaction of changes to the body as one edit, one step of the history (FBL §6.4). */
-        PlanResult changeAll(List<ModelChange> changes) {
+        PlanResult changeAll(List<ModelChange> requested) {
+            List<ModelChange> changes = new ArrayList<>(numbering(requested));
+            changes.addAll(requested);
             PlanResult result = body.changeAll(changes.stream().map(this::withDefaults).toList());
             if (result instanceof PlanResult.Planned) {
                 done.push(opensItsBody() ? Written.BODY : Written.INPUT);
@@ -628,7 +720,18 @@ class ConformanceFixturesTest {
             return new ModelChange.Add(add.type(), add.id(), attributes, add.parentId());
         }
 
+        /** The changes the designer's numbering makes with an edit of the body; empty for any other tool type. */
+        private List<ModelChange> numbering(List<ModelChange> changes) {
+            if (!numbers || body == null || registration != null || changes.stream().allMatch(change -> change instanceof ModelChange.Save)) {
+                return List.of();
+            }
+            return PostIncidentReview.numbering(body.model(), body.bytes(), changes);
+        }
+
         PlanResult change(ModelChange original) {
+            if (!numbering(List.of(original)).isEmpty()) {
+                return changeAll(List.of(original));
+            }
             ModelChange change = withDefaults(original);
             Written written = registration == null ? Written.INPUT : target(change);
             PlanResult result;
@@ -715,7 +818,7 @@ class ConformanceFixturesTest {
             return done(written == Written.BODY || registration == null ? body.redo(null) : registration.redo(null), label);
         }
 
-        private static List<Splice> done(UndoResult result, String label) {
+        static List<Splice> done(UndoResult result, String label) {
             if (result instanceof UndoResult.Done done) {
                 return done.splices();
             }

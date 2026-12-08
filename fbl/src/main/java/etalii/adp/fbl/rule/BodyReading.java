@@ -294,6 +294,12 @@ public final class BodyReading {
                             continue;
                         }
                     }
+                    if (options.unreadableTypes().contains(rule.type())) {
+                        // The specification maps the rule's type as unreadable (FBL 0.7 §4.8, DESL 5.2): the entry is the
+                        // rule's, an unreadable entry, and what it holds is not looked into.
+                        error = "it is in no form this file's entries are written in.";
+                        break;
+                    }
                     ReadElement element = new ReadElement(rule, candidate);
                     element.setLine(text.position(entry.own().start()).line());
                     readSlots(element);
@@ -462,12 +468,24 @@ public final class BodyReading {
 
     // ---- slots (FBL §5.2) ----
 
+    /** The first key of a map that the wire value matches ignoring the case of ASCII letters; null when none does. */
+    private static String mapKey(Map<String, String> map, String wire) {
+        String folded = NewText.lowerAscii(wire);
+        for (String key : map.keySet()) {
+            if (NewText.lowerAscii(key).equals(folded)) {
+                return key;
+            }
+        }
+        return null;
+    }
+
     private void readSlots(ReadElement element) {
         Rule rule = element.rule();
         for (Map.Entry<String, AttributeBinding> attribute : rule.attributes().entrySet()) {
             String name = attribute.getKey();
             AttributeBinding binding = attribute.getValue();
-            SlotRead read = readSlot(element.candidate(), binding, element);
+            boolean many = binding.word() != null && !binding.flag() && options.isMany(rule.type(), name);
+            SlotRead read = readSlot(element.candidate(), binding, element, many);
             element.slots().put(name, read);
             Object value = read.present() ? read.value() : null;
             ReadMode mode = ReadMode.of(rule, name, binding, options);
@@ -476,9 +494,17 @@ public final class BodyReading {
             if (scalar && mode == ReadMode.TEXT) {
                 value = read.written();
             }
-            if (read.present() && binding.map() != null && value instanceof String wire && binding.map().containsKey(wire)) {
-                value = binding.map().get(wire);
-                scalar = false;
+            if (read.present() && binding.map() != null && value instanceof String wire) {
+                // In a rule with caseInsensitive, a wire value matches a key ignoring the case of ASCII letters (FBL 0.7 §5.2).
+                String key = rule.caseInsensitive() ? mapKey(binding.map(), wire) : (binding.map().containsKey(wire) ? wire : null);
+                if (key != null) {
+                    value = binding.map().get(key);
+                    scalar = false;
+                    if (rule.caseInsensitive() && read.wire() != null) {
+                        read = read.withWireFoldsCase(true);
+                        element.slots().put(name, read);
+                    }
+                }
             }
             ReferenceBinding reference = binding.reference();
             if (binding.flag()) {
@@ -546,7 +572,15 @@ public final class BodyReading {
 
     /** Reads {@code slot} of the candidate's entry for {@code element}, read-only where the attribute, the rule or the binding says so. */
     public SlotRead readSlot(Candidate candidate, Slot slot, ReadElement element) {
-        SlotRead read = readSlotUnchecked(candidate, slot, element);
+        return readSlot(candidate, slot, element, false);
+    }
+
+    /**
+     * Reads {@code slot} as {@link #readSlot(Candidate, Slot, ReadElement)} does; {@code many} reads a word slot of an
+     * attribute with {@code many} as its items (FBL 0.7 §4.6).
+     */
+    public SlotRead readSlot(Candidate candidate, Slot slot, ReadElement element, boolean many) {
+        SlotRead read = many ? family.readMany(candidate, slot) : readSlotUnchecked(candidate, slot, element);
         String reason = slot instanceof AttributeBinding attribute ? attribute.readOnly() : null;
         if (reason == null) {
             reason = element.rule().readOnly();
