@@ -23,8 +23,8 @@ import org.junit.jupiter.api.Test;
  * Nothing refers to the previous host (FR-017, SC-005): not the tracked files, not the plug-in
  * zip's entries or their contents, and not the plug-in as the sandbox IDE installed it. The
  * search ignores case. The copies under {@link #COPIES} are skipped: they are other repositories'
- * files taken byte for byte (spec 108), held by their SHA256SUMS, and their prose may use the word
- * in its ordinary sense ("eclipsed").
+ * files taken byte for byte (spec 108), held by their SHA256SUMS, and their prose may hold the name
+ * inside an ordinary English word.
  */
 class NoPreviousHostIntegrationTest {
 
