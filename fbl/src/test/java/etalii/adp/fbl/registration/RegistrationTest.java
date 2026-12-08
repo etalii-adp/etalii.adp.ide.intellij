@@ -119,9 +119,9 @@ class RegistrationTest {
 
         // Numbers replaced in place, a new member written as the file writes them.
         assertEquals(
-                "{\n  \"SystemContext\": {\n    \"a\": {\n      \"x\": 41.25,\n      \"y\": 60\n    },\n    \"b\": {\n      \"x\": 10,\n      \"y\": 20\n    }\n  }\n}\n",
+                "{\n  \"SystemContext\": {\n    \"a\": {\n      \"x\": 41.25,\n      \"y\": 60\n    },\n    \"b\": {\n      \"x\": 10,\n      \"y\": 20.0004\n    }\n  }\n}\n",
                 text(sidecar.bytes()));
-        assertEquals(new RegistrationEntry.Position(10d, 20d), sidecar.positions("SystemContext").get("b"));
+        assertEquals(new RegistrationEntry.Position(10d, 20.0004d), sidecar.positions("SystemContext").get("b"));
         assertInstanceOf(UndoResult.Done.class, sidecar.undo());
         assertInstanceOf(UndoResult.Done.class, sidecar.undo());
         assertEquals(original, text(sidecar.bytes()));

@@ -79,11 +79,6 @@
     "fbl": "0.15",
     "section": "4.9"
   },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/structurizr-legacy-layout)": {
-    "construct": "legacy layout keys matched to ids, duplicate-key and stale-view-data findings, grammar PR 7c",
-    "fbl": "0.11",
-    "section": "8.7"
-  },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/value-stream-map-future)": {
     "construct": "raised in etalii.adp issue 810",
     "fbl": "0.21",

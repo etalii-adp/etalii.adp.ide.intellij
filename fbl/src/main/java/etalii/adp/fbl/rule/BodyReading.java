@@ -992,6 +992,6 @@ public final class BodyReading {
                     e.rule().id() != null && e.rule().id().from() != null && e.idRead() != null && e.idRead().present() ? e.idRead().written() : null));
         }
         String documentId = binding.documentId() != null && unreadable == null ? family.documentId(binding.documentId()) : null;
-        return new FblModel(model, findings, unreadable != null, views, resources, documentId);
+        return new FblModel(model, findings, unreadable != null, views, resources, documentId, selectedViewName);
     }
 }

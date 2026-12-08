@@ -5,10 +5,11 @@ import java.util.List;
 /**
  * What reading a body gives: its elements and relations in document order, its findings, the views
  * a blocks body defines (FBL §4.7) and the resources it holds (FBL §8.2), each in document order,
- * and the document id it holds (FBL 0.23 §17.2), or null when it holds none.
+ * the document id it holds (FBL 0.23 §17.2), or null when it holds none, and the name of the view a grammar body's
+ * reading shows (FBL 0.11 §4.9), or null when it shows none.
  */
 public record FblModel(List<FblElement> elements, List<Finding> findings, boolean unreadable, List<FblView> views, List<String> resources,
-        String documentId) {
+        String documentId, String selectedView) {
 
     public static final FblModel EMPTY = new FblModel(List.of(), List.of(), false);
 
@@ -25,6 +26,11 @@ public record FblModel(List<FblElement> elements, List<Finding> findings, boolea
 
     public FblModel(List<FblElement> elements, List<Finding> findings, boolean unreadable, List<FblView> views, List<String> resources) {
         this(elements, findings, unreadable, views, resources, null);
+    }
+
+    public FblModel(List<FblElement> elements, List<Finding> findings, boolean unreadable, List<FblView> views, List<String> resources,
+            String documentId) {
+        this(elements, findings, unreadable, views, resources, documentId, null);
     }
 
     public List<FblElement> nodes() {
