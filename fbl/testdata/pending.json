@@ -419,131 +419,6 @@
     "fbl": "0.7",
     "section": "4.8"
   },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-flow-empty/job)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "8.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-flow-empty/read-back)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "8.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-flow-one-line/job)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "8.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-flow-one-line/refused/mapping)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "8.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-flow-one-line/refused/several-lines)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "8.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-library-add/pipeline)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "8.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-library-add/read-back)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "8.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-readings/bundle)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "8.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-readings/job)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "8.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-readings/pipeline)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "8.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-refusals/job)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "8.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-refusals/pipeline)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "8.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-rename-shared/bundle)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "8.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-rename-shared/job)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "8.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-resource-add/bundle)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "8.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-resource-add/fresh)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "8.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-resource-add/no-jobs)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "8.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-resources/bundle)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "8.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-resources/job-first)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "8.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-resources/job-named)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "8.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-resources/missing)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "8.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-resources/pipe-first)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "8.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-resources/pipe-named)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "8.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-secondary/both)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "8.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-secondary/legacy)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "8.2"
-  },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/grammar-blank-line)": {
     "construct": "grammar",
     "fbl": "0.9",
@@ -1509,19 +1384,9 @@
     "fbl": "0.9",
     "section": "4.9"
   },
-  "RefusedCorpusTest#theBindingIsRefusedWhenItIsLoaded(origins-not-claimed.fbl)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "5.1"
-  },
   "RefusedCorpusTest#theBindingIsRefusedWhenItIsLoaded(remove-parts-not-grammar.fbl)": {
     "construct": "grammar",
     "fbl": "0.9",
     "section": "4.9"
-  },
-  "RefusedCorpusTest#theBindingIsRefusedWhenItIsLoaded(resource-by-origin-not-claimed.fbl)": {
-    "construct": "origins per rule and byOrigin",
-    "fbl": "0.10",
-    "section": "8.2"
   }
 }

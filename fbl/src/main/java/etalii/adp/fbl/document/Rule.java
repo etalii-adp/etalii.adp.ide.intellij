@@ -32,12 +32,19 @@ public record Rule(
         InsertSettings insert,
         RemoveSettings remove,
         boolean snapshotUndo,
-        String readOnly) {
+        String readOnly,
+        List<String> origins) {
 
     public Rule {
         within = within == null ? null : List.copyOf(within);
         files = List.copyOf(files);
         attributes = Collections.unmodifiableMap(new LinkedHashMap<>(attributes));
+        origins = origins == null ? null : List.copyOf(origins);
+    }
+
+    /** Whether the reading of {@code origin} reads this rule (FBL 0.10 §5.1): a rule without {@code origins} is every reading's. */
+    public boolean admits(String origin) {
+        return origin == null || origins == null || origins.contains(origin);
     }
 
     /** The capture an {@code at} ends in (FBL 0.14 §6.2): the name in its last segment {@code {name}}, or null. */

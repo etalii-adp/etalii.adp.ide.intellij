@@ -114,6 +114,24 @@ public final class RegistrationDocument {
         return Collections.unmodifiableMap(map);
     }
 
+    /**
+     * A {@code resource} header naming a resource the body does not hold among {@code resources}, the values of the
+     * reading's capture (FBL 0.10 §8.2): {@code fbl.missing-resource}, a warning at the header's line. Nothing when there
+     * is no header.
+     */
+    public List<Finding> missingResource(List<String> resources, String fileName) {
+        for (RegistrationHeader header : headers) {
+            if (!header.key().equals("resource") || resources.contains(header.value())) {
+                continue;
+            }
+            BodyText.Position position = text.position(header.line().start());
+            return List.of(new Finding(FindingCodes.MISSING_RESOURCE, FindingSeverity.WARNING,
+                    "The resource '" + header.value() + "' this registration names is not in the file, so nothing of it can be shown.",
+                    new SourceLocation(fileName, position.line(), position.column(), text.codePoints(header.line().start(), header.line().end()))));
+        }
+        return List.of();
+    }
+
     /** The headers neither FBL nor the binding declares, reported as {@code fbl.unknown-header} (FBL §8.1). */
     public List<Finding> unknownHeaders(List<String> declared, String fileName) {
         List<Finding> findings = new ArrayList<>();

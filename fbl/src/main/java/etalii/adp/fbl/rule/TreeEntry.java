@@ -9,6 +9,7 @@ public final class TreeEntry extends Entry {
     private final Span keySpan;
     private TreeValue value;
     private int separator = -1;
+    private boolean inFlow;
 
     /**
      * @param name a member's key; null for an item or the root
@@ -61,6 +62,15 @@ public final class TreeEntry extends Entry {
 
     public void setSeparator(int value) {
         separator = value;
+    }
+
+    /** yaml: whether the entry is an item of a flow sequence or a member of a flow mapping (FBL 0.10 §4.3). */
+    public boolean inFlow() {
+        return inFlow;
+    }
+
+    public void setInFlow(boolean value) {
+        inFlow = value;
     }
 
     /** Whether the entry is a sequence item: neither the root nor a member. */

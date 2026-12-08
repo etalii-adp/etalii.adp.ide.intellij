@@ -24,6 +24,7 @@ public final class AttributeBinding extends Slot {
     private final String readOnly;
     private final ScalarReading scalar;
     private final Refusals refusals;
+    private final Slot secondary;
 
     /**
      * @param slot the place the value is read from and written to
@@ -52,6 +53,13 @@ public final class AttributeBinding extends Slot {
     public AttributeBinding(Slot slot, String empty, Map<String, String> absent, JsonValue defaultValue, Integer decimals, boolean keepTimePrecision,
             String style, ReferenceBinding reference, Map<String, String> map, Slot override, boolean htmlParagraphs, CreateChild create, String readOnly,
             ScalarReading scalar, Refusals refusals) {
+        this(slot, empty, absent, defaultValue, decimals, keepTimePrecision, style, reference, map, override, htmlParagraphs, create, readOnly, scalar, refusals, null);
+    }
+
+    /** @param secondary the slot read where this one is absent, and removed when the attribute is written (FBL 0.10 §5.2); or null */
+    public AttributeBinding(Slot slot, String empty, Map<String, String> absent, JsonValue defaultValue, Integer decimals, boolean keepTimePrecision,
+            String style, ReferenceBinding reference, Map<String, String> map, Slot override, boolean htmlParagraphs, CreateChild create, String readOnly,
+            ScalarReading scalar, Refusals refusals, Slot secondary) {
         super(slot.key(), slot.xmlAttribute(), slot.text(), slot.child(), slot.group(), slot.parent(), slot.capture(), slot.value(), slot.word(), slot.flag());
         this.empty = empty;
         this.absent = Collections.unmodifiableMap(new LinkedHashMap<>(absent));
@@ -67,6 +75,7 @@ public final class AttributeBinding extends Slot {
         this.readOnly = readOnly;
         this.scalar = scalar;
         this.refusals = refusals == null ? Refusals.NONE : refusals;
+        this.secondary = secondary;
     }
 
     /** A binding that is only its slot, every option at its default. */
@@ -132,17 +141,29 @@ public final class AttributeBinding extends Slot {
         return refusals;
     }
 
+    /** The slot read where this one is absent, and removed when the attribute is written (FBL 0.10 §5.2); or null. */
+    public Slot secondary() {
+        return secondary;
+    }
+
+    /** The secondary as a slot of its own: read as it is written, and removed, never given a value, when the attribute is written (FBL 0.10 §5.2). */
+    public static AttributeBinding secondarySlot(Slot secondary) {
+        return new AttributeBinding(new Slot(secondary.key(), secondary.xmlAttribute(), secondary.text(), secondary.child(), secondary.group(), null,
+                secondary.capture(), null, secondary.word(), false), "remove", Map.of(), null, null, false, null, null, null, null, false, null, null);
+    }
+
     @Override
     public boolean equals(Object other) {
         return super.equals(other) && other instanceof AttributeBinding binding && keepTimePrecision == binding.keepTimePrecision
                 && htmlParagraphs == binding.htmlParagraphs && Objects.equals(empty, binding.empty) && absent.equals(binding.absent)
                 && defaultValue == binding.defaultValue && Objects.equals(decimals, binding.decimals) && Objects.equals(style, binding.style)
                 && Objects.equals(reference, binding.reference) && Objects.equals(map, binding.map) && Objects.equals(override, binding.override)
-                && Objects.equals(create, binding.create) && Objects.equals(readOnly, binding.readOnly) && Objects.equals(scalar, binding.scalar) && Objects.equals(refusals, binding.refusals);
+                && Objects.equals(create, binding.create) && Objects.equals(readOnly, binding.readOnly) && Objects.equals(scalar, binding.scalar) && Objects.equals(refusals, binding.refusals)
+                && Objects.equals(secondary, binding.secondary);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.hashCode(), empty, absent, decimals, keepTimePrecision, style, reference, map, override, htmlParagraphs, create, readOnly, scalar, refusals);
+        return Objects.hash(super.hashCode(), empty, absent, decimals, keepTimePrecision, style, reference, map, override, htmlParagraphs, create, readOnly, scalar, refusals, secondary);
     }
 }

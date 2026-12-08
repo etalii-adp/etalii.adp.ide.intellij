@@ -94,6 +94,12 @@ final class BindingChecker {
                 if (attribute.override() != null) {
                     checkSlot(attribute.override(), context, a + "/override", problems);
                 }
+                if (attribute.secondary() != null) {
+                    checkSlot(attribute.secondary(), context, a + "/secondary", problems);
+                    if (attribute.override() != null) {
+                        problems.add(new Problem(a + "/secondary", ProblemSeverity.ERROR, "An attribute binding has a secondary or an override, not both (FBL 0.10 §14.1)."));
+                    }
+                }
                 if (countSlots(attribute) != 1) {
                     problems.add(new Problem(a, ProblemSeverity.ERROR, "An attribute binding names exactly one slot (FBL §3.3)."));
                 }
@@ -107,9 +113,16 @@ final class BindingChecker {
             if (rule.insert() != null && rule.insert().constant() != null) {
                 checkConstant(binding, rule, at + "/insert/constant", problems);
             }
+            checkOrigins(binding, rule.origins(), at + "/origins", problems);
             List<Family> families = familiesOf(binding, rule);
             if (rule.insert() != null && !families.isEmpty() && families.stream().allMatch(f -> f == Family.YAML || f == Family.JSON)) {
                 checkMember(rule, at + "/insert", problems);
+            }
+        }
+
+        if (binding.registration().resourceByOrigin() != null) {
+            for (String origin : binding.registration().resourceByOrigin().keySet()) {
+                checkOrigins(binding, List.of(origin), pointer + "/registration/resource/byOrigin/" + FblDocumentLoader.escape(origin), problems);
             }
         }
 
@@ -212,6 +225,18 @@ final class BindingChecker {
             if (rule.insert().refusals().has(refusal)) {
                 problems.add(new Problem(pointer + "/refusals/" + refusal, ProblemSeverity.ERROR, "The rule '" + rule.name()
                         + "' adds no member, since its at does not end in a capture (FBL 0.14 14.1)."));
+            }
+        }
+    }
+
+    /** FBL 0.10 §14.1 step 6: every origin a rule's {@code origins} or {@code registration.resource.byOrigin} names is one the binding claims. */
+    private static void checkOrigins(FblBinding binding, List<String> origins, String pointer, List<Problem> problems) {
+        if (origins == null) {
+            return;
+        }
+        for (String origin : origins) {
+            if (!binding.claims().origins().contains(origin)) {
+                problems.add(new Problem(pointer, ProblemSeverity.ERROR, "The origin '" + origin + "' is not one of the binding's claims.origins (FBL 0.10 14.1)."));
             }
         }
     }

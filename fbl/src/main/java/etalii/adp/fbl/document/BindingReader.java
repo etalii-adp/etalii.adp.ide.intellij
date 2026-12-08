@@ -228,7 +228,8 @@ public final class BindingReader {
                 insert,
                 remove,
                 "snapshot".equals(json.string("undo")),
-                readOnly(json));
+                readOnly(json),
+                optionalStrings(json, "origins"));
     }
 
     static Slot readSlot(JsonValue json) {
@@ -265,6 +266,7 @@ public final class BindingReader {
             reference = new ReferenceBinding(strings(r, "to"), orEmpty(r.string("by")));
         }
         JsonValue override = json.get("override");
+        JsonValue secondary = json.get("secondary");
         return new AttributeBinding(
                 readSlot(json),
                 json.string("empty"),
@@ -280,7 +282,8 @@ public final class BindingReader {
                 create,
                 readOnly(json),
                 scalarReading(json),
-                refusals(json));
+                refusals(json),
+                secondary != null && secondary.isObject() ? readSlot(secondary) : null);
     }
 
     /** A binding's {@code refusals} (FBL 0.10 §5.2): each a string or a map of strings by language. */
@@ -320,7 +323,23 @@ public final class BindingReader {
                 r.isTrue("createOnFirstPlacement"),
                 resource != null ? resource.string("capture") : null,
                 r.string("legacyLayout"),
-                r.string("legacyIdentities"));
+                r.string("legacyIdentities"),
+                resource != null ? byOrigin(resource.get("byOrigin")) : null);
+    }
+
+    /**
+     * {@code registration.resource.byOrigin} (FBL 0.10 §8.2): per origin, the capture its reading selects by, or null for
+     * one that selects none; null when the resource gives no {@code byOrigin}.
+     */
+    private static Map<String, String> byOrigin(JsonValue byOrigin) {
+        if (byOrigin == null || !byOrigin.isObject()) {
+            return null;
+        }
+        Map<String, String> captures = new LinkedHashMap<>();
+        for (JsonMember origin : byOrigin.members()) {
+            captures.put(origin.name(), origin.value().isObject() ? origin.value().string("capture") : null);
+        }
+        return captures;
     }
 
     /** A scalar as the text a body would hold: a string's value, a literal as written, nothing for null. */

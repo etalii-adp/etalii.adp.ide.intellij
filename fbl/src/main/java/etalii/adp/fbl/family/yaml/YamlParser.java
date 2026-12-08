@@ -835,6 +835,11 @@ public final class YamlParser {
         String raw = text.text(span);
         FlowReader parser = new FlowReader(raw);
         Object flow = parser.read();
-        return new TreeValue(ValueKind.SCALAR, bytes[q] == '[' ? ValueStyle.FLOW_SEQUENCE : ValueStyle.FLOW_MAPPING, span, raw, null, flow, false);
+        TreeValue value = new TreeValue(ValueKind.SCALAR, bytes[q] == '[' ? ValueStyle.FLOW_SEQUENCE : ValueStyle.FLOW_MAPPING, span, raw, null, flow, false);
+        if (bytes[q] == '[') {
+            // The items of a flow sequence are entries for the rules' selectors too (FBL 0.10 §4.3).
+            value.entries().addAll(new FlowTree(bytes, p).items(q));
+        }
+        return value;
     }
 }
