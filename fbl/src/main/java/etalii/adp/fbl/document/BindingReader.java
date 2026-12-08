@@ -203,7 +203,9 @@ public final class BindingReader {
         RemoveSettings remove = null;
         JsonValue rem = json.get("remove");
         if (rem != null) {
-            remove = new RemoveSettings(strings(rem, "cascade"), "remove-when-empty".equals(rem.string("container")));
+            String container = rem.string("container");
+            remove = new RemoveSettings(strings(rem, "cascade"), "remove-when-empty".equals(container) || "remove-empty-levels".equals(container),
+                    "remove-empty-levels".equals(container));
         }
         JsonValue source = json.get("source");
         JsonValue target = json.get("target");
@@ -252,7 +254,8 @@ public final class BindingReader {
         JsonValue c = json.get("create");
         if (c != null) {
             JsonValue pl = c.get("place");
-            create = pl != null && pl.isObject()
+            create = "end".equals(c.string("at")) ? new CreateChild("", "last", null, true)
+                    : pl != null && pl.isObject()
                     ? new CreateChild(orEmpty(c.string("emit")), "before", pl.string("before"))
                     : new CreateChild(orEmpty(c.string("emit")), pl != null && pl.isString() ? pl.text() : "last", null);
         }
@@ -275,7 +278,17 @@ public final class BindingReader {
                 override != null ? readSlot(override) : null,
                 "html-paragraphs".equals(json.string("content")),
                 create,
-                readOnly(json));
+                readOnly(json),
+                scalarReading(json));
+    }
+
+    /** {@code read}, {@code fallback} and {@code quoted} (FBL 0.5 §5.2). */
+    private static ScalarReading scalarReading(JsonValue json) {
+        JsonValue fallback = json.get("fallback");
+        JsonValue value = fallback != null && fallback.isObject() ? fallback.get("value") : null;
+        JsonValue report = fallback != null && fallback.isObject() ? fallback.get("report") : null;
+        return new ScalarReading(json.string("read"), fallback != null, value, report == null || report.kind() != JsonValue.Kind.FALSE,
+                "convert".equals(json.string("quoted")));
     }
 
     private static RegistrationSettings readRegistration(JsonValue json) {

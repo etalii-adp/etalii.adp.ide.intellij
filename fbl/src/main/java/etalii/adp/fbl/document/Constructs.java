@@ -17,8 +17,8 @@ import etalii.adp.fbl.family.json.JsonValue;
  */
 public final class Constructs {
 
-    /** The FBL version whose constructs this library reads, all of them: FBL 0.1, with the insert constant of 0.8. */
-    public static final String SUPPORTED = "0.1";
+    /** The FBL version whose constructs this library reads, all of them: FBL 0.6, with the insert constant of 0.8. */
+    public static final String SUPPORTED = "0.6";
 
     /** The code of the warning for a construct this library does not read. */
     public static final String UNSUPPORTED = "fbl.unsupported-construct";
@@ -36,9 +36,6 @@ public final class Constructs {
     private static final Map<String, Construct> PROPERTIES = new LinkedHashMap<>();
 
     static {
-        add("fallback", "0.5", "5.2");
-        add("quoted", "0.5", "5.2");
-        add("read", "0.5", "5.2");
         add("continuation", "0.7", "5.2");
         add("sections", "0.7", "4.8");
         add("recover", "0.9", "4.9");

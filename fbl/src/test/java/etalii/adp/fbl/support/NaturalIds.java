@@ -1,5 +1,6 @@
 package etalii.adp.fbl.support;
 
+import java.util.Set;
 import java.util.function.Function;
 
 import etalii.adp.fbl.IdRequest;
@@ -8,8 +9,8 @@ import etalii.adp.fbl.IdRequest;
  * The DISL id derivations the conformance fixtures name their elements by, standing in for DISL,
  * which this library does not implement. Each mirrors the {@code persistence.ids} of the
  * specification in etalii-adp/etalii.adp {@code definitions/diagrams/}: natural ids with the
- * type's prefix (databricks-job.dis, databricks-pipeline.dis), and the causal loop's links and
- * loops by their ends and identifier as its fixtures address them. The counterpart of standalone's
+ * type's prefix (databricks-job.dis, databricks-pipeline.dis, causal-loop-diagram.dis, whose
+ * keys are a variable's name, a link's cause and effect names and a loop's identifier). The counterpart of standalone's
  * {@code Support/NaturalIds.cs}; it lives in test code because it names bindings.
  */
 public final class NaturalIds {
@@ -24,7 +25,8 @@ public final class NaturalIds {
     public static Function<IdRequest, String> forBinding(String binding) {
         return request -> switch (binding) {
             case "cld" -> switch (request.rule()) {
-                case "link" -> "link:" + text(request.source()) + "|" + text(request.target());
+                case "variable" -> "variable:" + attribute(request, "name");
+                case "link" -> "link:" + attribute(request, "causeName") + "|" + attribute(request, "effectName");
                 case "loop" -> "loop:" + attribute(request, "identifier");
                 default -> null;
             };
@@ -43,12 +45,36 @@ public final class NaturalIds {
                 case "branch" -> "branch:" + text(request.source()) + "->" + text(request.target());
                 default -> null;
             };
+            // The agent activity diagram (DISL 0.4, persistence.view.bind): the root is the diagram, and a
+            // locked position and a group state are view data, keyed by the element they name.
+            case "aad" -> switch (request.rule()) {
+                case "diagram" -> "diagram";
+                case "placement" -> "pinned:" + attribute(request, "element");
+                case "group" -> "groups:" + attribute(request, "element") + "#" + attribute(request, "group");
+                default -> null;
+            };
             case "workspace" -> switch (request.rule()) {
                 case "relationship" -> text(request.source()) + "->" + text(request.target());
                 default -> null;
             };
             default -> null;
         };
+    }
+
+    /**
+     * The attributes a binding's tool type gives a date or date-time type, as {@code rule.attribute}, which FBL section 6.3
+     * asks of the host: read here, as the ids are, from the specifications in etalii.adp.
+     */
+    public static Set<String> timeAttributes(String binding) {
+        return switch (binding) {
+            case "aad" -> Set.of("task.updated", "pullRequest.updated");
+            default -> Set.of();
+        };
+    }
+
+    /** Whether a binding's tool type keeps DISL's default deletion policy, which clears the references to a removed element. */
+    public static boolean unsetsReferences(String binding) {
+        return binding.equals("aad");
     }
 
     /** An attribute's value as text, empty when the request has none or it is null. */

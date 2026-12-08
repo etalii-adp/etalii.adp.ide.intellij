@@ -68,7 +68,9 @@ final class BindingChecker {
                     require(c, rules, at + "/remove/cascade", problems);
                 }
             }
-            CelContext context = rule.at() != null ? CelContext.TREE : CelContext.LINES;
+            CelContext context = rule.at() == null ? CelContext.LINES
+                    : familiesOf(binding, rule).stream().allMatch(f -> f == Family.YAML || f == Family.JSON) && !familiesOf(binding, rule).isEmpty() ? CelContext.SCALARS
+                    : CelContext.TREE;
             compile(rule.when(), context, at + "/when", problems);
             compile(rule.insert() == null ? null : rule.insert().when(), CelContext.INSERT, at + "/insert/when", problems);
             if (rule.id() != null && rule.id().from() != null) {

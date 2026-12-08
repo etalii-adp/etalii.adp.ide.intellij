@@ -1,19 +1,4 @@
 {
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/agent-activity-edits)": {
-    "construct": "nested levels created by an insert",
-    "fbl": "0.4",
-    "section": "6.2"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/agent-activity-new)": {
-    "construct": "nested levels created by an insert",
-    "fbl": "0.4",
-    "section": "6.2"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/agent-activity-read)": {
-    "construct": "nested levels created by an insert",
-    "fbl": "0.4",
-    "section": "6.2"
-  },
   "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/behavior-tree-read)": {
     "construct": "bullets",
     "fbl": "0.7",
@@ -149,11 +134,6 @@
     "fbl": "0.9",
     "section": "5.2"
   },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/openslo-slo-edits)": {
-    "construct": "read",
-    "fbl": "0.5",
-    "section": "5.2"
-  },
   "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/post-incident-review-edits)": {
     "construct": "bullets",
     "fbl": "0.7",
@@ -163,11 +143,6 @@
     "construct": "bullets",
     "fbl": "0.7",
     "section": "4.8"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/sankey-written-text)": {
-    "construct": "read",
-    "fbl": "0.5",
-    "section": "4.1.5"
   },
   "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/structurizr-absent-arguments)": {
     "construct": "grammar",
@@ -244,26 +219,6 @@
     "fbl": "0.9",
     "section": "4.9"
   },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/supply-chain-written-text)": {
-    "construct": "read",
-    "fbl": "0.5",
-    "section": "4.1.5"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/value-stream-map-edits)": {
-    "construct": "read",
-    "fbl": "0.5",
-    "section": "5.2"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/value-stream-map-future)": {
-    "construct": "read",
-    "fbl": "0.5",
-    "section": "5.2"
-  },
-  "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/value-stream-map-read)": {
-    "construct": "read",
-    "fbl": "0.5",
-    "section": "5.2"
-  },
   "ConformanceFixturesTest#everyByteOfTheInputBelongsToTheReading(conformance/fixtures/w3c-turtle-grammar)": {
     "construct": "grammar",
     "fbl": "0.9",
@@ -299,21 +254,6 @@
     "fbl": "0.9",
     "section": "4.9"
   },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/agent-activity-edits)": {
-    "construct": "nested levels created by an insert",
-    "fbl": "0.4",
-    "section": "6.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/agent-activity-new)": {
-    "construct": "nested levels created by an insert",
-    "fbl": "0.4",
-    "section": "6.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/agent-activity-read)": {
-    "construct": "nested levels created by an insert",
-    "fbl": "0.4",
-    "section": "6.2"
-  },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/behavior-tree-read)": {
     "construct": "bullets",
     "fbl": "0.7",
@@ -333,41 +273,6 @@
     "construct": "bullets",
     "fbl": "0.7",
     "section": "4.8"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/causal-loop-flow-default)": {
-    "construct": "ids derived by the specification (DISL id strategy)",
-    "fbl": "0.2",
-    "section": "5.3"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/causal-loop-flow-older)": {
-    "construct": "ids derived by the specification (DISL id strategy)",
-    "fbl": "0.2",
-    "section": "5.3"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/causal-loop-flow-range)": {
-    "construct": "ids derived by the specification (DISL id strategy)",
-    "fbl": "0.2",
-    "section": "5.3"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/causal-loop-flow-read)": {
-    "construct": "ids derived by the specification (DISL id strategy)",
-    "fbl": "0.2",
-    "section": "5.3"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/causal-loop-flow-set)": {
-    "construct": "ids derived by the specification (DISL id strategy)",
-    "fbl": "0.2",
-    "section": "5.3"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/causal-loop-flow-unknown)": {
-    "construct": "ids derived by the specification (DISL id strategy)",
-    "fbl": "0.2",
-    "section": "5.3"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/causal-loop-rename)": {
-    "construct": "ids derived by the specification (DISL id strategy)",
-    "fbl": "0.2",
-    "section": "5.3"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/databricks-template-key)": {
     "construct": "template placeholder {key:lower}",
@@ -489,16 +394,6 @@
     "fbl": "0.7",
     "section": "4.8"
   },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/insert-empty-json)": {
-    "construct": "empty decides a new entry's key",
-    "fbl": "0.6",
-    "section": "6.2"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/insert-empty-yaml)": {
-    "construct": "empty decides a new entry's key",
-    "fbl": "0.6",
-    "section": "6.2"
-  },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/insert-member-json)": {
     "construct": "insert of a member under a captured key",
     "fbl": "0.14",
@@ -525,14 +420,14 @@
     "section": "5.2"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/openslo-slo-edits)": {
-    "construct": "read",
-    "fbl": "0.5",
-    "section": "5.2"
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/openslo-slo-folder)": {
-    "construct": "read",
-    "fbl": "0.5",
-    "section": "5.2"
+    "construct": "stream",
+    "fbl": "0.22",
+    "section": "4.3"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/post-incident-review-edits)": {
     "construct": "bullets",
@@ -548,11 +443,6 @@
     "construct": "registration.blocks",
     "fbl": "0.7",
     "section": "8.1"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/sankey-written-text)": {
-    "construct": "read",
-    "fbl": "0.5",
-    "section": "4.1.5"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/structurizr-absent-arguments)": {
     "construct": "grammar",
@@ -639,30 +529,20 @@
     "fbl": "0.9",
     "section": "4.9"
   },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/supply-chain-written-text)": {
-    "construct": "read",
-    "fbl": "0.5",
-    "section": "4.1.5"
-  },
-  "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/timeline-written-text)": {
-    "construct": "read",
-    "fbl": "0.5",
-    "section": "4.1.5"
-  },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/value-stream-map-edits)": {
-    "construct": "read",
-    "fbl": "0.5",
-    "section": "5.2"
+    "construct": "registration.newline",
+    "fbl": "0.21",
+    "section": "8.4"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/value-stream-map-future)": {
-    "construct": "read",
-    "fbl": "0.5",
-    "section": "5.2"
+    "construct": "registration.newline",
+    "fbl": "0.21",
+    "section": "8.4"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/value-stream-map-read)": {
-    "construct": "read",
-    "fbl": "0.5",
-    "section": "5.2"
+    "construct": "registration.newline",
+    "fbl": "0.21",
+    "section": "8.4"
   },
   "ConformanceFixturesTest#theFixturePasses(conformance/fixtures/w3c-turtle-grammar)": {
     "construct": "grammar",
@@ -723,26 +603,6 @@
     "construct": "stream",
     "fbl": "0.22",
     "section": "4.3"
-  },
-  "DeclaredBodiesTest#aRemovalChangesOnlyItsSplicesAndItsUndoRestoresTheFile(causal-loop, src/diagrams/causal-loop-diagram/examples/on-call/on-call.cld)": {
-    "construct": "ids derived by the specification (DISL id strategy)",
-    "fbl": "0.2",
-    "section": "5.3"
-  },
-  "DeclaredBodiesTest#aRemovalChangesOnlyItsSplicesAndItsUndoRestoresTheFile(causal-loop, src/diagrams/causal-loop-diagram/examples/reference/reference.cld)": {
-    "construct": "ids derived by the specification (DISL id strategy)",
-    "fbl": "0.2",
-    "section": "5.3"
-  },
-  "DeclaredBodiesTest#aRemovalChangesOnlyItsSplicesAndItsUndoRestoresTheFile(causal-loop, src/examples/diagrams/causal-loop-diagram/on-call/on-call.cld)": {
-    "construct": "ids derived by the specification (DISL id strategy)",
-    "fbl": "0.2",
-    "section": "5.3"
-  },
-  "DeclaredBodiesTest#aRemovalChangesOnlyItsSplicesAndItsUndoRestoresTheFile(causal-loop, src/examples/diagrams/causal-loop-diagram/reference/reference.cld)": {
-    "construct": "ids derived by the specification (DISL id strategy)",
-    "fbl": "0.2",
-    "section": "5.3"
   },
   "DeclaredBodiesTest#aRemovalChangesOnlyItsSplicesAndItsUndoRestoresTheFile(structurizr, src/diagrams/c4/backend/EtAlii.Adp.Diagram.C4.Tests/Fixtures/aws-deployment.dsl)": {
     "construct": "grammar",
@@ -1149,20 +1009,10 @@
     "fbl": "0.7",
     "section": "4.8"
   },
-  "LoadingTest#everyCopiedBindingLoads(sankey.fbl)": {
-    "construct": "read",
-    "fbl": "0.5",
-    "section": "5.2"
-  },
   "LoadingTest#everyCopiedBindingLoads(structurizr.fbl)": {
     "construct": "grammar",
     "fbl": "0.9",
     "section": "4.9"
-  },
-  "LoadingTest#everyCopiedBindingLoads(supply-chain.fbl)": {
-    "construct": "read",
-    "fbl": "0.5",
-    "section": "5.2"
   },
   "LoadingTest#everyCopiedBindingLoads(w3c-turtle-grammar.fbl)": {
     "construct": "grammar",

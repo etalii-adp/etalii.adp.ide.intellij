@@ -453,6 +453,31 @@ sealed interface CelNode {
                     return CelValues.asDouble(on instanceof String s ? (Object) CelValues.parseDouble(s) : on);
                 case "string":
                     return CelValues.format(on);
+                case "type":
+                    return CelType.of(on);
+                case "distinct": {
+                    if (!(on instanceof List<?> list)) {
+                        throw new CelException("distinct() needs a list.");
+                    }
+                    List<Object> kept = new ArrayList<>();
+                    for (Object item : list) {
+                        if (kept.stream().noneMatch(k -> CelValues.equal(k, item))) {
+                            kept.add(item);
+                        }
+                    }
+                    return kept;
+                }
+                case "trim":
+                    return CelValues.asString(on).strip();
+                case "substring": {
+                    int[] points = CelValues.asString(on).codePoints().toArray();
+                    long start = CelValues.asInt(args.get(0));
+                    long end = args.size() > 1 ? CelValues.asInt(args.get(1)) : points.length;
+                    if (start < 0 || start > points.length || end < start || end > points.length) {
+                        throw new CelException("substring(" + start + ", " + end + ") is out of range for a string of " + points.length + ".");
+                    }
+                    return new String(points, (int) start, (int) (end - start));
+                }
                 default:
                     throw new CelException("The function '" + function + "' is not supported.");
             }

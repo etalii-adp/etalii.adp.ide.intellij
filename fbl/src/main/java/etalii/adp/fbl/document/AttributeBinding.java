@@ -22,6 +22,7 @@ public final class AttributeBinding extends Slot {
     private final boolean htmlParagraphs;
     private final CreateChild create;
     private final String readOnly;
+    private final ScalarReading scalar;
 
     /**
      * @param slot the place the value is read from and written to
@@ -36,6 +37,13 @@ public final class AttributeBinding extends Slot {
      */
     public AttributeBinding(Slot slot, String empty, Map<String, String> absent, JsonValue defaultValue, Integer decimals, boolean keepTimePrecision,
             String style, ReferenceBinding reference, Map<String, String> map, Slot override, boolean htmlParagraphs, CreateChild create, String readOnly) {
+        this(slot, empty, absent, defaultValue, decimals, keepTimePrecision, style, reference, map, override, htmlParagraphs, create, readOnly, ScalarReading.DEFAULT);
+    }
+
+    /** @param scalar what the binding reads from a scalar of a yaml or json body (FBL 0.5 §5.2) */
+    public AttributeBinding(Slot slot, String empty, Map<String, String> absent, JsonValue defaultValue, Integer decimals, boolean keepTimePrecision,
+            String style, ReferenceBinding reference, Map<String, String> map, Slot override, boolean htmlParagraphs, CreateChild create, String readOnly,
+            ScalarReading scalar) {
         super(slot.key(), slot.xmlAttribute(), slot.text(), slot.child(), slot.group(), slot.parent(), slot.capture(), slot.value(), slot.word(), slot.flag());
         this.empty = empty;
         this.absent = Collections.unmodifiableMap(new LinkedHashMap<>(absent));
@@ -49,6 +57,7 @@ public final class AttributeBinding extends Slot {
         this.htmlParagraphs = htmlParagraphs;
         this.create = create;
         this.readOnly = readOnly;
+        this.scalar = scalar;
     }
 
     /** A binding that is only its slot, every option at its default. */
@@ -104,17 +113,22 @@ public final class AttributeBinding extends Slot {
         return readOnly;
     }
 
+    /** What the binding reads from a scalar of a yaml or json body (FBL 0.5 §5.2). */
+    public ScalarReading scalar() {
+        return scalar;
+    }
+
     @Override
     public boolean equals(Object other) {
         return super.equals(other) && other instanceof AttributeBinding binding && keepTimePrecision == binding.keepTimePrecision
                 && htmlParagraphs == binding.htmlParagraphs && Objects.equals(empty, binding.empty) && absent.equals(binding.absent)
                 && defaultValue == binding.defaultValue && Objects.equals(decimals, binding.decimals) && Objects.equals(style, binding.style)
                 && Objects.equals(reference, binding.reference) && Objects.equals(map, binding.map) && Objects.equals(override, binding.override)
-                && Objects.equals(create, binding.create) && Objects.equals(readOnly, binding.readOnly);
+                && Objects.equals(create, binding.create) && Objects.equals(readOnly, binding.readOnly) && Objects.equals(scalar, binding.scalar);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.hashCode(), empty, absent, decimals, keepTimePrecision, style, reference, map, override, htmlParagraphs, create, readOnly);
+        return Objects.hash(super.hashCode(), empty, absent, decimals, keepTimePrecision, style, reference, map, override, htmlParagraphs, create, readOnly, scalar);
     }
 }

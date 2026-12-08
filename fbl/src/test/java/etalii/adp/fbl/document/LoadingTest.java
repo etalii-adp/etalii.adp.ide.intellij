@@ -86,7 +86,7 @@ class LoadingTest {
 
     @Test
     void aNewerMinorVersionLoadsWithAWarning() {
-        FblDocumentLoader.Loaded loaded = FblDocumentLoader.load(document("0.2", "\"t\": " + binding()), null);
+        FblDocumentLoader.Loaded loaded = FblDocumentLoader.load(document("0.99", "\"t\": " + binding()), null);
 
         assertNotNull(loaded.document());
         assertEquals(1, loaded.problems().size());

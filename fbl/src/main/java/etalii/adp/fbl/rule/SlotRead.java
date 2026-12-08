@@ -14,8 +14,12 @@ import etalii.adp.fbl.text.Span;
  * @param words for a group read as words: every word of the group, so references inside it can be rewritten one by one; else null
  * @param quote the quote the value is written in on the wire, when the span includes one; else null
  * @param wire the value as written, before maps or conversion, for keeping a map's wire value; or null
+ * @param writtenScalar whether the slot holds a true scalar of a yaml or json tree, so that {@code wire} is its written text
+ *     (FBL §4.1.5); a flow collection has the kind of a scalar and is not one
+ * @param style the style name of a written scalar (FBL 0.5 §2.4), which says whether it is quoted; or null
  */
-public record SlotRead(Object value, Span span, boolean present, boolean writable, String reason, Object node, List<Word> words, String quote, String wire) {
+public record SlotRead(Object value, Span span, boolean present, boolean writable, String reason, Object node, List<Word> words, String quote, String wire,
+        boolean writtenScalar, String style) {
 
     public static final SlotRead ABSENT = new SlotRead(null, null, false, true);
 
@@ -24,7 +28,7 @@ public record SlotRead(Object value, Span span, boolean present, boolean writabl
     }
 
     public SlotRead(Object value, Span span, boolean present, boolean writable, String reason) {
-        this(value, span, present, writable, reason, null, null, null, null);
+        this(value, span, present, writable, reason, null, null, null, null, false, null);
     }
 
     public static SlotRead readOnlyAbsent(String reason) {
@@ -32,26 +36,35 @@ public record SlotRead(Object value, Span span, boolean present, boolean writabl
     }
 
     public SlotRead withWritable(boolean value) {
-        return new SlotRead(this.value, span, present, value, reason, node, words, quote, wire);
+        return new SlotRead(this.value, span, present, value, reason, node, words, quote, wire, writtenScalar, style);
     }
 
     public SlotRead withReason(String value) {
-        return new SlotRead(this.value, span, present, writable, value, node, words, quote, wire);
+        return new SlotRead(this.value, span, present, writable, value, node, words, quote, wire, writtenScalar, style);
     }
 
     public SlotRead withNode(Object value) {
-        return new SlotRead(this.value, span, present, writable, reason, value, words, quote, wire);
+        return new SlotRead(this.value, span, present, writable, reason, value, words, quote, wire, writtenScalar, style);
     }
 
     public SlotRead withWords(List<Word> value) {
-        return new SlotRead(this.value, span, present, writable, reason, node, value, quote, wire);
+        return new SlotRead(this.value, span, present, writable, reason, node, value, quote, wire, writtenScalar, style);
     }
 
     public SlotRead withQuote(String value) {
-        return new SlotRead(this.value, span, present, writable, reason, node, words, value, wire);
+        return new SlotRead(this.value, span, present, writable, reason, node, words, value, wire, writtenScalar, style);
+    }
+
+    public SlotRead withWritten(boolean scalar, String styleName) {
+        return new SlotRead(this.value, span, present, writable, reason, node, words, quote, wire, scalar, styleName);
+    }
+
+    /** The value as its author wrote it (FBL 0.5 §4.1.5): a written scalar's text, else the value as text. */
+    public String written() {
+        return writtenScalar && wire != null ? wire : etalii.adp.fbl.plan.NewText.plain(value, null);
     }
 
     public SlotRead withWire(String value) {
-        return new SlotRead(this.value, span, present, writable, reason, node, words, quote, value);
+        return new SlotRead(this.value, span, present, writable, reason, node, words, quote, value, writtenScalar, style);
     }
 }

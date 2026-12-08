@@ -17,6 +17,7 @@ import etalii.adp.fbl.document.ReferenceBinding;
 import etalii.adp.fbl.document.RemoveSettings;
 import etalii.adp.fbl.document.Rule;
 import etalii.adp.fbl.document.Slot;
+import etalii.adp.fbl.family.lines.LinesFamily;
 import etalii.adp.fbl.rule.BodyReading;
 import etalii.adp.fbl.rule.InsertRequest;
 import etalii.adp.fbl.rule.ReadElement;
@@ -50,7 +51,8 @@ public final class EditPlanner {
                 case ModelChange.Save _ -> {
                 }
                 case ModelChange.Set set -> planSet(plan, set);
-                case ModelChange.Add add -> planAdd(plan, add);
+                case ModelChange.Add add -> planAdd(plan, add, null);
+                case ModelChange.AddAfter added -> planAddAfter(plan, added);
                 case ModelChange.Remove remove -> planRemove(plan, remove);
                 case ModelChange.Place _, ModelChange.Identify _ ->
                     throw new IllegalArgumentException("Placements and stored ids are edits of the registration, not of the body.");
@@ -253,7 +255,17 @@ public final class EditPlanner {
 
     // ---- add ----
 
-    private static void planAdd(Plan plan, ModelChange.Add add) {
+    /** An add put on a line of its own right after the entry it names. Only the lines family's statements can be, and an entry of any other family is refused. */
+    private static void planAddAfter(Plan plan, ModelChange.AddAfter added) {
+        ReadElement anchor = element(plan.reading(), added.after());
+        if (!(plan.reading().family() instanceof LinesFamily)) {
+            Plan.refuse("This file's binding cannot add a " + added.type() + " at that position.");
+        }
+        planAdd(plan, new ModelChange.Add(added.type(), null, added.attributes()), anchor);
+    }
+
+    /** @param after the entry the new one goes right after, or null */
+    private static void planAdd(Plan plan, ModelChange.Add add, ReadElement after) {
         BodyReading reading = plan.reading();
         List<Rule> rules = reading.binding().allRules().stream().filter(r -> r.type().equals(add.type())).toList();
         if (rules.isEmpty()) {
@@ -273,6 +285,15 @@ public final class EditPlanner {
                 continue;
             }
             values.put(name, attribute.getValue());
+        }
+        if (rule.insert().emit() == null) {
+            // An empty value for an attribute whose empty rule is refuse is refused (FBL 0.6 §5.3).
+            for (Map.Entry<String, Object> value : values.entrySet()) {
+                AttributeBinding refused = rule.attribute(value.getKey());
+                if (refused != null && !refused.flag() && "refuse".equals(refused.empty()) && NewText.isEmpty(value.getValue())) {
+                    Plan.refuse("The " + value.getKey() + " of a " + add.type() + " cannot be empty.");
+                }
+            }
         }
         String when = rule.insert().when();
         if (when != null && !reading.insertAllowed(when, values)) {
@@ -294,7 +315,7 @@ public final class EditPlanner {
                 && reading.elements().stream().anyMatch(e -> e.rule().id() != null && e.rule().id().from() != null && e.id().equals(id))) {
             Plan.refuse("Another element already has the id '" + id + "'.");
         }
-        reading.family().insert(plan, new InsertRequest(rule, add.id(), values, parent, source, target));
+        reading.family().insert(plan, new InsertRequest(rule, add.id(), values, parent, source, target, after));
         if (rule.snapshotUndo()) {
             plan.setSnapshot(true);
         }

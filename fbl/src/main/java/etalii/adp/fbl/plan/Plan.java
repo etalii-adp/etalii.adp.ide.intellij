@@ -65,8 +65,8 @@ public final class Plan {
      */
     public List<Splice> ordered() {
         List<Splice> ordered = new ArrayList<>(splices);
-        // The sort is stable, which keeps the splices at one offset in planning order.
-        ordered.sort(Comparator.comparingInt(Splice::start));
+        // The sort is stable, which keeps the splices at one offset in planning order, an insertion before a removal.
+        ordered.sort(Comparator.comparingInt(Splice::start).thenComparingInt(splice -> splice.start() == splice.end() ? 0 : 1));
         for (int i = 1; i < ordered.size(); i++) {
             if (ordered.get(i).start() < ordered.get(i - 1).end()) {
                 throw new IllegalStateException("Two splices of one edit overlap: " + ordered.get(i - 1) + " and " + ordered.get(i) + ".");
