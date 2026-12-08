@@ -13,9 +13,11 @@ import java.util.Map;
  *     order: a {@link String}, a {@link Long}, a {@link Double}, a {@link Boolean} or null, or {@link #NOT_A_SCALAR}
  *     for a member that is none of them, which loading refuses; null when the insert has no constant
  * @param refusals the sentences of the insert's refusals (FBL 0.10, 0.14)
+ * @param keysAfterFirst {@code newKeys: "after-first"} (FBL 0.24 §6.2): a key a set writes into an existing entry goes on the line
+ *     right after the entry's first key, rather than at its place in {@code keys}
  */
 public record InsertSettings(String place, String placeBefore, String container, CreateContainer create, List<String> keys, String emit, String skeleton,
-        String when, Map<String, Object> constant, Refusals refusals) {
+        String when, Map<String, Object> constant, Refusals refusals, boolean keysAfterFirst) {
 
     /** A constant's member whose value is an object or an array. */
     public static final Object NOT_A_SCALAR = new Object();
@@ -28,6 +30,6 @@ public record InsertSettings(String place, String placeBefore, String container,
 
     public InsertSettings(String place, String placeBefore, String container, CreateContainer create, List<String> keys, String emit, String skeleton,
             String when, Map<String, Object> constant) {
-        this(place, placeBefore, container, create, keys, emit, skeleton, when, constant, Refusals.NONE);
+        this(place, placeBefore, container, create, keys, emit, skeleton, when, constant, Refusals.NONE, false);
     }
 }

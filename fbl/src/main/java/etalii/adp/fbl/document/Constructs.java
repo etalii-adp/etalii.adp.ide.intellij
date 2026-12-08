@@ -55,10 +55,7 @@ public final class Constructs {
         add("requote", "0.15", "5.2");
         add("holds", "0.18", "5.2");
         add("document", "0.23", "17.2");
-        add("newKeys", "0.24", "6.2");
-        add("keepStyle", "0.25", "6.3");
         add("listing", "0.26", "10.2");
-        add("leadingComments", "0.28", "6.2");
     }
 
     private Constructs() {

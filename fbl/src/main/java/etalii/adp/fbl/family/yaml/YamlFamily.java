@@ -256,7 +256,8 @@ public final class YamlFamily extends TreeFamily {
             }
         }
         boolean multiline = value.indexOf('\n') >= 0 || value.indexOf('\r') >= 0;
-        ValueStyle oldStyle = old == null ? null : old.style();
+        // FBL 0.25: with text.keepStyle false a replaced value is written as a new value is.
+        ValueStyle oldStyle = old == null || !binding().text().keepStyle() ? null : old.style();
         if (oldStyle == ValueStyle.PLAIN && YamlScalars.isPlainSafe(value, timeTyped)) {
             return value;
         }
@@ -276,7 +277,8 @@ public final class YamlFamily extends TreeFamily {
         if ("double".equals(style)) {
             return YamlScalars.doubleQuoted(value);
         }
-        if ("literal".equals(style) && multiline) {
+        if ("literal".equals(style) && !value.isEmpty()) {
+            // FBL 0.27: a one-line string too, as the style is chosen before plain.
             return literal(value, keyIndent);
         }
         if ("plain".equals(style) && YamlScalars.isPlainSafe(value, timeTyped)) {
@@ -361,7 +363,10 @@ public final class YamlFamily extends TreeFamily {
             before = mapping.member(order.get(i));
         }
         List<TreeEntry> members = mapping.entries();
-        if (before != null) {
+        if (change.binding().child() == null && change.rule().insert() != null && change.rule().insert().keysAfterFirst()) {
+            // FBL 0.24, newKeys after-first: right after the entry's first key, whatever the key.
+            offset = lineEndAfter(members.get(0));
+        } else if (before != null) {
             offset = lineEndAfter(before);
         } else if (change.binding().create() != null && change.binding().create().atEnd()) {
             // FBL 0.4, section 5.2: with no key of the rule before it, the mapping's first key.
@@ -910,6 +915,10 @@ public final class YamlFamily extends TreeFamily {
         }
         Span span = entry.lineSpan() != null ? entry.lineSpan() : entry.own();
         RemoveSettings remove = element.rule().remove();
+        if (remove != null && remove.keepLeadingComments() && entry.lineSpan() != null) {
+            // FBL 0.28, leadingComments keep: the comments above stay, the entry goes from its own first line on.
+            span = new Span(text().lines().get(text().lineIndexAt(entry.own().start())).start(), entry.lineSpan().end());
+        }
         if (remove != null && remove.removeContainerWhenEmpty()) {
             // The container alone, or with remove-empty-levels every level of its selector that a key
             // names, counted from the container up to the first level a * or a capture names (FBL 0.4).

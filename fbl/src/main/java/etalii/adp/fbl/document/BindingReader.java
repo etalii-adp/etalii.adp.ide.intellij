@@ -145,7 +145,8 @@ public final class BindingReader {
                 indent,
                 "flush".equals(t.string("sequenceIndent")),
                 finalNewline == null || finalNewline.kind() != JsonValue.Kind.FALSE,
-                Objects.requireNonNullElse(t.string("quote"), "double"));
+                Objects.requireNonNullElse(t.string("quote"), "double"),
+                t.get("keepStyle") == null || t.get("keepStyle").kind() != JsonValue.Kind.FALSE);
     }
 
     /** An insert's constant (FBL 0.8 §6.2), its members in order, a member that is not a scalar as {@link InsertSettings#NOT_A_SCALAR}. */
@@ -205,14 +206,14 @@ public final class BindingReader {
                 }
             }
             insert = new InsertSettings(place, before, ins.string("container"), create, strings(ins, "keys"), ins.string("emit"), ins.string("skeleton"),
-                    ins.string("when"), constant(ins.get("constant")), refusals(ins));
+                    ins.string("when"), constant(ins.get("constant")), refusals(ins), "after-first".equals(ins.string("newKeys")));
         }
         RemoveSettings remove = null;
         JsonValue rem = json.get("remove");
         if (rem != null) {
             String container = rem.string("container");
             remove = new RemoveSettings(strings(rem, "cascade"), "remove-when-empty".equals(container) || "remove-empty-levels".equals(container),
-                    "remove-empty-levels".equals(container));
+                    "remove-empty-levels".equals(container), "keep".equals(rem.string("leadingComments")));
         }
         JsonValue source = json.get("source");
         JsonValue target = json.get("target");
