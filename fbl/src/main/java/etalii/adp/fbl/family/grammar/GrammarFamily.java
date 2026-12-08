@@ -25,6 +25,8 @@ import etalii.adp.fbl.document.FblBinding;
 import etalii.adp.fbl.document.GrammarBody;
 import etalii.adp.fbl.document.GrammarSlot;
 import etalii.adp.fbl.document.HeaderSettings;
+import etalii.adp.fbl.document.InsertSettings;
+import etalii.adp.fbl.document.RemoveSettings;
 import etalii.adp.fbl.document.Rule;
 import etalii.adp.fbl.document.Slot;
 import etalii.adp.fbl.document.SlotEscape;
@@ -63,6 +65,17 @@ public final class GrammarFamily extends FamilyReader {
     private final Set<GrammarNode> unclosed = new HashSet<>();
     private GrammarNode root;
     private int skipped;
+    // FBL 0.15 §4.9: the prefixes and bases the directives declare, each in force from the end of its directive.
+    private final List<Declaration> declarations = new ArrayList<>();
+    private final List<Base> bases = new ArrayList<>();
+    // FBL 0.15 §4.9: per ordinal of the body, the number of each node it numbers.
+    private final Map<String, Map<GrammarNode, Integer>> ordinals = new HashMap<>();
+
+    private record Declaration(int at, String name, String iri) {
+    }
+
+    private record Base(int at, String iri) {
+    }
 
     public GrammarFamily(BodyText text, FblBinding binding, FblOptions options) {
         super(text, binding, options);
@@ -130,6 +143,216 @@ public final class GrammarFamily extends FamilyReader {
             int end = Math.min(comment.end(), text().lines().get(text().lineIndexAt(comment.start())).contentEnd());
             report(FindingCodes.UNCLOSED_COMMENT, FindingSeverity.WARNING, "This comment is never closed, so it runs to the end of the file.",
                     new Span(comment.start(), end));
+        }
+        readDirectives();
+        readOrdinals();
+    }
+
+    /**
+     * The prefixes and bases the directives of {@code body.prefixes} declare, each in force from the end of its directive,
+     * and the first term under a prefix none is in force for, which makes the body unreadable (FBL 0.15 §4.9).
+     */
+    private void readDirectives() {
+        GrammarBody.Prefixes settings = binding().body().grammar().prefixes();
+        if (settings == null || root == null) {
+            return;
+        }
+        record Directive(GrammarNode node, Slot name, Slot iri) {
+        }
+        List<Directive> directives = new ArrayList<>();
+        List<Span> declaring = new ArrayList<>();
+        for (GrammarBody.Directive directive : settings.declarations()) {
+            for (GrammarNode node : match(root, directive.at(), false)) {
+                directives.add(new Directive(node, directive.name(), directive.iri()));
+                declaring.add(node.own());
+            }
+        }
+        for (GrammarBody.Directive directive : settings.bases()) {
+            for (GrammarNode node : match(root, directive.at(), false)) {
+                directives.add(new Directive(node, null, directive.iri()));
+            }
+        }
+        directives.sort(Comparator.comparingInt(directive -> directive.node().own().start()));
+        for (Directive directive : directives) {
+            String written = directiveValue(directive.node(), directive.iri());
+            String iri = resolved(settings, written == null ? "" : written, bases.isEmpty() ? null : bases.get(bases.size() - 1).iri());
+            String name = directive.name() == null ? null : directiveValue(directive.node(), directive.name());
+            if (name != null) {
+                declarations.add(new Declaration(directive.node().own().end(), name, iri));
+            } else {
+                bases.add(new Base(directive.node().own().end(), iri));
+            }
+        }
+        String prefixed = "^(?:" + settings.prefixed() + ")\\z";
+        Integer undeclaredAt = null;
+        String undeclared = null;
+        for (Entry entry : entries) {
+            GrammarNode node = (GrammarNode) entry;
+            if (node == root || !settings.terminals().contains(node.name())) {
+                continue;
+            }
+            RegexMatch matched = regex(prefixed, false).match(textOf(node));
+            RegexMatch.Group group = matched == null ? null : matched.group("prefix");
+            if (group == null || !group.success()) {
+                continue;
+            }
+            String prefix = group.value();
+            int start = node.own().start();
+            boolean declared = declarations.stream().anyMatch(declaration -> declaration.at() <= start && declaration.name().equals(prefix));
+            boolean inDirective = declaring.stream().anyMatch(own -> own.start() <= start && start < own.end());
+            if (!declared && !inDirective && (undeclaredAt == null || start < undeclaredAt)) {
+                undeclaredAt = start;
+                undeclared = prefix;
+            }
+        }
+        if (undeclaredAt != null) {
+            setUnreadable(new etalii.adp.fbl.rule.Unreadable(undeclaredAt, "The prefix '" + undeclared + ":' is not declared."));
+        }
+    }
+
+    /** A directive's name or IRI, as its slot reads it from the directive; null when it reads none. */
+    private String directiveValue(GrammarNode directive, Slot slot) {
+        if (slot == null || slot.node() == null) {
+            return null;
+        }
+        List<GrammarNode> found = match(directive, slot.node(), true);
+        if (found.isEmpty()) {
+            return null;
+        }
+        SlotRead read = readText(found.get(0), slot);
+        return read.present() && read.wire() != null ? read.wire() : null;
+    }
+
+    /** A term written whole: without what {@code absolute} leaves out, its numeric escapes read, resolved against {@code base}. */
+    private String resolved(GrammarBody.Prefixes settings, String written, String base) {
+        RegexMatch matched = regex("^(?:" + settings.absolute() + ")\\z", false).match(written);
+        RegexMatch.Group group = matched == null ? null : matched.group("value");
+        String inner = group != null && group.success() ? group.value() : written;
+        String value = NUMERIC_ESCAPES.read(inner);
+        if (base == null) {
+            return value;
+        }
+        if (value.isEmpty()) {
+            return base;
+        }
+        if (Iri.isAbsolute(value)) {
+            return value;
+        }
+        String resolved = Iri.resolve(base, value);
+        return resolved != null ? resolved : value;
+    }
+
+    private static final SlotEscape NUMERIC_ESCAPES = new SlotEscape('\\', '\\', null, null, Map.of('u', 4, 'U', 8), null);
+
+    /**
+     * A term, as a slot with {@code expand} reads it (FBL 0.15 §4.9): a keyword's IRI, the IRI of a prefixed name under the
+     * last declaration in force where it stands, or the IRI written whole, against the base in force there.
+     */
+    private String expanded(GrammarNode target, GrammarSlot.Expand expand) {
+        String text = textOf(target);
+        String keyword = expand.keywords().get(text);
+        if (keyword != null) {
+            return keyword;
+        }
+        GrammarBody.Prefixes settings = binding().body().grammar().prefixes();
+        if (settings == null) {
+            return text;
+        }
+        int start = target.own().start();
+        RegexMatch matched = regex("^(?:" + settings.prefixed() + ")\\z", false).match(text);
+        if (matched != null) {
+            RegexMatch.Group prefix = matched.group("prefix");
+            RegexMatch.Group local = matched.group("local");
+            String p = prefix.success() ? prefix.value() : "";
+            String l = local.success() ? local.value() : "";
+            for (int i = declarations.size() - 1; i >= 0; i--) {
+                Declaration declaration = declarations.get(i);
+                if (declaration.at() <= start && declaration.name().equals(p)) {
+                    StringBuilder read = new StringBuilder(declaration.iri());
+                    for (int c = 0; c < l.length(); c++) {
+                        char ch = l.charAt(c);
+                        if (ch == '\\' && c + 1 < l.length()) {
+                            ch = l.charAt(++c);
+                        }
+                        read.append(ch);
+                    }
+                    return read.toString();
+                }
+            }
+            return text;
+        }
+        String base = null;
+        for (int i = bases.size() - 1; i >= 0; i--) {
+            if (bases.get(i).at() <= start) {
+                base = bases.get(i).iri();
+                break;
+            }
+        }
+        return resolved(settings, text, base);
+    }
+
+    /**
+     * A term as a set or an add writes it (FBL 0.15 §6.3): its keyword, else under the longest declared prefix that leaves a
+     * local name {@code local} admits, a later declaration winning a tie, else written whole.
+     */
+    private String compressed(String iri, GrammarSlot.Expand expand) {
+        for (Map.Entry<String, String> keyword : expand.keywords().entrySet()) {
+            if (keyword.getValue().equals(iri)) {
+                return keyword.getKey();
+            }
+        }
+        String whole = "<" + iri + ">";
+        GrammarBody.Prefixes settings = binding().body().grammar().prefixes();
+        if (settings == null) {
+            return whole;
+        }
+        Declaration best = null;
+        for (Declaration declaration : declarations) {
+            if (iri.startsWith(declaration.iri()) && iri.length() != declaration.iri().length() && (best == null || declaration.iri().length() >= best.iri().length())) {
+                best = declaration;
+            }
+        }
+        if (best == null) {
+            return whole;
+        }
+        String local = iri.substring(best.iri().length());
+        return regex("^(?:" + settings.local() + ")\\z", false).isMatch(local) ? best.name() + ":" + local : whole;
+    }
+
+    /**
+     * The numberings of {@code body.ordinals} (FBL 0.15 §4.9): the nodes each selects numbered from 0, in document order with
+     * a node before the nodes it holds, and a node of the terminal {@code same} taking the number of an earlier one with its text.
+     */
+    private void readOrdinals() {
+        if (root == null) {
+            return;
+        }
+        for (Map.Entry<String, GrammarBody.Ordinal> numbering : binding().body().grammar().ordinals().entrySet()) {
+            Set<GrammarNode> found = new LinkedHashSet<>();
+            for (String at : numbering.getValue().at()) {
+                found.addAll(match(root, at, false));
+            }
+            List<GrammarNode> nodes = new ArrayList<>(found);
+            nodes.sort(Comparator.comparingInt((GrammarNode node) -> node.own().start()).thenComparing(node -> -node.own().end()).thenComparingInt(GrammarFamily::depth));
+            Map<GrammarNode, Integer> numbers = new HashMap<>();
+            Map<String, Integer> seen = new HashMap<>();
+            int next = 0;
+            String same = numbering.getValue().same();
+            for (GrammarNode node : nodes) {
+                int number;
+                if (same != null && same.equals(node.name())) {
+                    Integer earlier = seen.get(textOf(node));
+                    if (earlier == null) {
+                        earlier = next++;
+                        seen.put(textOf(node), earlier);
+                    }
+                    number = earlier;
+                } else {
+                    number = next++;
+                }
+                numbers.put(node, number);
+            }
+            ordinals.put(numbering.getKey(), numbers);
         }
     }
 
@@ -375,6 +598,25 @@ public final class GrammarFamily extends FamilyReader {
         return nodes.isEmpty() ? SlotRead.ABSENT : readNode(nodes.get(0), slot);
     }
 
+    /** A node's value as its slot reads it: its number, its name, the IRI its term stands for (FBL 0.15 §4.9), or its text. */
+    private SlotRead readNode(GrammarNode node, Slot slot) {
+        GrammarSlot g = g(slot);
+        if (g != null && g.ordinal() != null) {
+            // A node's number or its name is no text of the body, and is not written (FBL 0.15 §4.9).
+            Integer number = ordinals.getOrDefault(g.ordinal(), Map.of()).get(node);
+            return number == null ? SlotRead.ABSENT
+                    : new SlotRead(number.toString(), node.own(), true, false, "A number the reading gives a node is not written in the file.").withNode(node);
+        }
+        if (g != null && g.name()) {
+            return new SlotRead(node.name(), node.own(), true, false, "A node's name is not written in the file.").withNode(node);
+        }
+        if (g != null && g.expand() != null) {
+            String value = expanded(node, g.expand());
+            return new SlotRead(value, node.own(), true, true).withNode(node).withWire(value);
+        }
+        return readText(node, slot);
+    }
+
     /**
      * A {@code {node}} slot of a {@code many} attribute (FBL 0.11 §5.2): every node its selector reaches, in document order,
      * each one item, or, with {@code split}, each holding the items its value is cut into (FBL 0.13 §4.9).
@@ -514,7 +756,7 @@ public final class GrammarFamily extends FamilyReader {
     }
 
     /** A node's value: its text, or the group {@code value} of the slot's {@code match}, its escapes resolved by the slot's {@code escape} (FBL 0.11 §5.2), the text as written its wire. */
-    private SlotRead readNode(GrammarNode node, Slot slot) {
+    private SlotRead readText(GrammarNode node, Slot slot) {
         String text = textOf(node);
         SlotEscape escape = escapeOf(slot);
         GrammarSlot g = g(slot);
@@ -566,6 +808,11 @@ public final class GrammarFamily extends FamilyReader {
         }
         if (value instanceof List<?> list) {
             return list.stream().map(item -> escaped(binding, NewText.plain(item, binding))).collect(Collectors.joining(separator(binding)));
+        }
+        GrammarSlot g = g(binding);
+        if (g != null && g.expand() != null) {
+            // A term is written by its expand (FBL 0.15 §6.3).
+            return compressed(NewText.plain(value, binding), g.expand());
         }
         String wire = binding == null ? null : NewText.wire(binding, value, read.wire());
         return wire != null ? wire : escaped(binding, NewText.plain(value, binding));
@@ -1141,6 +1388,11 @@ public final class GrammarFamily extends FamilyReader {
         }
         if (!(node instanceof GrammarValues.Items)) {
             SlotRead read = after.read(candidate, change.binding());
+            GrammarSlot g = g(change.binding());
+            if (g != null && g.expand() != null) {
+                // A term reads back as the IRI it stands for there (FBL 0.15 §6.3).
+                return read.present() && NewText.plain(change.value(), change.binding()).equals(read.value());
+            }
             return read.present() && format(change.read(), change.binding(), change.value()).equals(read.wire());
         }
         List<String> items = new ArrayList<>();
@@ -1178,8 +1430,14 @@ public final class GrammarFamily extends FamilyReader {
             Plan.refuse("The binding gives no form to write a new " + rule.type() + " in.");
             return;
         }
+        InsertSettings.Continues continues = rule.insert().continues();
+        GrammarNode statement = continues == null ? null : continuedStatement(continues, request);
+        if (statement != null) {
+            continueStatement(plan, request, continues, statement);
+            return;
+        }
         String emit = rule.insert().emit();
-        String text = NewText.render(emit, name -> placeholder(request, name));
+        String text = NewText.render(emit, name -> placeholder(request, name, emit));
         if ("last-child".equals(rule.insert().place())) {
             insertChild(plan, request, text);
             return;
@@ -1201,6 +1459,94 @@ public final class GrammarFamily extends FamilyReader {
     }
 
     private record Placed(int offset, String text) {
+    }
+
+    /**
+     * The last statement of {@code continues.at}, in document order, whose slots of {@code same} read what the add gives
+     * their attributes (FBL 0.16 §6.3); null when there is none, or the add gives one of them no value.
+     */
+    private GrammarNode continuedStatement(InsertSettings.Continues continues, InsertRequest request) {
+        if (root == null) {
+            return null;
+        }
+        Map<Slot, String> wanted = new java.util.LinkedHashMap<>();
+        for (Map.Entry<String, Slot> same : continues.same().entrySet()) {
+            Object value = request.values().get(same.getKey());
+            if (value == null) {
+                return null;
+            }
+            AttributeBinding binding = request.rule().attribute(same.getKey());
+            String wire = binding == null ? null : NewText.wire(binding, value, null);
+            wanted.put(same.getValue(), wire != null ? wire : NewText.plain(value, binding));
+        }
+        GrammarNode found = null;
+        for (GrammarNode statement : match(root, continues.at(), false)) {
+            Candidate candidate = new Candidate(null, null, statement, Map.of());
+            boolean holds = true;
+            for (Map.Entry<Slot, String> same : wanted.entrySet()) {
+                SlotRead read = read(candidate, same.getKey());
+                if (!read.present() || !same.getValue().equals(read.value())) {
+                    holds = false;
+                    break;
+                }
+            }
+            if (holds && (found == null || statement.own().end() >= found.own().end())) {
+                found = statement;
+            }
+        }
+        return found;
+    }
+
+    /**
+     * A new part of {@code statement} (FBL 0.16 §6.3): the statement's last token replaced by {@code continues.separator},
+     * and {@code continues.emit} on a line of its own after that token's line, indented as the statement's second line, or,
+     * on one line, as its first and {@code text.indent} spaces; read again before it is planned.
+     */
+    private void continueStatement(Plan plan, InsertRequest request, InsertSettings.Continues continues, GrammarNode statement) {
+        Rule rule = request.rule();
+        String emit = continues.emit();
+        String text = NewText.render(emit, name -> placeholder(request, name, emit));
+        Span last = null;
+        for (Span token : tokens) {
+            if (token.end() == statement.own().end()) {
+                last = token;
+            }
+        }
+        if (last == null) {
+            Plan.refuse("The new " + rule.type() + " would not read back from the text.");
+            return;
+        }
+        int firstLine = text().lineIndexAt(statement.own().start());
+        int lastLine = text().lineIndexAt(last.start());
+        String indent = lastLine > firstLine ? leadingWhitespace(firstLine + 1) : leadingWhitespace(firstLine) + indentation(step());
+        TextLine line = text().lines().get(lastLine);
+        String newline = newlineAt(line.end());
+        String written = indented(text, indent, newline);
+        String inserted = line.end() == text().length() && !endsWithLineEnding() ? newline + indent + written : indent + written + newline;
+        List<Splice> splices = List.of(new Splice(SpliceOperation.REPLACE_SEPARATOR, last.start(), last.end(), continues.separator()),
+                new Splice(SpliceOperation.INSERT_ENTRY, line.end(), line.end(), inserted));
+        int start = line.end() + Utf8.length(continues.separator()) - (last.end() - last.start());
+        int count = candidates(rule).size();
+        GrammarFamily after = readAgain(splices);
+        if (after == null || !holdsTheNewEntry(after, request, emit, count, new Span(start, start + Utf8.length(inserted)))) {
+            Plan.refuse("The new " + rule.type() + " would not read back from the text.");
+            return;
+        }
+        for (Splice splice : splices) {
+            plan.add(splice.operation(), splice.start(), splice.end(), splice.text());
+        }
+    }
+
+    /** The white space a line starts with. */
+    private String leadingWhitespace(int line) {
+        TextLine at = text().lines().get(line);
+        int start = Math.max(at.start(), text().bomLength());
+        int end = start;
+        byte[] bytes = text().bytes();
+        while (end < at.contentEnd() && (bytes[end] == ' ' || bytes[end] == '\t')) {
+            end++;
+        }
+        return text().text(start, end);
     }
 
     /**
@@ -1309,7 +1655,151 @@ public final class GrammarFamily extends FamilyReader {
     /** A removed entry: a {@code remove-entry} of its line span, its leading comments included, or of its own span when it does not start and end its lines. */
     @Override
     public void remove(Plan plan, ReadElement element, Set<ReadElement> removed) {
-        plan.add(SpliceOperation.REMOVE_ENTRY, element.entry().removalSpan(), "");
+        RemoveSettings settings = element.rule().remove();
+        if (settings == null || settings.parts().isEmpty()) {
+            plan.add(SpliceOperation.REMOVE_ENTRY, element.entry().removalSpan(), "");
+            return;
+        }
+        GrammarNode entry = (GrammarNode) element.entry();
+        Span span = null;
+        for (RemoveSettings.Part part : settings.parts()) {
+            GrammarNode item = reach(entry, part.item());
+            if (item == null || !(item.parent() instanceof GrammarNode list)) {
+                continue;
+            }
+            boolean shared = list.nodes().stream().anyMatch(other -> other != item && java.util.Objects.equals(other.name(), item.name()));
+            if (shared) {
+                span = partRemoval(item.own(), part.separator());
+                break;
+            }
+        }
+        if (span == null) {
+            GrammarNode whole = settings.whole() == null ? null : reach(entry, settings.whole());
+            span = wholeRemoval((whole != null ? whole : entry).own());
+        }
+        if (readAgain(List.of(new Splice(SpliceOperation.REMOVE_ENTRY, span.start(), span.end(), ""))) == null) {
+            Plan.refuse("The " + element.rule().type() + " would not read back from the text.");
+            return;
+        }
+        plan.add(SpliceOperation.REMOVE_ENTRY, span, "");
+    }
+
+    /** The first node, in document order, the relative selector {@code selector} reaches from {@code entry}; null when none. */
+    private GrammarNode reach(GrammarNode entry, String selector) {
+        List<GrammarNode> found = match(entry, selector, true);
+        return found.isEmpty() ? null : found.get(0);
+    }
+
+    /**
+     * What a part of a list takes with it (FBL 0.16 §6.3): one separator, the white space that binds it, and the lines
+     * nothing but white space would be left of.
+     */
+    private Span partRemoval(Span part, String separator) {
+        byte[] bytes = text().bytes();
+        Span before = null;
+        for (Span token : tokens) {
+            if (token.end() <= part.start()) {
+                before = token;
+            }
+        }
+        int start = part.start();
+        int end = part.end();
+        if (before != null && text().text(before).equals(separator) && text().text(before.end(), part.start()).isBlank()) {
+            start = before.start();
+        } else {
+            int at = part.end();
+            while (at < text().length() && (bytes[at] == ' ' || bytes[at] == '\t')) {
+                at++;
+            }
+            int length = Utf8.length(separator);
+            if (at + length <= text().length() && text().text(at, at + length).equals(separator)) {
+                int past = at + length;
+                while (past < text().length() && (bytes[past] == ' ' || bytes[past] == '\t')) {
+                    past++;
+                }
+                end = past;
+            }
+        }
+        int first = text().lineIndexAt(start);
+        int last = text().lineIndexAt(Math.max(start, end - 1));
+        String prefix = text().text(text().lines().get(first).start(), start);
+        String suffix = end <= text().lines().get(last).contentEnd() ? text().text(end, text().lines().get(last).contentEnd()) : "";
+        if (!prefix.isBlank() && endsWithWhitespace(prefix) && !suffix.isEmpty() && Character.isWhitespace(suffix.charAt(0))) {
+            start -= Utf8.length(prefix) - Utf8.length(prefix.stripTrailing());
+        }
+        if (prefix.isBlank() && suffix.isBlank()) {
+            return linesRemoval(first, last);
+        }
+        return new Span(start, end);
+    }
+
+    private static boolean endsWithWhitespace(String text) {
+        return !text.isEmpty() && Character.isWhitespace(text.charAt(text.length() - 1));
+    }
+
+    /**
+     * A statement that goes whole (FBL 0.16 §6.3): the lines it stands on, with the comment that follows it there and no
+     * comment above it, or its own span when something else stands on those lines.
+     */
+    private Span wholeRemoval(Span own) {
+        if (!onlyTriviaBefore(own.start())) {
+            return own;
+        }
+        Integer last = lastTriviaLine(own.end());
+        return last == null ? own : linesRemoval(text().lineIndexAt(own.start()), last);
+    }
+
+    /** Whole lines with their endings: a last line without one takes the ending before it, so that the body still ends without one. */
+    private Span linesRemoval(int first, int last) {
+        int end = text().lines().get(last).end();
+        boolean unterminated = end == text().length() && !endsWithLineEnding();
+        if (unterminated && first > 0) {
+            return new Span(text().lines().get(first - 1).contentEnd(), end);
+        }
+        return new Span(text().lines().get(first).start(), end);
+    }
+
+    /** Whether only white space and comments stand before {@code offset} on its line. */
+    private boolean onlyTriviaBefore(int offset) {
+        TextLine line = text().lines().get(text().lineIndexAt(offset));
+        byte[] bytes = text().bytes();
+        int i = Math.max(line.start(), text().bomLength());
+        while (i < offset) {
+            Integer end = commentEnds.get(i);
+            if (end != null) {
+                i = end;
+                continue;
+            }
+            if (bytes[i] != ' ' && bytes[i] != '\t') {
+                return false;
+            }
+            i++;
+        }
+        return true;
+    }
+
+    /** The index of the line that ends the trivia at {@code offset}, a comment that runs over lines included; null when something else follows on the line. */
+    private Integer lastTriviaLine(int offset) {
+        byte[] bytes = text().bytes();
+        int i = offset;
+        while (true) {
+            TextLine line = text().lines().get(text().lineIndexAt(i));
+            if (i >= line.contentEnd()) {
+                return text().lineIndexAt(i);
+            }
+            Integer end = commentEnds.get(i);
+            if (end != null) {
+                i = end;
+                if (i >= text().length()) {
+                    return text().lineIndexAt(Math.max(i - 1, 0));
+                }
+                continue;
+            }
+            if (bytes[i] != ' ' && bytes[i] != '\t') {
+                return null;
+            }
+            i++;
+        }
     }
 
     private GrammarNode container(Rule rule) {
@@ -1324,14 +1814,28 @@ public final class GrammarFamily extends FamilyReader {
         return found.get(0);
     }
 
-    private String placeholder(InsertRequest request, String name) {
+    /**
+     * A value as an {@code emit} writes it at {@code {name}}: as its slot writes it, between two of the slot's {@code requote}
+     * unless the emit already stands it between two of them (FBL 0.15 §6.3).
+     */
+    private String placeholder(InsertRequest request, String name, String emit) {
         return switch (name) {
             case "id" -> request.id();
             case "source" -> request.sourceKey();
             case "target" -> request.targetKey();
             default -> {
                 Object value = request.values().get(name);
-                yield value == null ? null : format(SlotRead.ABSENT, request.rule().attribute(name), value);
+                if (value == null) {
+                    yield null;
+                }
+                AttributeBinding binding = request.rule().attribute(name);
+                String text = format(SlotRead.ABSENT, binding, value);
+                SlotEscape escape = escapeOf(binding);
+                if (escape != null && escape.requote() != null && !(value instanceof List<?>)) {
+                    String quote = String.valueOf(escape.requote());
+                    yield emit.contains(quote + "{" + name + "}" + quote) ? text : quote + text + quote;
+                }
+                yield text;
             }
         };
     }
@@ -1412,8 +1916,26 @@ public final class GrammarFamily extends FamilyReader {
     private Placed atEndOfBody(String text) {
         int end = text().length();
         String newline = newlineAt(end);
+        if (text.startsWith("\n") && lastLineIsBlank()) {
+            // FBL 0.16 §6.3: an emit's opening line feed is a blank line, left out where it would be a second.
+            text = text.substring(1);
+        }
         String line = indented(text, "", newline);
         return end == text().bomLength() || endsWithLineEnding() ? new Placed(end, line + newline) : new Placed(end, newline + line);
+    }
+
+    /** Whether the body is empty, or ends a line that holds nothing but white space. */
+    private boolean lastLineIsBlank() {
+        int end = text().length();
+        if (end == text().bomLength()) {
+            return true;
+        }
+        if (!endsWithLineEnding()) {
+            return false;
+        }
+        String body = text().text(text().bomLength(), end - 1);
+        int lineStart = body.lastIndexOf('\n') + 1;
+        return body.substring(lineStart).isBlank();
     }
 
     private boolean endsWithLineEnding() {
@@ -1468,7 +1990,10 @@ public final class GrammarFamily extends FamilyReader {
                 if (binding == null || binding.node() == null) {
                     continue;
                 }
-                if (!after.format(SlotRead.ABSENT, binding, pair.getValue()).equals(after.read(candidate, binding).wire())) {
+                SlotRead read = after.read(candidate, binding);
+                boolean expands = binding.grammar() != null && binding.grammar().expand() != null;
+                if (expands ? !NewText.plain(pair.getValue(), binding).equals(read.value())
+                        : !after.format(SlotRead.ABSENT, binding, pair.getValue()).equals(read.wire())) {
                     all = false;
                     break;
                 }

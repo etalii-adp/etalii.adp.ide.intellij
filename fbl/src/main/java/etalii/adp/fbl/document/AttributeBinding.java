@@ -87,7 +87,8 @@ public final class AttributeBinding extends Slot {
         GrammarSlot own = grammar();
         GrammarSlot by = further.grammar();
         GrammarSlot grammar = new GrammarSlot(further.node(), by == null ? null : by.match(), by == null ? null : by.escape(), own == null ? null : own.holds(),
-                by == null ? null : by.split(), own == null ? null : own.separator(), by == null ? null : by.items(), null, null);
+                by == null ? null : by.split(), own == null ? null : own.separator(), by == null ? null : by.items(), null, null, by != null && by.name(),
+                by == null ? null : by.ordinal(), by == null ? null : by.expand());
         Slot slot = new Slot(further.key(), further.xmlAttribute(), further.text(), further.child(), further.group(), further.parent(), further.capture(),
                 further.value(), further.word(), further.flag(), further.continuation(), grammar);
         return new AttributeBinding(slot, empty, absent, defaultValue, decimals, keepTimePrecision, style, reference, map, null, htmlParagraphs, create, readOnly,

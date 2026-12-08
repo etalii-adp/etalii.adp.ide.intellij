@@ -15,9 +15,10 @@ import java.util.Map;
  * @param refusals the sentences of the insert's refusals (FBL 0.10, 0.14)
  * @param keysAfterFirst {@code newKeys: "after-first"} (FBL 0.24 §6.2): a key a set writes into an existing entry goes on the line
  *     right after the entry's first key, rather than at its place in {@code keys}
+ * @param continues {@code continues} (FBL 0.16 §6.2): the statement a new entry continues rather than standing on its own; or null
  */
 public record InsertSettings(String place, String placeBefore, String container, CreateContainer create, List<String> keys, String emit, String skeleton,
-        String when, Map<String, Object> constant, Refusals refusals, boolean keysAfterFirst) {
+        String when, Map<String, Object> constant, Refusals refusals, boolean keysAfterFirst, Continues continues) {
 
     /** A constant's member whose value is an object or an array. */
     public static final Object NOT_A_SCALAR = new Object();
@@ -29,7 +30,24 @@ public record InsertSettings(String place, String placeBefore, String container,
     }
 
     public InsertSettings(String place, String placeBefore, String container, CreateContainer create, List<String> keys, String emit, String skeleton,
+            String when, Map<String, Object> constant, Refusals refusals, boolean keysAfterFirst) {
+        this(place, placeBefore, container, create, keys, emit, skeleton, when, constant, refusals, keysAfterFirst, null);
+    }
+
+    /**
+     * An insert's {@code continues} (FBL 0.16 §6.2): the statements a new entry may continue, the slots, relative to one,
+     * whose values must be the ones the add gives their attributes, the text that ends the statement's last part and is
+     * replaced by {@code separator}, and the text of the new part.
+     */
+    public record Continues(String at, Map<String, Slot> same, String separator, String emit) {
+
+        public Continues {
+            same = same == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(same));
+        }
+    }
+
+    public InsertSettings(String place, String placeBefore, String container, CreateContainer create, List<String> keys, String emit, String skeleton,
             String when, Map<String, Object> constant) {
-        this(place, placeBefore, container, create, keys, emit, skeleton, when, constant, Refusals.NONE, false);
+        this(place, placeBefore, container, create, keys, emit, skeleton, when, constant, Refusals.NONE, false, null);
     }
 }

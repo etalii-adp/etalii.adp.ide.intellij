@@ -45,11 +45,10 @@ public final class BindingReader {
             problems.add(new Problem(pointer + "/reader", ProblemSeverity.ERROR, "The reader is \"declared\" or a plugin."));
         }
 
-        // FBL 0.17 §15.1: what this library does not read of the grammar family is named, and the text it governs kept.
+        // FBL 0.15 and 0.16 §14.1: the refusals that need no reading of the constructs they concern.
         boolean grammar = body.isObject() && Family.GRAMMAR.fblName().equals(body.string("family"));
-        String unread = grammar ? UnreadConstructs.inBody(body, pointer + "/body", problems) : null;
         if (grammar) {
-            UnreadConstructs.refusals(json, body, pointer, problems);
+            GrammarRefusals.check(json, body, pointer, problems);
         }
         JsonValue header = json.get("header");
         JsonValue template = json.get("template");
@@ -62,7 +61,7 @@ public final class BindingReader {
             blocks.add(new BlockRule(orEmpty(block.string("name")), orEmpty(block.string("line")), optionalStrings(block, "within"),
                     block.isTrue("caseInsensitive"), view != null && view.isString() ? view.text() : null, block.string("at"),
                     view != null && view.isObject() ? readSlot(view, at + "/view", problems) : null,
-                    insert != null && insert.isObject() ? readInsert(insert) : null, optionalStrings(block, "origins")));
+                    insert != null && insert.isObject() ? readInsert(insert, at + "/insert", problems) : null, optionalStrings(block, "origins")));
         }
         List<Rule> elements = new ArrayList<>();
         List<Rule> relations = new ArrayList<>();
@@ -80,7 +79,7 @@ public final class BindingReader {
                 readClaims(claims),
                 readBody(body, pointer + "/body", problems),
                 plugin,
-                unread != null ? unread : readOnly(json),
+                readOnly(json),
                 readText(json),
                 header == null ? null : new HeaderSettings(header.string("key"), header.get("value"), header.string("line"), header.isTrue("required")),
                 json.string("comment"),
@@ -207,7 +206,58 @@ public final class BindingReader {
                 problems.add(new Problem(pointer + "/recover/unit", ProblemSeverity.ERROR, "A body's recover names its unit (FBL 0.9 4.9)."));
             }
         }
-        return new GrammarBody(text, file, json.string("start"), recover);
+        String order = json.string("order");
+        if (json.get("order") != null && !"closed".equals(order) && !"document".equals(order)) {
+            problems.add(new Problem(pointer + "/order", ProblemSeverity.ERROR, "A body's order is \"document\" or \"closed\" (FBL 0.15 4.9)."));
+        }
+        return new GrammarBody(text, file, json.string("start"), recover, order, readPrefixes(json, pointer, problems), readOrdinals(json, pointer, problems));
+    }
+
+    /** {@code body.prefixes} (FBL 0.15 §4.9); null without. */
+    private static GrammarBody.Prefixes readPrefixes(JsonValue json, String pointer, List<Problem> problems) {
+        JsonValue prefixes = object(json, "prefixes", pointer, "A body's prefixes", problems);
+        if (prefixes == null) {
+            return null;
+        }
+        String at = pointer + "/prefixes";
+        return new GrammarBody.Prefixes(readDirectives(prefixes, "declarations", true, at, problems), readDirectives(prefixes, "bases", false, at, problems),
+                orEmpty(prefixes.string("absolute")), orEmpty(prefixes.string("prefixed")), orEmpty(prefixes.string("local")), strings(prefixes, "terminals"));
+    }
+
+    private static List<GrammarBody.Directive> readDirectives(JsonValue prefixes, String name, boolean named, String pointer, List<Problem> problems) {
+        List<GrammarBody.Directive> directives = new ArrayList<>();
+        int index = 0;
+        for (JsonValue directive : array(prefixes, name)) {
+            String at = pointer + "/" + name + "/" + index++;
+            JsonValue iri = directive.get("iri");
+            JsonValue prefix = directive.get("name");
+            if (!directive.isObject() || directive.string("at") == null || iri == null || !iri.isObject() || (named && (prefix == null || !prefix.isObject()))) {
+                problems.add(new Problem(at, ProblemSeverity.ERROR, "A directive of prefixes names its 'at' and the slots of its " + (named ? "name and its " : "") + "iri (FBL 0.15 4.9)."));
+                continue;
+            }
+            directives.add(new GrammarBody.Directive(directive.string("at"), prefix != null && prefix.isObject() ? readSlot(prefix, at + "/name", problems) : null,
+                    readSlot(iri, at + "/iri", problems)));
+        }
+        return directives;
+    }
+
+    /** {@code body.ordinals} (FBL 0.15 §4.9), by name; null without. */
+    private static Map<String, GrammarBody.Ordinal> readOrdinals(JsonValue json, String pointer, List<Problem> problems) {
+        JsonValue ordinals = object(json, "ordinals", pointer, "A body's ordinals", problems);
+        if (ordinals == null) {
+            return null;
+        }
+        Map<String, GrammarBody.Ordinal> read = new LinkedHashMap<>();
+        for (JsonMember ordinal : ordinals.members()) {
+            if (!ordinal.value().isObject()) {
+                problems.add(new Problem(pointer + "/ordinals/" + FblDocumentLoader.escape(ordinal.name()), ProblemSeverity.ERROR, "An ordinal is an object with its 'at' (FBL 0.15 4.9)."));
+                continue;
+            }
+            JsonValue at = ordinal.value().get("at");
+            List<String> selectors = at != null && at.isString() ? List.of(at.text()) : strings(ordinal.value(), "at");
+            read.put(ordinal.name(), new GrammarBody.Ordinal(selectors, ordinal.value().string("same")));
+        }
+        return read;
     }
 
     /** The member {@code name} of {@code json} when it is an object; null when absent, and a problem when it is not an object. */
@@ -260,7 +310,6 @@ public final class BindingReader {
 
     private static Rule readRule(JsonValue json, boolean relation, boolean grammar, String pointer, List<Problem> problems) {
         String type = orEmpty(json.string("type"));
-        String unread = grammar ? UnreadConstructs.inRule(json, type, pointer, problems) : null;
         IdBinding id = null;
         JsonValue idJson = json.get("id");
         if (idJson != null) {
@@ -282,13 +331,23 @@ public final class BindingReader {
             }
         }
         JsonValue ins = json.get("insert");
-        InsertSettings insert = ins != null ? readInsert(ins) : null;
+        InsertSettings insert = ins != null ? readInsert(ins, pointer + "/insert", problems) : null;
         RemoveSettings remove = null;
         JsonValue rem = json.get("remove");
         if (rem != null) {
             String container = rem.string("container");
+            List<RemoveSettings.Part> parts = new ArrayList<>();
+            int index = 0;
+            for (JsonValue part : array(rem, "parts")) {
+                String at = pointer + "/remove/parts/" + index++;
+                if (!part.isObject() || part.string("item") == null || part.string("separator") == null) {
+                    problems.add(new Problem(at, ProblemSeverity.ERROR, "A part of a remove names its item and its separator (FBL 0.16 6.2)."));
+                    continue;
+                }
+                parts.add(new RemoveSettings.Part(part.string("item"), part.string("separator")));
+            }
             remove = new RemoveSettings(strings(rem, "cascade"), "remove-when-empty".equals(container) || "remove-empty-levels".equals(container),
-                    "remove-empty-levels".equals(container), "keep".equals(rem.string("leadingComments")));
+                    "remove-empty-levels".equals(container), "keep".equals(rem.string("leadingComments")), parts, rem.string("whole"));
         }
         JsonValue source = json.get("source");
         JsonValue target = json.get("target");
@@ -323,15 +382,15 @@ public final class BindingReader {
                 insert,
                 remove,
                 "snapshot".equals(json.string("undo")),
-                unread != null ? unread : readOnly(json),
+                readOnly(json),
                 optionalStrings(json, "origins"),
                 opensWith,
                 json.isTrue("selectedView"),
-                unread);
+                null);
     }
 
     /** A rule's or a block's {@code insert} (FBL §6.2). */
-    private static InsertSettings readInsert(JsonValue ins) {
+    private static InsertSettings readInsert(JsonValue ins, String pointer, List<Problem> problems) {
         String place;
         String before = null;
         JsonValue pl = ins.get("place");
@@ -353,14 +412,56 @@ public final class BindingReader {
             }
         }
         return new InsertSettings(place, before, ins.string("container"), create, strings(ins, "keys"), ins.string("emit"), ins.string("skeleton"),
-                ins.string("when"), constant(ins.get("constant")), refusals(ins), "after-first".equals(ins.string("newKeys")));
+                ins.string("when"), constant(ins.get("constant")), refusals(ins), "after-first".equals(ins.string("newKeys")), readContinues(ins, pointer, problems));
+    }
+
+    /** An insert's {@code continues} (FBL 0.16 §6.2); null without. */
+    private static InsertSettings.Continues readContinues(JsonValue ins, String pointer, List<Problem> problems) {
+        JsonValue continues = object(ins, "continues", pointer, "An insert's continues", problems);
+        if (continues == null) {
+            return null;
+        }
+        String at = pointer + "/continues";
+        Map<String, Slot> same = new LinkedHashMap<>();
+        JsonValue s = object(continues, "same", at, "A continues' same", problems);
+        if (s != null) {
+            for (JsonMember key : s.members()) {
+                if (key.value().isObject()) {
+                    same.put(key.name(), readSlot(key.value(), at + "/same/" + FblDocumentLoader.escape(key.name()), problems));
+                } else {
+                    problems.add(new Problem(at + "/same/" + FblDocumentLoader.escape(key.name()), ProblemSeverity.ERROR, "A slot of continues' same is an object."));
+                }
+            }
+        }
+        if (continues.string("at") == null || continues.string("separator") == null || continues.string("emit") == null) {
+            problems.add(new Problem(at, ProblemSeverity.ERROR, "An insert's continues names its at, its separator and its emit (FBL 0.16 6.2)."));
+            return null;
+        }
+        return new InsertSettings.Continues(continues.string("at"), same, continues.string("separator"), continues.string("emit"));
     }
 
     static Slot readSlot(JsonValue json, String pointer, List<Problem> problems) {
         return new Slot(json.string("key"), json.string("attribute"), json.isTrue("text"), json.string("child"), json.string("group"), json.string("parent"),
                 json.string("capture"), json.string("value"), json.string("word"), json.isTrue("flag"), json.isTrue("continuation"),
                 new GrammarSlot(json.string("node"), json.string("match"), readEscape(json, pointer, problems), null, readSplit(json, pointer, problems), null,
-                        null, null, null));
+                        null, null, null, json.isTrue("name"), json.string("ordinal"), readExpand(json, pointer, problems)));
+    }
+
+    /** A slot's {@code expand} (FBL 0.15 §4.9): {@code true}, or an object whose {@code keywords} map texts to the IRIs they stand for; null without. */
+    private static GrammarSlot.Expand readExpand(JsonValue json, String pointer, List<Problem> problems) {
+        JsonValue expand = json.get("expand");
+        if (expand == null || expand.kind() == JsonValue.Kind.FALSE) {
+            return null;
+        }
+        if (expand.kind() == JsonValue.Kind.TRUE) {
+            return new GrammarSlot.Expand(null);
+        }
+        if (!expand.isObject()) {
+            problems.add(new Problem(pointer + "/expand", ProblemSeverity.ERROR, "A slot's expand is true, or an object with its keywords (FBL 0.15 4.9)."));
+            return null;
+        }
+        JsonValue keywords = object(expand, "keywords", pointer + "/expand", "An expand's keywords", problems);
+        return new GrammarSlot.Expand(keywords == null ? null : stringMap(keywords, pointer + "/expand/keywords"));
     }
 
     /** What an attribute binding adds of the grammar family to its slot (FBL 0.9 to 0.18, §5.2). */
@@ -371,7 +472,8 @@ public final class BindingReader {
                 new GrammarSlot(json.string("node"), json.string("match"), readEscape(json, pointer, problems), holds, readSplit(json, pointer, problems),
                         json.string("separator"), readItems(json, pointer, problems), readSlots(json, "gather", pointer, "An attribute's gather is a list of slots (FBL 0.11 5.2).",
                                 "A gathered slot is an object.", problems),
-                        readSlots(json, "or", pointer, "An attribute's or is a list of slots (FBL 0.15 4.9).", "A further slot is an object.", problems)));
+                        readSlots(json, "or", pointer, "An attribute's or is a list of slots (FBL 0.15 4.9).", "A further slot is an object.", problems),
+                        json.isTrue("name"), json.string("ordinal"), readExpand(json, pointer, problems)));
     }
 
     /** An attribute's {@code gather} (FBL 0.11 §5.2) or {@code or} (FBL 0.15 §4.9): further slots of the same entry. */
@@ -434,15 +536,50 @@ public final class BindingReader {
             problems.add(new Problem(pointer + "/escape", ProblemSeverity.ERROR, "A slot's escape gives 'with' and 'quote', one character each (FBL 0.11 5.2)."));
             return null;
         }
-        if (escape.get("requote") == null) {
-            return new SlotEscape(with.charAt(0), quote.charAt(0), null);
+        Character requote = null;
+        if (escape.get("requote") != null) {
+            String text = escape.string("requote");
+            if (text == null || text.length() != 1) {
+                problems.add(new Problem(pointer + "/escape", ProblemSeverity.ERROR, "A slot's escape gives 'requote' as one character (FBL 0.15 5.2)."));
+                return null;
+            }
+            requote = text.charAt(0);
         }
-        String requote = escape.string("requote");
-        if (requote != null && requote.length() == 1) {
-            return new SlotEscape(with.charAt(0), quote.charAt(0), requote.charAt(0));
+        Map<Character, Character> sequences = new LinkedHashMap<>();
+        JsonValue s = object(escape, "sequences", pointer + "/escape", "An escape's sequences", problems);
+        if (s != null) {
+            for (JsonMember sequence : s.members()) {
+                String stands = sequence.value().isString() ? sequence.value().text() : null;
+                if (sequence.name().length() != 1 || stands == null || stands.length() != 1) {
+                    problems.add(new Problem(pointer + "/escape/sequences/" + FblDocumentLoader.escape(sequence.name()), ProblemSeverity.ERROR,
+                            "A sequence is one character after 'with', standing for one character (FBL 0.15 5.2)."));
+                    continue;
+                }
+                sequences.put(sequence.name().charAt(0), stands.charAt(0));
+            }
         }
-        problems.add(new Problem(pointer + "/escape", ProblemSeverity.ERROR, "A slot's escape gives 'requote' as one character (FBL 0.15 5.2)."));
-        return null;
+        Map<Character, Integer> unicode = new LinkedHashMap<>();
+        JsonValue u = object(escape, "unicode", pointer + "/escape", "An escape's unicode", problems);
+        if (u != null) {
+            for (JsonMember sequence : u.members()) {
+                Integer digits = sequence.value().typed() instanceof Long number && number >= 1 && number <= 8 ? number.intValue() : null;
+                if (sequence.name().length() != 1 || digits == null) {
+                    problems.add(new Problem(pointer + "/escape/unicode/" + FblDocumentLoader.escape(sequence.name()), ProblemSeverity.ERROR,
+                            "A unicode sequence is one letter after 'with', with the number of hexadecimal digits that follow it (FBL 0.15 5.2)."));
+                    continue;
+                }
+                unicode.put(sequence.name().charAt(0), digits);
+            }
+        }
+        List<Character> writes = new ArrayList<>();
+        for (String written : strings(escape, "writes")) {
+            if (written.length() == 1) {
+                writes.add(written.charAt(0));
+            } else {
+                problems.add(new Problem(pointer + "/escape/writes", ProblemSeverity.ERROR, "An escape writes single characters by their sequence (FBL 0.15 5.2)."));
+            }
+        }
+        return new SlotEscape(with.charAt(0), quote.charAt(0), requote, sequences, unicode, writes);
     }
 
     /** A slot's {@code split} (FBL 0.13 §4.9): a text of one character or more. */

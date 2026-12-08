@@ -7,9 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
+import etalii.adp.fbl.family.json.JsonParser;
+import etalii.adp.fbl.family.json.JsonValue;
 import etalii.adp.fbl.support.Corpus;
 
 /**
@@ -50,18 +53,32 @@ class NewerVersionTest {
         assertTrue(loaded.problems().stream().anyMatch(p -> p.severity() == ProblemSeverity.ERROR && p.pointer().equals("/fbl")), loaded.problems().toString());
     }
 
+    private static final String WITH_EXPAND = "{ \"fbl\": \"0.28\", \"bindings\": { \"t\": { \"claims\": { \"extensions\": [\".t\"] }, \"body\": { \"kind\": \"file\", \"family\": \"yaml\" },"
+            + " \"reader\": \"declared\", \"elements\": [ { \"name\": \"e\", \"type\": \"E\", \"at\": \"/items/*\", \"id\": { \"from\": \"id\" },"
+            + " \"attributes\": { \"x\": { \"key\": \"x\", \"expand\": true } } } ] } } }";
+
+    /**
+     * The table of constructs this library does not read is empty since it reads FBL 0.15 and 0.16 (T044), so the report is
+     * held here to a table that lists {@code expand}, as it did before: once, at its first place, with its version and section.
+     */
     @Test
-    void aConstructThisLibraryDoesNotReadIsReportedWithItsVersionAndSection() {
-        String json = "{ \"fbl\": \"0.28\", \"bindings\": { \"t\": { \"claims\": { \"extensions\": [\".t\"] }, \"body\": { \"kind\": \"file\", \"family\": \"yaml\" },"
-                + " \"reader\": \"declared\", \"elements\": [ { \"name\": \"e\", \"type\": \"E\", \"at\": \"/items/*\", \"id\": { \"from\": \"id\" },"
-                + " \"attributes\": { \"x\": { \"key\": \"x\", \"expand\": true } } } ] } } }";
+    void aConstructThisLibraryDoesNotReadIsReportedWithItsVersionAndSection() throws Exception {
+        JsonValue binding = JsonParser.parse(WITH_EXPAND.getBytes(UTF_8), 0).get("bindings").get("t");
+        List<Problem> problems = new java.util.ArrayList<>();
 
-        FblDocumentLoader.Loaded loaded = load(json);
+        Constructs.report(binding, "/bindings/t", problems, Map.of("expand", new Constructs.Construct("0.15", "5.2")));
 
-        List<Problem> unsupported = loaded.problems().stream().filter(p -> Constructs.UNSUPPORTED.equals(p.code())).toList();
-        assertEquals(1, unsupported.size(), loaded.problems().toString());
+        List<Problem> unsupported = problems.stream().filter(p -> Constructs.UNSUPPORTED.equals(p.code())).toList();
+        assertEquals(1, unsupported.size(), problems.toString());
         assertEquals("/bindings/t/elements/0/attributes/x/expand", unsupported.get(0).pointer());
         assertTrue(unsupported.get(0).message().contains("0.15") && unsupported.get(0).message().contains("5.2"), unsupported.get(0).message());
+    }
+
+    @Test
+    void aConstructThisLibraryReadsIsNotReported() {
+        FblDocumentLoader.Loaded loaded = load(WITH_EXPAND);
+
+        assertTrue(loaded.problems().stream().noneMatch(p -> Constructs.UNSUPPORTED.equals(p.code())), loaded.problems().toString());
     }
 
     @Test

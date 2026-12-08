@@ -33,15 +33,9 @@ public final class Constructs {
     public record Construct(String fbl, String section) {
     }
 
-    private static final Map<String, Construct> PROPERTIES = new LinkedHashMap<>();
-
-    static {
-        // The grammar family's constructs of 0.15 this library does not read; UnreadConstructs says what that makes read-only.
-        add("expand", "0.15", "5.2");
-        add("prefixes", "0.15", "4.9");
-        add("ordinals", "0.15", "4.9");
-        add("sequences", "0.15", "5.2");
-    }
+    // Empty since the grammar family's constructs of FBL 0.15 and 0.16 are read (etalii.adp spec 108, T044); a construct a
+    // later FBL adds and this library does not read yet is added here.
+    private static final Map<String, Construct> PROPERTIES = Map.of();
 
     private Constructs() {
     }
@@ -56,10 +50,15 @@ public final class Constructs {
      * property, at its first place, and once for a format family it does not read.
      */
     static void report(JsonValue binding, String pointer, List<Problem> problems) {
+        report(binding, pointer, problems, PROPERTIES);
+    }
+
+    /** As {@link #report(JsonValue, String, List)}, against the table {@code unread}: the table as it stands, or one a test gives. */
+    static void report(JsonValue binding, String pointer, List<Problem> problems, Map<String, Construct> unread) {
         Map<String, String> found = new LinkedHashMap<>();
-        walk(binding, pointer, found);
+        walk(binding, pointer, found, unread);
         for (Map.Entry<String, String> use : found.entrySet()) {
-            Construct construct = PROPERTIES.get(use.getKey());
+            Construct construct = unread.get(use.getKey());
             problems.add(new Problem(use.getValue(), ProblemSeverity.WARNING, "'" + use.getKey() + "' (FBL " + construct.fbl()
                     + ", section " + construct.section() + ") is not read by this library, which reads FBL " + SUPPORTED + ".", UNSUPPORTED));
         }
@@ -71,18 +70,14 @@ public final class Constructs {
         }
     }
 
-    private static void walk(JsonValue value, String pointer, Map<String, String> found) {
+    private static void walk(JsonValue value, String pointer, Map<String, String> found, Map<String, Construct> unread) {
         int index = 0;
         for (JsonMember member : value.members()) {
             String here = pointer + "/" + (value.isObject() ? FblDocumentLoader.escape(member.name()) : String.valueOf(index++));
-            if (value.isObject() && PROPERTIES.containsKey(member.name())) {
+            if (value.isObject() && unread.containsKey(member.name())) {
                 found.putIfAbsent(member.name(), here);
             }
-            walk(member.value(), here, found);
+            walk(member.value(), here, found, unread);
         }
-    }
-
-    private static void add(String property, String fbl, String section) {
-        PROPERTIES.put(property, new Construct(fbl, section));
     }
 }

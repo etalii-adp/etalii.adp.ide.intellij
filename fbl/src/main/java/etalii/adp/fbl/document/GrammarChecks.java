@@ -57,6 +57,12 @@ final class GrammarChecks {
             if (family && rule.selectedView() && binding.blocks().stream().noneMatch(block -> block.viewSlot() != null || block.view() != null)) {
                 problems.add(error(at + "/selectedView", "The rule reads for the selected view only, and no block rule of the binding gives a view, so it could never read anything (FBL 0.11 4.9, 9.3)."));
             }
+            if (!family && rule.insert() != null && rule.insert().continues() != null) {
+                problems.add(error(at + "/insert/continues", "An insert's continues stands only in a binding of the grammar family (FBL 0.16 14.1)."));
+            }
+            if (!family && rule.remove() != null && (!rule.remove().parts().isEmpty() || rule.remove().whole() != null)) {
+                problems.add(error(at + "/remove/parts", "A remove's parts and whole stand only in a binding of the grammar family (FBL 0.16 14.1)."));
+            }
             if (!family && (rule.selectedView() || rule.opensWith() != null)) {
                 problems.add(error(at, "A rule's selectedView, and an opens with its open and close, stand only in the grammar family (FBL 0.11 4.9)."));
             }
@@ -171,7 +177,7 @@ final class GrammarChecks {
     private static void checkSelector(String selector, boolean slot, Set<String> names, String pointer, List<Problem> problems) {
         List<GrammarSelector.Segment> segments = GrammarSelector.parse(selector, slot);
         if (segments == null) {
-            String dot = slot ? ", '..' (FBL 0.15) in a relative selector, or '.' alone" : "";
+            String dot = slot ? ", '..' and '+' (FBL 0.15) in a relative selector, or '.' alone" : "";
             problems.add(error(pointer, "'" + selector + "' is not a selector of the grammar family: names, '*', '**' and name[path='v']" + dot + " (FBL 0.9 4.9)."));
             return;
         }
@@ -181,7 +187,9 @@ final class GrammarChecks {
     }
 
     private static void checkMatch(String match, String pointer, List<Problem> problems) {
-        String problem = RegexSubset.check(match);
+        // FBL 0.15 §5.2 writes a string's value as (?s:.*?), a dot that reaches across lines, though §2 admits no inline
+        // flag: the one group of that form is read, every other inline flag still refused (etalii.adp spec 108, deviation).
+        String problem = RegexSubset.check(match.replace("(?s:", "(?:"));
         if (problem != null) {
             problems.add(error(pointer, problem));
             return;

@@ -10,7 +10,8 @@ import java.util.function.Function;
 /**
  * The selectors of the grammar family (FBL 0.9 §4.9): a path of names from the root for a rule's {@code at}, or from the
  * entry for a slot's {@code node}; {@code *} any child, {@code **} any depth, {@code name[path='v']} a node whose path
- * reaches a node with that text; in a slot, {@code .} the entry itself and {@code ..} its parent (FBL 0.15).
+ * reaches a node with that text; in a slot, {@code .} the entry itself, {@code ..} its parent and {@code +} the next child
+ * of its parent (FBL 0.15).
  */
 public final class GrammarSelector {
 
@@ -19,7 +20,7 @@ public final class GrammarSelector {
 
     /** The kind of a step. */
     public enum Kind {
-        NAME, ANY, DESCENDANTS, SELF, UP
+        NAME, ANY, DESCENDANTS, SELF, UP, NEXT
     }
 
     /** One step of a selector, with its test when it has one. */
@@ -41,11 +42,11 @@ public final class GrammarSelector {
         }
         List<Segment> segments = new ArrayList<>();
         for (String text : split(body)) {
-            if (text.equals("..")) {
+            if (text.equals("..") || text.equals("+")) {
                 if (!slot || selector.startsWith("/")) {
                     return null;
                 }
-                segments.add(new Segment(Kind.UP, ".."));
+                segments.add(text.equals("..") ? new Segment(Kind.UP, "..") : new Segment(Kind.NEXT, "+"));
                 continue;
             }
             Segment segment = parseSegment(text, true);
@@ -93,6 +94,16 @@ public final class GrammarSelector {
             case UP -> {
                 if (node.parent() instanceof GrammarNode holder) {
                     walk(holder, selector, index + 1, textOf, found);
+                }
+                return;
+            }
+            case NEXT -> {
+                if (node.parent() instanceof GrammarNode holder) {
+                    List<GrammarNode> siblings = holder.nodes();
+                    int at = siblings.indexOf(node);
+                    if (at >= 0 && at + 1 < siblings.size()) {
+                        walk(siblings.get(at + 1), selector, index + 1, textOf, found);
+                    }
                 }
                 return;
             }
