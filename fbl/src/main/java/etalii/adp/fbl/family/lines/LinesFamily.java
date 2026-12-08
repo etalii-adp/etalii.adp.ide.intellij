@@ -42,6 +42,7 @@ import etalii.adp.fbl.rule.SlotChange;
 import etalii.adp.fbl.rule.SlotRead;
 import etalii.adp.fbl.rule.Unreadable;
 import etalii.adp.fbl.rule.Word;
+import etalii.adp.fbl.rule.WordItem;
 import etalii.adp.fbl.text.BodyText;
 import etalii.adp.fbl.text.Span;
 import etalii.adp.fbl.text.TextLine;
@@ -414,6 +415,48 @@ public class LinesFamily extends FamilyReader {
         return slot.flag() ? new SlotRead(false, null, false, true) : SlotRead.ABSENT;
     }
 
+    @Override
+    public SlotRead readMany(Candidate candidate, Slot slot) {
+        if (slot.word() == null || slot.flag() || slot.group() == null) {
+            return read(candidate, slot);
+        }
+        Group group = groups(candidate).get(slot.group());
+        List<WordItem> items = group == null ? List.of() : items(candidate, slot.word(), group);
+        // A slot that holds no item is absent, so the first is written as an insertion is (FBL 0.7 §4.6).
+        List<Object> values = new ArrayList<>();
+        for (WordItem item : items) {
+            values.add(item.value());
+        }
+        return new SlotRead(values, group == null ? null : group.span(), !items.isEmpty(), true).withNode(group).withItems(items);
+    }
+
+    /** The words of {@code group} that match {@code expression}, in order, each with its value (FBL 0.7 §4.6). */
+    private List<WordItem> items(Candidate candidate, String expression, Group group) {
+        BoundedRegex regex = regex(expression, false);
+        List<WordItem> items = new ArrayList<>();
+        for (Word word : words(group)) {
+            String raw = text().text(word.span());
+            RegexMatch match;
+            try {
+                match = regex.match(raw);
+            } catch (RegexTimeoutException e) {
+                timedOut(regex, (Statement) candidate.entry());
+                continue;
+            }
+            if (match == null) {
+                continue;
+            }
+            RegexMatch.Group value = match.group("value");
+            if (!value.success()) {
+                items.add(new WordItem(word.text(), word.span(), word));
+                continue;
+            }
+            int offset = word.span().start() + raw.substring(0, value.start()).getBytes(UTF_8).length;
+            items.add(new WordItem(value.value(), new Span(offset, offset + value.value().getBytes(UTF_8).length), word));
+        }
+        return items;
+    }
+
     /**
      * The words of a group (FBL §4.6): runs of non-whitespace, where a run starting with {@code "}
      * extends to the next {@code "} and includes both quotes.
@@ -670,7 +713,16 @@ public class LinesFamily extends FamilyReader {
                 }
                 continue;
             }
-            if (change.isEmpty() && "remove".equals(binding.empty())) {
+            if (read.items() != null) {
+                // A word slot of an attribute with many writes the difference between its items and the new list (FBL 0.7 §6.3).
+                List<WordItem> items = read.items();
+                int offset = !items.isEmpty() ? items.get(items.size() - 1).word().span().end() : wordInsertPoint(element, change);
+                writeItems(pending, offset, change, items);
+                continue;
+            }
+            // A removed word is a remove-key of the word and the whitespace before it (FBL 0.7 §6.3), whatever empty says:
+            // a word slot has no empty value to write, since its word alone reads as none.
+            if (change.isEmpty() && ("remove".equals(binding.empty()) || binding.word() != null)) {
                 if (read.present()) {
                     pending.add(new Pending(SpliceOperation.REMOVE_KEY, removable(read), ""));
                 }
@@ -815,6 +867,74 @@ public class LinesFamily extends FamilyReader {
     }
 
     /**
+     * A set of a word slot of an attribute with {@code many} (FBL 0.7 §6.3): the difference between the items held and
+     * the new list. The items of their longest common subsequence stay; between two of them, an item removed and one
+     * added are one {@code replace-value}, and the rest are {@code remove-key}s and {@code insert-key}s at
+     * {@code offset}, after the slot's last item, in the new list's order.
+     */
+    private void writeItems(List<Pending> pending, int offset, SlotChange change, List<WordItem> items) {
+        List<String> wanted = new ArrayList<>();
+        if (change.value() instanceof List<?> list) {
+            for (Object value : list) {
+                wanted.add(NewText.plain(value, null));
+            }
+        }
+        List<String> held = new ArrayList<>();
+        for (WordItem item : items) {
+            held.add(item.value());
+        }
+        List<String> added = new ArrayList<>();
+        int i = 0;
+        int j = 0;
+        List<int[]> anchors = new ArrayList<>(commonSubsequence(held, wanted));
+        anchors.add(new int[] {held.size(), wanted.size()});
+        for (int[] anchor : anchors) {
+            int removed = anchor[0] - i;
+            int inserted = anchor[1] - j;
+            int paired = Math.min(removed, inserted);
+            for (int k = 0; k < paired; k++) {
+                pending.add(new Pending(SpliceOperation.REPLACE_VALUE, items.get(i + k).valueSpan(), wanted.get(j + k)));
+            }
+            for (int k = paired; k < removed; k++) {
+                pending.add(new Pending(SpliceOperation.REMOVE_KEY, withSpaceBefore(items.get(i + k).word().span()), ""));
+            }
+            for (int k = paired; k < inserted; k++) {
+                added.add(wanted.get(j + k));
+            }
+            i = anchor[0] + 1;
+            j = anchor[1] + 1;
+        }
+        for (String value : added) {
+            pending.add(new Pending(SpliceOperation.INSERT_KEY, new Span(offset, offset), " " + wordText(change.binding().word(), value)));
+        }
+    }
+
+    /** The pairs of indexes, held and wanted, of a longest common subsequence of the two lists, in order. */
+    private static List<int[]> commonSubsequence(List<String> held, List<String> wanted) {
+        int width = wanted.size() + 1;
+        int[] lengths = new int[(held.size() + 1) * width];
+        for (int a = held.size() - 1; a >= 0; a--) {
+            for (int b = wanted.size() - 1; b >= 0; b--) {
+                lengths[a * width + b] = held.get(a).equals(wanted.get(b)) ? lengths[(a + 1) * width + b + 1] + 1
+                        : Math.max(lengths[(a + 1) * width + b], lengths[a * width + b + 1]);
+            }
+        }
+        List<int[]> pairs = new ArrayList<>();
+        int x = 0;
+        int y = 0;
+        while (x < held.size() && y < wanted.size()) {
+            if (held.get(x).equals(wanted.get(y))) {
+                pairs.add(new int[] {x++, y++});
+            } else if (lengths[(x + 1) * width + y] >= lengths[x * width + y + 1]) {
+                x++;
+            } else {
+                y++;
+            }
+        }
+        return pairs;
+    }
+
+    /**
      * Where a word a set adds is written (FBL 0.7 §6.3): right after the last word of the group held by the slot or by a
      * word slot listed before it in the rule's attributes on the same group, else at the start of the group.
      */
@@ -827,8 +947,12 @@ public class LinesFamily extends FamilyReader {
         for (Map.Entry<String, AttributeBinding> attribute : element.rule().attributes().entrySet()) {
             AttributeBinding binding = attribute.getValue();
             SlotRead read = element.slots().get(attribute.getKey());
-            if (name.equals(binding.group()) && binding.word() != null && read != null && read.present() && read.node() instanceof Word word) {
-                end = Math.max(end, word.span().end());
+            if (name.equals(binding.group()) && binding.word() != null && read != null) {
+                if (read.items() != null && !read.items().isEmpty()) {
+                    end = Math.max(end, read.items().get(read.items().size() - 1).word().span().end());
+                } else if (read.present() && read.node() instanceof Word word) {
+                    end = Math.max(end, word.span().end());
+                }
             }
             if (attribute.getKey().equals(change.attribute())) {
                 break;

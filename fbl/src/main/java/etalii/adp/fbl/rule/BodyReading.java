@@ -467,7 +467,8 @@ public final class BodyReading {
         for (Map.Entry<String, AttributeBinding> attribute : rule.attributes().entrySet()) {
             String name = attribute.getKey();
             AttributeBinding binding = attribute.getValue();
-            SlotRead read = readSlot(element.candidate(), binding, element);
+            boolean many = binding.word() != null && !binding.flag() && options.isMany(rule.type(), name);
+            SlotRead read = readSlot(element.candidate(), binding, element, many);
             element.slots().put(name, read);
             Object value = read.present() ? read.value() : null;
             ReadMode mode = ReadMode.of(rule, name, binding, options);
@@ -546,7 +547,15 @@ public final class BodyReading {
 
     /** Reads {@code slot} of the candidate's entry for {@code element}, read-only where the attribute, the rule or the binding says so. */
     public SlotRead readSlot(Candidate candidate, Slot slot, ReadElement element) {
-        SlotRead read = readSlotUnchecked(candidate, slot, element);
+        return readSlot(candidate, slot, element, false);
+    }
+
+    /**
+     * Reads {@code slot} as {@link #readSlot(Candidate, Slot, ReadElement)} does; {@code many} reads a word slot of an
+     * attribute with {@code many} as its items (FBL 0.7 §4.6).
+     */
+    public SlotRead readSlot(Candidate candidate, Slot slot, ReadElement element, boolean many) {
+        SlotRead read = many ? family.readMany(candidate, slot) : readSlotUnchecked(candidate, slot, element);
         String reason = slot instanceof AttributeBinding attribute ? attribute.readOnly() : null;
         if (reason == null) {
             reason = element.rule().readOnly();

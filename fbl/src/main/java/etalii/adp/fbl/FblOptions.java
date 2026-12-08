@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiFunction;
+import java.util.function.BiPredicate;
 import java.util.function.Function;
 
 /**
@@ -25,6 +26,9 @@ import java.util.function.Function;
  *     §6.3 asks of the host: a value written for one is plain where YAML would otherwise read it as a timestamp
  * @param origin the reading the body is read for (FBL 0.10 §5.1, §9.1): the registration's origin, or null for a reading
  *     that names none, which reads every rule
+ * @param many whether the tool type's specification gives an attribute of an element type {@code many}, by binding type
+ *     and attribute name (FBL 0.7 §4.6), or null when the host gives none: a word slot of such an attribute holds every
+ *     word of its group that matches
  */
 public record FblOptions(
         String fileName,
@@ -37,51 +41,67 @@ public record FblOptions(
         Map<String, String> identities,
         BiFunction<String, String, String> attributeType,
         Set<String> timeAttributes,
-        String origin) {
+        String origin,
+        BiPredicate<String, String> many) {
+
+    public FblOptions(String fileName, Duration regexTimeout, int maxBodyBytes, int maxEntries, Function<IdRequest, String> deriveId,
+            Map<String, String> registrationHeaders, String resource, Map<String, String> identities, BiFunction<String, String, String> attributeType,
+            Set<String> timeAttributes, String origin) {
+        this(fileName, regexTimeout, maxBodyBytes, maxEntries, deriveId, registrationHeaders, resource, identities, attributeType, timeAttributes, origin, null);
+    }
 
     public static final FblOptions DEFAULT = new FblOptions("body", Duration.ofMillis(250), 32 * 1024 * 1024, 500_000, null, Map.of(), null, Map.of(), null, Set.of(), null);
 
     public FblOptions withFileName(String value) {
-        return new FblOptions(value, regexTimeout, maxBodyBytes, maxEntries, deriveId, registrationHeaders, resource, identities, attributeType, timeAttributes, origin);
+        return new FblOptions(value, regexTimeout, maxBodyBytes, maxEntries, deriveId, registrationHeaders, resource, identities, attributeType, timeAttributes, origin, many);
     }
 
     public FblOptions withRegexTimeout(Duration value) {
-        return new FblOptions(fileName, value, maxBodyBytes, maxEntries, deriveId, registrationHeaders, resource, identities, attributeType, timeAttributes, origin);
+        return new FblOptions(fileName, value, maxBodyBytes, maxEntries, deriveId, registrationHeaders, resource, identities, attributeType, timeAttributes, origin, many);
     }
 
     public FblOptions withMaxBodyBytes(int value) {
-        return new FblOptions(fileName, regexTimeout, value, maxEntries, deriveId, registrationHeaders, resource, identities, attributeType, timeAttributes, origin);
+        return new FblOptions(fileName, regexTimeout, value, maxEntries, deriveId, registrationHeaders, resource, identities, attributeType, timeAttributes, origin, many);
     }
 
     public FblOptions withMaxEntries(int value) {
-        return new FblOptions(fileName, regexTimeout, maxBodyBytes, value, deriveId, registrationHeaders, resource, identities, attributeType, timeAttributes, origin);
+        return new FblOptions(fileName, regexTimeout, maxBodyBytes, value, deriveId, registrationHeaders, resource, identities, attributeType, timeAttributes, origin, many);
     }
 
     public FblOptions withDeriveId(Function<IdRequest, String> value) {
-        return new FblOptions(fileName, regexTimeout, maxBodyBytes, maxEntries, value, registrationHeaders, resource, identities, attributeType, timeAttributes, origin);
+        return new FblOptions(fileName, regexTimeout, maxBodyBytes, maxEntries, value, registrationHeaders, resource, identities, attributeType, timeAttributes, origin, many);
     }
 
     public FblOptions withRegistrationHeaders(Map<String, String> value) {
-        return new FblOptions(fileName, regexTimeout, maxBodyBytes, maxEntries, deriveId, value, resource, identities, attributeType, timeAttributes, origin);
+        return new FblOptions(fileName, regexTimeout, maxBodyBytes, maxEntries, deriveId, value, resource, identities, attributeType, timeAttributes, origin, many);
     }
 
     public FblOptions withResource(String value) {
-        return new FblOptions(fileName, regexTimeout, maxBodyBytes, maxEntries, deriveId, registrationHeaders, value, identities, attributeType, timeAttributes, origin);
+        return new FblOptions(fileName, regexTimeout, maxBodyBytes, maxEntries, deriveId, registrationHeaders, value, identities, attributeType, timeAttributes, origin, many);
     }
 
     public FblOptions withIdentities(Map<String, String> value) {
-        return new FblOptions(fileName, regexTimeout, maxBodyBytes, maxEntries, deriveId, registrationHeaders, resource, value, attributeType, timeAttributes, origin);
+        return new FblOptions(fileName, regexTimeout, maxBodyBytes, maxEntries, deriveId, registrationHeaders, resource, value, attributeType, timeAttributes, origin, many);
     }
 
     public FblOptions withAttributeType(BiFunction<String, String, String> value) {
-        return new FblOptions(fileName, regexTimeout, maxBodyBytes, maxEntries, deriveId, registrationHeaders, resource, identities, value, timeAttributes, origin);
+        return new FblOptions(fileName, regexTimeout, maxBodyBytes, maxEntries, deriveId, registrationHeaders, resource, identities, value, timeAttributes, origin, many);
     }
 
     public FblOptions withTimeAttributes(Set<String> value) {
-        return new FblOptions(fileName, regexTimeout, maxBodyBytes, maxEntries, deriveId, registrationHeaders, resource, identities, attributeType, value, origin);
+        return new FblOptions(fileName, regexTimeout, maxBodyBytes, maxEntries, deriveId, registrationHeaders, resource, identities, attributeType, value, origin, many);
     }
 
     public FblOptions withOrigin(String value) {
-        return new FblOptions(fileName, regexTimeout, maxBodyBytes, maxEntries, deriveId, registrationHeaders, resource, identities, attributeType, timeAttributes, value);
+        return new FblOptions(fileName, regexTimeout, maxBodyBytes, maxEntries, deriveId, registrationHeaders, resource, identities, attributeType, timeAttributes, value, many);
+    }
+
+    public FblOptions withMany(BiPredicate<String, String> value) {
+        return new FblOptions(fileName, regexTimeout, maxBodyBytes, maxEntries, deriveId, registrationHeaders, resource, identities, attributeType, timeAttributes, origin, value);
+    }
+
+    /** Whether the attribute {@code attribute} of the type {@code elementType} holds many values (FBL 0.7 §4.6). */
+    public boolean isMany(String elementType, String attribute) {
+        return many != null && many.test(elementType, attribute);
     }
 }
